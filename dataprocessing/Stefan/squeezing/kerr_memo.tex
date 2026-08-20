@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.5em}Duffing/Kerr coefficient from driven satellites vs.\ the undriven thermal lineshape: methodology and an open discrepancy}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\textbf{Goal.} Extract the Duffing/Kerr coefficient $K$ of a cryogenic CNT charge-sensing resonator from the sideband-resolved spectra of a resonantly driven mode, following Huber \emph{et al.}, Phys.\ Rev.\ X \textbf{10}, 021066 (2020) [H] and Ochs \emph{et al.}, Phys.\ Rev.\ B \textbf{104}, 155434 (2021) [O], and cross-check it against a fit to the \emph{undriven} thermal lineshape alone. Applied to 10 drive-amplitude sweeps across 4 gate configurations (33--160\,mK). This note documents the pipeline precisely enough to get expert feedback on an unresolved discrepancy between the two routes.
+
+\section{Driven-response model (Route B)}
+The equation of motion is [H, Eq.~1] (mass-scaled, $m=1$):
+\[
+\ddot q + 2\Gamma\dot q + \omega_0^2 q + \gamma q^3 = F\cos(\omega_F t) + \xi(t).
+\]
+For near-resonant driving the mode is monostable; in the rotating frame the small-oscillation frequencies about the stable state are [H, Eq.~5]
+\[
+\omega_{\mathrm{sat}} = \sqrt{\omega^{(1)}\omega^{(2)}}, \qquad
+\omega^{(1)} = \tfrac{3\gamma A^2}{8\omega_F}-\delta\omega,\quad
+\omega^{(2)} = \tfrac{9\gamma A^2}{8\omega_F}-\delta\omega,\quad \delta\omega\equiv\omega_F-\omega_0.
+\]
+The spectrum consists of two Lorentzians at $\omega_F\pm\omega_{\mathrm{sat}}$, each with HWHM equal to the \emph{undriven} decay rate $\Gamma$ [H, Eq.~11], with area ratio set by the squeezing parameter $\varphi$ via $e^{4\varphi}=\omega^{(2)}/\omega^{(1)}$ [H, Eq.~10]:
+\[
+R \equiv I^{(+)}/I^{(-)} = \coth^2\varphi = \left(\frac{\sqrt r+1}{\sqrt r-1}\right)^2,\qquad r\equiv e^{4\varphi} \quad\text{[H, Eq.~12].}
+\]
+\textbf{Stage 1 of the pipeline} fits, per drive amplitude, a simultaneous model \{floor $+$ tone (fixed position, free amplitude) $+$ two Lorentzians at $\omega_F\pm\omega_{\mathrm{sat}}$, shared width $\Gamma_{\mathrm{sat}}$\} to the background-subtracted spectrum, then tracks it continuously from the highest drive (where $\omega_{\mathrm{sat}}$ is unambiguous) down to the lowest, since low-drive satellites are weak and sit close to the tone.
+
+\section{Route B: calibration-free $K$}
+Define $K \equiv 3\hbar\gamma/(4m\omega_0^2)$ (a per-phonon frequency pull; this symbol is not used in [H,O], but it is exactly the bracket in [H, Eq.~5] expressed per phonon: with $n_d=m\omega_0A^2/2\hbar$, one has $3\gamma A^2/8\omega_F \approx K n_d$ for $\omega_F\approx\omega_0$). Writing $u\equiv 3\gamma A^2/8\omega_F = K n_d$, the measured $\omega_{\mathrm{sat}}$ and the independently fitted $\delta\omega$ invert $\omega_{\mathrm{sat}}^2=(u-\delta\omega)(3u-\delta\omega)$ for $u$, giving $K=u/n_d$ with no free calibration constant.
+
+\textbf{Phonon number.} [H] states explicitly that in the absence of driving, for weak nonlinearity, $\langle x_1^2\rangle=\langle x_2^2\rangle = k_BT/\omega_0^2$ (text preceding Eq.~8). The undriven thermal reference spectrum's fitted area therefore gives $k_BT$ (quantum-corrected: $(\bar n+\tfrac12)\hbar\omega_0$) in the same detector units as the driven tone's power $P_{\mathrm{tone}}$, so
+\[
+n_d = \frac{P_{\mathrm{tone}}}{\mathrm{Area}_{\mathrm{th}}}\cdot\frac{(\bar n+\tfrac12)\hbar\omega_0}{k_BT}.
+\]
+Only rows with $\omega_{\mathrm{sat}}\gtrsim 3\Gamma_{\mathrm{sat}}$ are used, matching [H]'s own resolved-sideband condition $\Gamma\ll\omega_j$ (text after Eq.~11).
+
+\section{Measuring $P_{\mathrm{tone}}$: what changed, and why}
+This was the least trivial part of the pipeline and went through four iterations:
+\begin{enumerate}
+\setlength\itemsep{1pt}
+\item \emph{Lorentzian-fit area} (peak height $\times\,\pi\times$ fitted width). Treats the tone like the satellites. Wrong in principle: a coherent drive tone is a delta function up to instrument resolution, unlike the satellites/thermal peak, which have a genuine linewidth $\Gamma$ from damping. The fitted width is not a physical quantity and was numerically unstable at low SNR.
+\item \emph{Direct sum, flat floor}: sum background-subtracted data in a narrow window around the tone, minus the simultaneous fit's floor parameter. Failed: that floor parameter is optimized over the whole fit window and can drift far from the true local level (observed: $-2355\,$fW/Hz on data sitting in $0$--$5\,$fW/Hz), so the sum grew without bound as the window widened instead of converging.
+\item \emph{Direct sum, local median floor}: replace the fitted floor with a freshly measured local median. Converges properly, but implicitly assumes the baseline under the tone is flat.
+\item \emph{Direct sum, thermal-spectrum baseline (current)}: since the drive sits close to resonance (small $\delta\omega$), the real on-resonance thermal peak is still present under the tone even after off-resonance background subtraction — the baseline is not flat. Subtracting the \emph{undriven thermal spectrum itself}, point by point, removes this shared contribution without assuming flatness. The window is capped at $0.4\times$ the row's own fitted $\omega_{\mathrm{sat}}$, since the satellites are a physically distinct quantity (fluctuation power reshaped by the nonlinearity, [H, Eqs.~6--7], not part of the coherent amplitude $A$) and at low drive sit close enough to the tone that an uncapped window risks counting satellite power as tone power.
+\end{enumerate}
+
+\section{Cross-checks}
+\textbf{Route A} fits $\omega_{\mathrm{sat}}(V_{\mathrm{drive}})$ directly with the amplitude equation underlying [H, Eq.~5]/[O, Eq.~5] at leading (RWA) order, in arbitrary detector units — no thermal calibration needed, verifies the expected scaling/crossover shape only. This intentionally omits the beyond-RWA quartic correction $\chi\gamma^2A^4/\omega_0^3$ of [O, Eq.~D12], relevant only near [O]'s ``critical'' regime of anomalously small $\gamma_{\mathrm{eff}}$.
+
+\textbf{Consistency battery}: measured $R=I^{(+)}/I^{(-)}$ vs.\ $R_{\mathrm{pred}}$ from the $u,\delta\omega$ inversion [H, Eqs.~10,12]; $\Gamma_{\mathrm{sat}}$ vs.\ the independently fitted bare $\Gamma$ [H, Eq.~11]; total satellite area flat vs.\ drive (a heating monitor, from the $T$-linear prefactor of [H, Eq.~11]).
+
+\section{Stage 0: thermal-only $K_{\mathrm{th}}$ (secondary route)}
+Fits the \emph{undriven} spectrum's lineshape directly, assuming its asymmetry is caused by the same Kerr nonlinearity coupling to the thermal phonon population. This is \emph{not} derived from [H] or [O]; it rests on the classical Dykman--Krivoglaz nonlinear-oscillator lineshape, which [H] itself cites (refs.\ [48,49]) but does not reproduce. One fitted parameter $\beta$ (frequency shift per thermal quantum) gives $K_{\mathrm{th}}=\beta h f_0/k_BT$. Caveat: the fit's sign is not always stable under a multi-start optimizer — the same thermal spectrum always converges deterministically, but different gate configurations flip sign in a way not yet understood, so this route is trusted less than Route B.
+
+\section{Results and the open question}
+\begin{center}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\# & dataset & group & $T$ (mK) & $K$ driven (Hz) & $K_{\mathrm{th}}$ (Hz) \\
+\midrule
+1 & v2 951 & A & 33.9 & $15170\pm3700$ & $1084$ \\
+2 & v2 1375 & A & 33.6 & $753\pm41$ & $-1043$ \\
+3 & v4 29 & A & 34.2 & $2810\pm1100$ & $-165$ \\
+4 & v4 152 & A & 34.2 & $2890\pm830$ & $-165$ \\
+5 & v5 4 & A & 34.2 & $5440\pm500$ & $1554$ \\
+6 & v5 66 & A & 34.2 & $11500\pm3700$ & $1554$ \\
+7 & v8 1074 & B & 133.4 & $2710\pm1100$ & $9.1$ \\
+8 & v8 1381 (bistable) & C & 136.5 & $(2.4\pm2.6)\times10^6$ & $48.2$ \\
+9 & v8 1708 & C & 136.5 & $3010\pm1300$ & $-73.1$ \\
+10 & v11 2948 & D & 156.6 & $2180\pm340$ & $-74.0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Within every dataset, $K_{\mathrm{driven}}$ and $K_{\mathrm{th}}$ disagree, in half the cases even in sign. Note this is \emph{not} explained by the gate-dependent renormalization $\gamma\to\gamma_{\mathrm{eff}}=\gamma-10\beta_{\mathrm{cubic}}^2/9\omega_0^2$ of [O, Eq.~6]: that mechanism explains why \emph{different} gate points can give different, even sign-crossing, $K$ ([O, Fig.~10] shows exactly this for their own device) — but both routes on a \emph{single} dataset probe the same $\gamma_{\mathrm{eff}}$, so it cannot by itself explain a within-dataset mismatch.
+
+Checked and ruled out as explanations: (i) the nonlinear correction to equipartition from the quartic term itself, $\delta\langle x^2\rangle/\langle x^2\rangle \approx -4(K/\omega_0)\bar n_{\mathrm{cl}}$ (derived by two independent methods), is $\sim 0.1$--$0.3\%$ for these $K/\omega_0\sim10^{-5}$--$10^{-4}$ resonators — far too small; (ii) neither route's numbers move appreciably when their respective free parameters/bounds are relaxed by an order of magnitude, so this is not an under-constrained-fit artifact.
+
+\textbf{The open question}: Route B is now built end-to-end on Eqs.~5, 10--12 of [H] and is internally self-consistent (flat $K$ vs.\ $n_d$ once past the unresolved-sideband regime, sensible $R$ trends, $\Gamma_{\mathrm{sat}}\to\Gamma$ at high drive). $K_{\mathrm{th}}$, from the same device at the same gate point, disagrees — sometimes in sign. Given Route B's direct grounding in [H]'s verified formulas, is there a reason the Dykman--Krivoglaz thermal-lineshape route should \emph{not} be expected to agree with it here, or is this evidence of a remaining flaw in the thermal-fit methodology?
+
+\end{document}

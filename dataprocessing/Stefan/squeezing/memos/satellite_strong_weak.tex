@@ -1,0 +1,165 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.6cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\makeatletter\newcommand{\captionof}[1]{\def\@captype{#1}\caption}\makeatother
+\setlength{\abovecaptionskip}{2pt}
+\newcommand{\fig}[3][\textwidth]{\par\begin{center}\small\includegraphics[width=#1]{figs_satsw/#2}\captionof{figure}{#3}\end{center}}
+\pagestyle{plain}
+\begin{document}
+{\Large\textbf{The strong and the weak satellite: lineshapes in all nine datasets}}\\[3pt]
+{\small\sloppy CD12\_B5\_F4, the satellite ladders \#1--\#10 of the Kerr memo. [H] = Huber \emph{et al.}, PRX \textbf{10}, 021066 (2020).
+Scripts in \texttt{dataprocessing/Stefan/squeezing}: \texttt{sat\_strong\_weak.py}, \texttt{sat\_strong\_weak\_figs.py}, \texttt{sat\_table.py},
+\texttt{sat\_orbits.py}, \texttt{sat\_langevin.py}, \texttt{sat\_langevin\_scan.py}, \texttt{sat\_note.py}.\par}
+
+\textbf{Question.} The satellite of \#1 is not a Lorentzian. Is that true of the strongly transduced satellite only, and in which
+datasets?
+
+\textbf{Answer.}
+\begin{itemize}\itemsep1pt
+\item \textbf{Group A (\#1, \#3--\#6, 34\,mK): only the strong satellite departs from its expected lineshape} (Fig.~\ref{fig:all}).
+It carries a raised level that starts at the satellite and continues outward, 5--12\,\% of its height (Fig.~\ref{fig:steps}),
+and moves with the satellite from row to row (Fig.~\ref{fig:overlay}): it belongs to the satellite, not to a fixed background. In
+\#3 the strong satellite, and the step with it, is the lower one, although \#3 and \#4 share gates, sensor point and $\delta\omega$.
+\item \textbf{The weak satellite follows the exact linear lineshape} of [H] (without the two-Lorentzian approximation), which is
+itself lopsided, steeper outward than inward; that is its small negative step. The same theory gives the strong satellite no step.
+\item \textbf{Groups B--D (\#7--\#10, 133--157\,mK): both satellites follow the linear lineshape}, no step.
+\item Within group A the step grows with the thermal-to-driven energy ratio $(\bar n+\tfrac12)/n_d$ (Fig.~\ref{fig:steps}); B--D
+sit mostly at $0.02$--$0.4$. The ratio alone does not decide: \#3 has the step at $0.2$--$0.6$, \#10 not at $0.1$--$0.4$.
+\item \textbf{Thermal noise on the Duffing resonator does not explain it} (p.~\pageref{sec:model}): at the measured ratio the model's
+satellites are much broader and more lopsided than measured; at the ratio that reproduces the measured satellites (3--30$\times$
+lower) the model has no step. This also questions $n_d$, and hence $K$, of group A.
+\item Caveat: in a single fit window a sloped baseline takes up most of the step (Fig.~\ref{fig:base}); the evidence is the
+comparison between satellites and between rows.
+\item Side observation: \#1, \#4, \#5, \#6 sit on a broad ($\pm$50--100\,kHz) background, higher on the strong side, in \#1, \#5,
+\#6 also without drive (Fig.~\ref{fig:bg}). Groups B--D have none.
+\end{itemize}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllrrcrrrrrr@{}}
+\toprule
+ & grp & $T$ & rows & $(\bar n+\frac12)/n_d$ & strong & \multicolumn{2}{c}{$A_s/A_w$} & \multicolumn{2}{c}{strong: step / height} & \multicolumn{2}{c}{weak: step / height}\\
+\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(l){11-12}
+ & & (mK) & & & side & meas. & $\coth^2\varphi_j$ & data & exact lin. & data & exact lin.\\
+\midrule
+\#1 & A & 34 & 10 & 1.92--5.43 & upper & 17 & 11 & $+0.12$\,{\scriptsize$\pm$0.01} & $-0.01$ & $-0.05$\,{\scriptsize$\pm$0.03} & $-0.06$\\
+\#3 & A & 34 & 10 & 0.21--0.63 & lower & 32 & 16 & $+0.05$\,{\scriptsize$\pm$0.01} & $+0.00$ & $-0.04$\,{\scriptsize$\pm$0.05} & $-0.05$\\
+\#4 & A & 34 & 11 & 0.43--1.19 & upper & 13 & 16 & $+0.09$\,{\scriptsize$\pm$0.00} & $+0.00$ & $-0.04$\,{\scriptsize$\pm$0.01} & $-0.05$\\
+\#5 & A & 34 & 5 & 0.60--0.88 & upper & 18 & 6 & $+0.12$ & $-0.04$ & $-0.02$ & $-0.13$\\
+\#6 & A & 34 & 12 & 0.86--2.32 & upper & 21 & 6 & $+0.11$\,{\scriptsize$\pm$0.01} & $-0.01$ & $-0.07$\,{\scriptsize$\pm$0.06} & $-0.05$\\
+\#7 & B & 133 & 20 & 0.03--0.13 & upper & 5 & 5 & $+0.00$\,{\scriptsize$\pm$0.00} & $+0.00$ & $+0.00$\,{\scriptsize$\pm$0.01} & $-0.01$\\
+\#8 & C & 137 & 8 & 0.02--0.06 & equal & 1 & 3 & $-0.03$\,{\scriptsize$\pm$0.03} & $-0.01$ & $-0.04$\,{\scriptsize$\pm$0.01} & $-0.05$\\
+\#9 & C & 137 & 10 & 0.10--6.38 & upper & 14 & 32 & $-0.01$\,{\scriptsize$\pm$0.00} & $-0.01$ & $-0.03$\,{\scriptsize$\pm$0.00} & $-0.15$\\
+\#10 & D & 157 & 11 & 0.09--0.37 & upper & 8 & 19 & $-0.02$\,{\scriptsize$\pm$0.01} & $+0.00$ & $-0.10$\,{\scriptsize$\pm$0.10} & $-0.02$\\
+\bottomrule
+\end{tabular}
+\captionof{table}{\label{tab:sum}Rows: resolved rows ($\omega_j>4\Gamma_{\rm sat}$) with both satellites fitted; the ratio range is
+over these (\#9: one row at 6.4, the others $\le0.8$). $A_s/A_w$: measured height ratio (median over rows) and [H, Eq.~12]'s
+$\coth^2\varphi_j$, $\varphi_j=\frac14\ln[(3u-\delta\omega)/(u-\delta\omega)]$, from each row's $u$ and $\delta\omega$; [H] put the
+stronger satellite at the upper frequency for a hardening mode. Step: median level just outside the satellite ($3$--$8\gamma$) minus
+just inside ($-8$ to $-3\gamma$, kept $>3$\,kHz from the tone), over the satellite height; median over the rows where the inside
+region exists, $\pm$ half the interquartile range. Exact lin.: the same on [H]'s linear spectrum at each row's $u$, $\delta\omega$,
+$\Gamma$.}
+\end{center}
+
+\textbf{Method.} Each resolved row, each satellite on its own: window $\pm6\gamma$ about $\pm\omega_j$ (at most $0.45\omega_j$),
+rebinned to ${\approx}\gamma/6$; outward coordinate $u=s(f-f_F)-\omega_j$, $s$ the side. Baseline from the two edge strips of the
+window; Lorentzian fitted to the core ($|u-u_0|<1.5\gamma$) only, so the wings are free to differ from it; profile normalised to that
+height and width, rows averaged with noise weights. The weak satellite is fitted at the mirror position even where the row fit of the
+memo set its height to zero (\#1, \#4, \#5): it is there in every row, 5--30$\times$ below the strong one. The exact linear spectrum
+(\texttt{sat\_langevin.linear}) is the Langevin equation below, linearised about the driven state, solved in frequency space, and
+put through the identical analysis.
+
+\clearpage
+\fig[0.93\textwidth]{lineshapes.png}{\label{fig:all}Both satellites of all nine datasets, each normalised to its own height and width
+and averaged over rows (band: standard error), in the outward coordinate; constant baseline, i.e.\ the usual Lorentzian-plus-offset
+view. Dashed: [H]'s exact linear spectrum at each row's $u$, $\delta\omega$, $\Gamma$, through the same analysis. It makes the weak
+satellite lopsided (broad inward, steep outward) and leaves the strong one nearly symmetric. Group A: the weak satellite follows it, the
+strong one is steep inward and raised outward. Groups B--D: data and theory agree. Narrow side peaks in \#7 and \#8 are the
+second-order arc at ${\approx}2\omega_j$ and fixed lines.}
+
+\fig{steps.png}{\label{fig:steps}The same without any fit: level just outside minus just inside each satellite, over its height,
+per row (small) and per dataset (large, median), against the thermal-to-driven energy ratio; diamonds: the exact linear spectrum.
+Strong satellite: linear theory $0$ everywhere; data $0$ in groups B--D, $+0.05$ to $+0.12$ in group A, rising with the ratio. Weak
+satellite: data and theory both slightly negative.}
+
+\clearpage
+\fig{overlay.png}{\label{fig:overlay}Four rows of a ladder on one axis, light to dark with drive; triangles mark both satellites of
+each row. In \#4 and \#1 (strong side upper) the level beyond each strong satellite is several times higher than between the tone
+and the satellite, and at a fixed frequency it drops once the satellite has moved past it: the raised level begins at the satellite
+and moves out with it as the drive grows. The weak side stays flat. \#3 is the mirror image (strong side lower). \#7 (group B) has nothing of the kind.}
+
+\fig{baselines.png}{\label{fig:base}Baseline dependence. Top: constant baseline (as Fig.~\ref{fig:all}). Bottom: straight line through
+the two window edges. The line removes any smooth slope, which straightens the weak satellite, but it also takes up most of a step, so
+the strong satellite of \#4 now looks almost Lorentzian too; \#1 keeps its departure. \#10: the two satellites are the same under
+either baseline.}
+
+\clearpage
+\fig{background.png}{\label{fig:bg}Full span, one driven row (blue) and the undriven reference run (grey) of every dataset. \#1,
+\#5, \#6: a broad background, higher on the strong side, the same with and without drive (\#5: lower without). \#4: there with
+drive only; its reference (run 117) was taken before the ladder. \#3: no broad background, many narrow lines. Groups B--D: no
+lopsided background (\#10's driven rows sit on a raised, flat floor); the grey peaks away from $f_F$ in \#8, \#9 are the thermal peak
+of the reference.}
+
+\clearpage
+\textbf{\large Is it the thermal motion about the driven state?}\label{sec:model}
+
+Forward model, no free parameter: the Duffing resonator in the frame of the drive [H, Eq.~4] with white thermal noise, at each row's
+measured $u=Kn_d$, $\delta\omega$, $\Gamma$ and $(\bar n+\frac12)/n_d$:
+\[\dot x_1=-\Gamma x_1+(ur^2-\delta\omega)\,x_2+\xi_1,\qquad \dot x_2=-\Gamma x_2-(ur^2-\delta\omega)\,x_1+f+\xi_2,\qquad
+\langle\xi_i(t)\xi_j(t')\rangle=\Gamma\,\frac{\bar n+\frac12}{n_d}\,\delta_{ij}\,\delta(t-t'),\]
+$r^2=x_1^2+x_2^2$, amplitudes in units of the driven one ($r=1$ is the driven state; undriven, $\langle r^2\rangle=(\bar n+\frac12)/n_d$).
+Spectrum of $x_1-ix_2$ from 128 trajectories (stochastic Heun), then the same analysis as for the data. In the linear limit it gives
+[H]: widths $\Gamma$ and $A_s/A_w=\coth^2\varphi_j$ to 2\,\%.
+
+Mechanism in the model: an excursion far from the driven state precesses faster than $\omega_j$ and on a nearly circular orbit, so
+its power lands outward of the strong satellite and hardly at the weak one (\texttt{sat\_orbits.py}, \#4: for an orbit of rms
+$1.3\times$ the driven amplitude the weak-side share falls from $\tanh^2\varphi_j=0.06$ to $0.01$; at $1.9\times$ the orbit frequency is
+$1.5\,\omega_j$). That is the one-sidedness of the data. The question is whether it comes with the right size.
+
+\fig{model.png}{\label{fig:model}One row each, data (black) and model, normalised to the strong satellite's peak; triangles: measured
+$\pm\omega_j$. The model has no detector floor or background; compare the satellites. \#7: model and data agree (the model satellite
+sits 4\,\% inside $\omega_j$: the thermal pull that the linear inversion for $u$ ignores). \#4, \#1 at the measured ratio (solid): broad
+strong satellite, weak one too small; in \#1 the pair turns into one broad hump moved outward. At a tenth of the ratio (dashed) the
+satellites match the data, but nothing like the raised level outward of the strong satellite.}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{\#4, 5907\,$\mu$V} & \multicolumn{5}{c}{\#1, 5907\,$\mu$V}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+ & $(\bar n+\frac12)/n_d$ & shift/$\Gamma$ & $\gamma/\Gamma$ & $A_s/A_w$ & step & $(\bar n+\frac12)/n_d$ & shift/$\Gamma$ & $\gamma/\Gamma$ & $A_s/A_w$ & step\\
+\midrule
+data & 0.43 & $-0.2$ & 0.93 & 15 & $+0.08$ & 1.92 & $-0.2$ & 0.69 & 14 & $+0.10$\\
+\midrule
+model, measured ratio & 0.43 & $-0.5$ & 1.49 & 33 & $+0.02$ & 1.92 & $+2.3$ & 1.85 & -- & --\\
+model, ratio $\times0.3$ & 0.13 & $-0.3$ & 1.07 & 19 & $-0.03$ & 0.58 & $-1.1$ & 1.83 & 34 & $+0.01$\\
+model, ratio $\times0.1$ & 0.04 & $-0.2$ & 1.05 & 16 & $-0.01$ & 0.19 & $-0.7$ & 0.88 & 18 & $-0.10$\\
+model, ratio $\times0.03$ & 0.01 & $-0.2$ & 0.91 & 15 & $-0.01$ & 0.06 & $-0.5$ & 0.92 & 13 & $-0.03$\\
+exact linear [H] & $\to0$ & $-0.1$ & 0.97 & 15 & $+0.00$ & $\to0$ & $+0.1$ & 0.95 & 12 & $+0.00$\\
+\bottomrule
+\end{tabular}
+\captionof{table}{\label{tab:model}Strong satellite of one row, measured and modelled, through the same analysis. Shift: strong peak
+minus $\omega_j$; $\gamma$: fitted half width; step as in Table~\ref{tab:sum}. Exact linear: [H] without the Lorentzian approximation.
+\#1 at the measured ratio: no weak satellite, no step defined (--). The 1978\,$\mu$V rows behave the same.}
+\end{center}
+
+\begin{itemize}\itemsep1pt
+\item \#7 (group B, ratio 0.06): model and data agree, $A_s/A_w=5.2$ against $4.7$, same widths.
+\item Group A at the measured ratio: model satellites $1.5$--$1.9\Gamma$ wide (data $0.7$--$0.9\Gamma$), the weak one 2--6$\times$
+too small (\#4) or absent (\#1), and in \#1 the strong one moved out by $2\Gamma$. None of this is in the data.
+\item Lowering the ratio by 3--10 (\#4) or 10--30 (\#1) recovers the measured satellites. There the model has no step ($-0.10$ to
+$-0.01$; data $+0.08$, $+0.10$). No ratio gives both: Gaussian thermal noise on a Duffing resonator does not make the step.
+\item Consequence for $K$: the group A satellites look as if the fluctuations about the driven state were 3--30$\times$ smaller than
+$(\bar n+\frac12)/n_d$ says. $n_d$ = tone area / thermal-peak area $\times(\bar n+\frac12)$; if the error sits there (tone power lost
+to its skirt, or a thermal reference that does not represent the mode during the ladder), $K=u/n_d$ of group A is too large by the
+same factor. Otherwise the resonator is not a Duffing with white thermal noise. To be checked.
+\item What could make the step: it needs large excursions, while the narrow satellites forbid frequent ones. Rare large kicks (e.g.\
+charge switching) that decay back along fast, circular orbits would add power outward of the strong satellite only. Testable in the
+demodulated time traces (bursts above $f_F+\omega_j$).
+\end{itemize}
+\end{document}

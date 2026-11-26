@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{../}}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\usepackage{titlesec}
+\sloppy
+\emergencystretch=3em
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.5em}Duffing/Kerr $K$ from directly driven foldover spectra:\\ an independent
+cross-check that rescales the satellite route}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\textbf{Summary.} I searched all 50 CD12\_B5\_F4 databases for driven-response (``foldover'')
+mechanical datasets, paired each with a nearby undriven thermal PSD, and extracted the Duffing/Kerr
+coefficient $K$ from the \emph{backbone} of the driven response instead of from driven satellites.
+Two of these sweeps sit minutes after the very thermal/background pair used by datasets \#10 and \#7
+of \texttt{kerr\_memo.pdf}, so they are a direct head-to-head test of the satellite route. They give
+$K$ smaller than the satellite route by factors $21.2$ and $11.1$ --- which are, to within 1\% and
+11\%, the FFT bin-averaging factors \texttt{avg\_num} $=21$ and $10$ of those two acquisitions.
+That is the expected signature of a coherent drive tone being diluted by the acquisition's
+\texttt{average\_every\_n\_points} step, and it means \textbf{every $K_{\mathrm{driven}}$ in
+\texttt{kerr\_memo.pdf} is too large by its dataset's own \texttt{avg\_num}} (\S\ref{sec:dilution}).
+
+\section{What is in the databases}
+The driven-response datasets are QCoDeS experiments named
+\texttt{<prefix>\_simple\_mech\_\_<A>mV on gate@inst,} \texttt{\_<S>mV on source@inst,}
+\texttt{g1=...,gcs=...}, produced by \texttt{cs\_mechanics/cs\_mechanics\_simple\_setpoint.py}.
+Each run is one frequency sweep
+of the mechanical drive at fixed amplitude, recording the complex charge-sensing response
+(\texttt{V\_r}, \texttt{Phase}, \texttt{I\_rf}) versus \texttt{zurich\_oscs0\_freq}; a \emph{power sweep} is a
+consecutive block of such runs sharing prefix and gate string but stepping $A$. The sweeps are
+upward in frequency, so the trace follows the upper Duffing branch and its maximum sits at the
+jump-down point, i.e.\ \emph{on the backbone}.
+
+A scan of every database (\texttt{foldover\_inventory.py}, output \texttt{foldover\_inventory.csv})
+finds \textbf{124} such amplitude sweeps ($\ge5$ distinct amplitudes spanning $\ge8\times$), of which
+\textbf{75} have an undriven 1-D PSD run at the same charge-sensor setpoint ($|\Delta g_{cs}|<4$\,mV)
+within one hour. They are concentrated in v11 (80), v9 (12), v16 (11), v15 (7), the unversioned
+db (6) and v8 (5). Ten sweeps have $\ge8$ amplitudes \emph{and} a thermal partner within 6\,h; those
+are the ones worth fitting, and they are the ones analysed below. The v7 runs 591--600 flagged in the
+earlier handoff have \emph{no} usable thermal partner --- the nearest undriven spectrum at that gate
+setpoint is 92\,h away --- which is why no absolute $K$ could be obtained from them; nothing in the
+databases fixes that, so v7 is dropped.
+
+\section{Method}
+\subsection*{Backbone}
+For each run the complex response $z(f)=V_r e^{i\varphi}$ has its off-resonance value (median over the
+lowest 15\,\% of the window, subtracted in the complex plane so that coherent crosstalk cancels
+rather than adding in quadrature) removed, is smoothed over 9 points, and its maximum gives
+$(f_{pk},V_{pk})$. Traces whose peak is below $6\times$ their own off-resonance scatter are dropped.
+
+\subsection*{Thermal calibration --- and where the integration time enters}
+The undriven spectra store \texttt{avg\_avg\_psd\_nodrive} in W/Hz, built in
+the acquisition scripts \texttt{zurich\_experiments/spectrum\_*.py} as
+\[
+\mathrm{psd}_k=\frac{\bar V_k^2}{50\,\Omega\cdot \mathrm{rbw}},\qquad
+\mathrm{rbw}=\frac{1}{T_{\mathrm{burst}}}=\frac{f_s}{N},
+\]
+where $\bar V_k$ is the mean of the demodulator FFT magnitude over \texttt{avg\_num} adjacent raw bins
+and $T_{\mathrm{burst}}$ is the FFT integration time (\texttt{BURST\_DURATION}); \texttt{rbw} is stored in
+each spectrum's 2-D partner run's metadata. Undoing that normalisation is exactly what recovers a
+\emph{voltage} from the spectrum:
+\[
+\langle v^2\rangle_{\mathrm{th}} = 50\,\Omega \int \mathrm{psd}\;df \;=\; 50\,\Omega\cdot\mathrm{Area}_{\mathrm{th}},
+\]
+\subsection*{Where $T_{\mathrm{burst}}$ comes from, and its values}
+$T_{\mathrm{burst}}$ is \emph{not} stored. What is stored, in each spectrum's 2-D partner run's metadata,
+is \texttt{rbw} (together with \texttt{nr\_bursts}, \texttt{nr\_reps\_nodrive}, \texttt{filter\_bw},
+\texttt{center\_freq}). In the acquisition script \texttt{rbw} is by definition $1/T_{\mathrm{burst}}$, and
+the DAQ module's FFT takes $N=2^{16}$ samples at the demodulator rate $f_s=1.8\,\mathrm{GHz}/2^k$, so
+\[
+\mathrm{rbw}=\frac{1}{T_{\mathrm{burst}}}=\frac{f_s}{N},\qquad N=65536 .
+\]
+That identity is what lets \texttt{rbw} stand in for the integration time. It is verified by the four
+$(f_s,T_{\mathrm{burst}},\mathrm{rbw})$ triples hard-coded in \texttt{spectrum\_0925B.py}: $(27.4658\,$kHz,
+$2.386\,$s, $0.419095\,$Hz$)$, $(54.93\,$kHz, $1.193\,$s, $0.83819\,$Hz$)$, $(109.86328\,$kHz,
+$596.523\,$ms, $1.676\,$Hz$)$ and $(219.72656\,$kHz, $298.262\,$ms, $3.353\,$Hz$)$ --- each satisfies
+$T_{\mathrm{burst}}=65536/f_s$ and $\mathrm{rbw}=1/T_{\mathrm{burst}}$ to better than $0.02\%$, which pins
+$N=2^{16}$. So I read \texttt{rbw} from each dataset's metadata, took $T_{\mathrm{burst}}=1/\mathrm{rbw}$, and
+checked it against that ladder (\texttt{burst\_time.py}). The values:
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+datasets & \texttt{rbw} (Hz) & $T_{\mathrm{burst}}=1/\mathrm{rbw}$ & implied $f_s$ & nearest allowed & bursts$\times$reps & total\\
+\midrule
+A, H & $1.676$ & $596.66$\,ms & $109.838$\,kHz & $109.863$\,kHz / $596.523$\,ms & $7\times10$ & $41.8$\,s\\
+B, C, D, E, F, G, J & $3.353$ & $298.24$\,ms & $219.742$\,kHz & $219.727$\,kHz / $298.262$\,ms & $7\times10$ & $20.9$\,s\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The $0.02\%$ gap between $1/\mathrm{rbw}$ and the allowed value is just the metadata's 4-digit rounding
+of \texttt{rbw}. ``total'' is $T_{\mathrm{burst}}\times\texttt{nr\_bursts}\times\texttt{nr\_reps\_nodrive}$,
+the full averaging time behind one thermal spectrum. Two other integration times are involved and
+should not be confused with this one; both come from the QCoDeS snapshot, not the metadata: the
+spectra are demodulated on channel 3 with $\tau=0.406\,\mu$s (order 3, i.e.\ the $200$\,kHz
+\texttt{filter\_bw}), and the driven sweeps on channel 2 with $\tau=6.214$\,ms, the sweep waiting
+$1.1\tau$ per frequency point.
+
+\medskip
+Returning to the calibration: $\mathrm{Area}_{\mathrm{th}}$ is the fitted area of the (background-subtracted) thermal peak --- the same
+Kerr-broadened lineshape fit \texttt{fit\_thermal\_kerr()} that \texttt{kerr\_fit.py} Stage~0 uses, so the two
+routes share this number exactly. The driven response $V_r$ comes from demodulator~2 at the RLC
+mixdown, i.e.\ at DC after demodulation, where the $\tau=6.2$\,ms low-pass has unit gain; the spectra come
+from demodulator~3 with $\tau=0.41\,\mu$s ($200$\,kHz bandwidth), whose roll-off over the $\pm150$\,kHz FFT
+window is $<5\%$ and is neglected. Both are the same input, same gain chain, same units, so the
+transduction cancels in the ratio.
+
+\subsection*{$K$}
+Equipartition gives the undriven mode $(\bar n+\tfrac12)$ phonons, so a coherent response $V_{pk}$
+corresponds to
+\[
+n_d=\frac{V_{pk}^2}{50\,\Omega\,\mathrm{Area}_{\mathrm{th}}}\left(\bar n+\tfrac12\right),\qquad
+\bar n=\frac1{e^{hf_0/k_BT}-1},
+\]
+and on the backbone $f_{pk}=f_0+K n_d$. Fitting the straight line $f_{pk}=f_0+c\,V_{pk}^2$ therefore gives
+\[
+\boxed{\;K=c\;\frac{50\,\Omega\,\mathrm{Area}_{\mathrm{th}}}{\bar n+\tfrac12}\;}
+\]
+with no dependence on where $f_0$ actually sits --- a constant frequency offset between the thermal
+and driven blocks (drift, or a drive-on/drive-off offset) drops out of the slope. Temperatures come
+from \texttt{minmaxtemp\_triton2\_CD12\_B5\_F4.txt} on the thermal run's date.
+
+\textbf{Validity range.} The relation $f_{pk}-f_0\propto V_{pk}^2$ is the physics test: nonlinear
+damping changes how $V_{pk}$ grows with drive but never breaks proportionality to displacement,
+whereas a saturating charge-sensing transduction does. The fit therefore uses the largest
+low-amplitude subset for which the straight line still holds at $R^2>0.97$; the rows above that cut are
+shown as crosses in the figures and are exactly where $V_{pk}$ flattens against drive.
+
+\section{Results}
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrlrl@{}}
+\toprule
+ & runs (thermal/bg) & $f_0$ (MHz) & $T$ (mK) & rows used & $n_d$ range & $K$ (Hz/phonon) & note\\
+\midrule
+A & v11 3034--3081 (3030/3032) & $136.782$ & $156.6$ & 48/48 & $1.2\!\times\!10^2$--$3.0\!\times\!10^4$ & $3.49\pm0.09$ & $\leftrightarrow$ memo \#10\\
+B & v8 1160--1169 (1156/1158)  & $151.197$ & $133.4$ & 9/10   & $11$--$7.3\!\times\!10^3$ & $9.13\pm0.40$ & $\leftrightarrow$ memo \#7\\
+C & v9 758--769 (747/749)      & $155.213$ & $140.3$ & 10/10  & $6.0\!\times\!10^2$--$1.6\!\times\!10^5$ & $2.35\pm0.08$ & rbw flag\\
+D & v9 376--416 (508/510)      & $155.199$ & $140.3$ & 36/36  & $12$--$9.5\!\times\!10^3$ & $1.57\pm0.03$ & rbw flag\\
+E & v9 83--93 (307/309)        & $155.196$ & $140.3$ & 6/6    & $8.7$--$6.3\!\times\!10^3$ & $1.85\pm0.12$ & rbw flag\\
+F & v8 460--480 (563/565)      & $151.152$ & $132.1$ & 5/19   & $26$--$2.3\!\times\!10^2$ & $19.8\pm2.0$ & narrow range\\
+G & v8 1297--1307 (1463/1465)  & $141.801$ & $136.5$ & 8/10   & $2.6$--$4.9\!\times\!10^3$ & $19.4\pm1.3$ & best thermal\\
+H & v8 67--75 (77/79)          & $138.817$ & $131.9$ & \multicolumn{3}{l}{\emph{rejected}: no range with $\Delta f\propto V_{pk}^2$} &\\
+J & v8 1862--1884 (1972/1974)  & $151.205$ & $139.2$ & \multicolumn{3}{l}{\emph{rejected}: same}&\\
+\bottomrule
+\end{tabular}
+\normalsize
+\end{center}
+
+``rows used'' is the number surviving the $R^2>0.97$ linearity cut out of those that passed the
+per-trace SNR cut. G is the cleanest calibration in the set: its thermal reference has SNR 226 and the
+backbone intercept lands $2.8$\,kHz from the independently measured thermal $f_0$; it is also the
+dataset behind the \texttt{powersweep\_g2dot} figure. The ``rbw flag'' rows are those whose stored
+\texttt{rbw} is inconsistent with their own bin spacing (caveat 2 below); their $K$ may be low by up to
+$\sim\!1.47\times$. A and B are clean on that score, and they are the two head-to-head comparisons.
+
+The internal consistency is good: $K$ per row is flat over $2$--$3$ decades of $n_d$ (bottom-left panel
+of each figure) and the measured exponent in $f_{pk}-f_0\propto V_{pk}^{\,p}$ is $p=2.00$, $2.07$, $1.81$,
+$1.69$ for A, B, C, G against the expected $p=2$. Note that no group-A gate configuration
+(v2/v4/v5, the $\sim\!138$\,MHz mode of memo datasets 1 and 3--6) has a driven sweep with a usable
+thermal partner --- the v4 sweep at runs 1--6 is 13\,h from its nearest thermal --- so this route says
+nothing about those, and they need no correction anyway (\S\ref{sec:dilution}).
+
+\section{The tone-dilution factor\label{sec:dilution}}
+Two of the sweeps above are direct counterparts of \texttt{kerr\_memo.pdf}'s datasets: v11 runs
+3034--3081 start two minutes after runs 3030/3032, the very thermal/background pair of memo dataset
+\#10, at the same gates; and v8 runs 1160--1169 start one minute after runs 1156/1158, the pair of memo
+dataset \#7. Both routes therefore divide by the \emph{same} $\mathrm{Area}_{\mathrm{th}}$, so the ratio of
+their $K$'s is independent of the thermal calibration entirely and tests only one thing: the satellite
+route's coherent tone power $P_{\mathrm{tone}}$ against this route's $V_{pk}^2/50$.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+dataset & \texttt{avg\_num} & $K$ foldover (Hz) & $K$ memo (Hz) & ratio & memo/\texttt{avg\_num} (Hz)\\
+\midrule
+A (v11 3034 $\leftrightarrow$ memo \#10) & $21.01$ & $3.49\pm0.09$ & $74\pm18$ & $21.2$ & $3.52$\\
+B (v8 1160 $\leftrightarrow$ memo \#7)   & $10.00$ & $9.13\pm0.40$ & $101\pm27$ & $11.1$ & $10.1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ratio equals the acquisition's own FFT bin-averaging factor, and it does so for two different
+values of that factor. That is not a coincidence; it is what the acquisition arithmetic predicts.
+The stored spectra are
+\[
+\mathrm{psd}_k=\frac{\bar V_k^2}{50\,\Omega\cdot\mathrm{rbw}},\qquad
+\bar V_k=\frac{1}{\texttt{avg\_num}}\!\!\sum_{j\in\mathrm{bin}\,k}\!\!|Z_j|,
+\]
+(\texttt{average\_every\_n\_points} in \texttt{utils/zurich\_data\_fkt.py}). A \emph{broad} feature spans many
+raw bins, so $\bar V_k^2\simeq\langle|Z|^2\rangle_k$ and $\int\mathrm{psd}\,df$ recovers its mean square
+correctly --- the thermal peak is fine. A \emph{coherent} tone, however, lives in essentially one raw bin
+(measured: the drive tone in every v11 driven run is 1 compressed bin wide, and \texttt{rbw}$=1.68$\,Hz
+against a $35$\,Hz compressed bin), so $\bar V_k\simeq A/\texttt{avg\_num}$ and
+\[
+\int\mathrm{psd}\,df\;\Big|_{\mathrm{tone}}=\frac{\bar V_k^2}{50\,\mathrm{rbw}}\cdot(\texttt{avg\_num}\cdot\mathrm{rbw})
+=\frac{A^2}{50\,\texttt{avg\_num}},
+\]
+i.e.\ \textbf{low by exactly \texttt{avg\_num}} against the true coherent power $A^2/50$. In
+\texttt{kerr\_fit.py} Route~B, $n_d\propto P_{\mathrm{tone}}$ and $K=u/n_d$, so every published
+$K_{\mathrm{driven}}$ is \textbf{too large by that dataset's own \texttt{avg\_num}}. The table below
+gives the factor for all nine memo datasets; \texttt{tone\_dilution.py} regenerates it.
+
+\textbf{The correction is not universal --- it is one factor per dataset, and for four of the nine it is
+1.} \texttt{avg\_num} is a hand-edited constant in the acquisition script and changed between
+cooldowns; the v4 and v5 spectra were taken with no bin averaging at all:
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\# & dataset & bin (Hz) & rbw (Hz) & \texttt{avg\_num} & tone (bins) & $K$ published & $K$ corrected\\
+\midrule
+1  & v2 951    & $70.409$ & $3.353$ & $21.00$ & 11--62 & $2967\pm720$ & \emph{see note}\\
+3  & v4 29     & $3.353$  & --      & $1$     & 3      & $665\pm140$  & $665$ (unchanged)\\
+4  & v4 152    & $3.353$  & --      & $1$     & 3      & $559\pm160$  & $559$ (unchanged)\\
+5  & v5 4      & $3.353$  & $3.353$ & $1.00$  & 3      & $1200\pm84$  & $1200$ (unchanged)\\
+6  & v5 66     & $3.353$  & $3.353$ & $1.00$  & 3      & $1827\pm680$ & $1827$ (unchanged)\\
+7  & v8 1074   & $33.528$ & $3.353$ & $10.00$ & 1      & $101\pm27$   & $\mathbf{10.1}$\\
+8  & v8 1381   & $47.787$ & $3.353$ & $14.25$ & 1      & $(1.2\pm1.3)\!\times\!10^5$ & (bistable, excluded)\\
+9  & v8 1708   & $33.528$ & $3.353$ & $10.00$ & 1      & $127\pm72$   & $\mathbf{12.7}$\\
+10 & v11 2948  & $35.205$ & $1.676$ & $21.01$ & 1      & $74\pm18$    & $\mathbf{3.52}$\\
+\bottomrule
+\end{tabular}
+\normalsize
+\end{center}
+
+``tone (bins)'' is the measured width of the drive peak in \emph{compressed} bins for the three
+highest drives. Where it is 1, the tone is unresolved and the full \texttt{avg\_num} applies --- and the
+head-to-head ratios above (21.2 and 11.1 against \texttt{avg\_num} 21.01 and 10.00) confirm empirically
+that its effective spread is a single \emph{raw} bin. Where \texttt{avg\_num}$=1$ (\#3--\#6) there is no
+compression and nothing to correct. \textbf{Dataset \#1 is the awkward case}: it has
+\texttt{avg\_num}$=21$ but its drive peak is 11--62 compressed bins wide at high drive, i.e.\ not a
+delta-like tone at all (consistent with that dataset's $109\times$ heating-monitor variation, which is
+why \texttt{kerr\_memo.pdf} already treats it warily). Its correction lies somewhere between 1 and 21 and
+has to be worked out from its own tone profile, drive by drive; I have not done that.
+
+\subsection*{What the corrected numbers do to the discrepancy}
+$K_{\mathrm{th}}$ (Stage 0) is untouched --- it uses only the thermal lineshape --- so the comparison in
+\texttt{kerr\_memo.pdf} \S7 moves:
+\begin{itemize}
+\setlength\itemsep{1pt}
+\item \textbf{\#7} was the memo's ``largest outlier at $11\times$'': $K_{\mathrm{driven}}=101$ vs
+$K_{\mathrm{th}}=9.1$. Corrected it is $10.1$ vs $9.1$ --- and this route measures $9.13\pm0.40$ on the
+same gates minutes later. Three independent determinations agreeing to 10\,\%.
+\item \textbf{\#9} becomes $12.7$; this route's dataset G, at the same group-C gates, gives
+$19.4\pm1.3$ (factor 1.5). $K_{\mathrm{th}}=-73.1$ still disagrees in sign and by $\sim\!6\times$.
+\item \textbf{\#10} becomes $3.52$, matching this route's $3.49\pm0.09$ almost exactly --- but the
+memo's ``essentially exact agreement in magnitude'' with $|K_{\mathrm{th}}|=74$ was an artefact of the
+uncorrected value, and is now a $21\times$ disagreement.
+\end{itemize}
+So the two \emph{driven} routes now agree with each other everywhere they can be compared, while the
+thermal-lineshape route agrees for \#7 and not for \#9/\#10. Given that Stage 0's sign is already
+known to be unstable, the natural reading is that Route B (corrected) is the reliable one and the
+open question in \texttt{kerr\_memo.pdf} is entirely about the thermal-lineshape route.
+
+\section{Softening (sit-position) cross-check\label{sec:soft}}
+The second route asked for. The \texttt{therm\_vs\_sitpos} blocks step the charge-sensor gate $g_{cs}$
+across its Coulomb peak taking a thermal spectrum at each position (\texttt{thermalV\_gcs=...} runs, with
+one \texttt{background\_} run at the start); the \texttt{driven\_vs\_sitpos} blocks step the same gate at
+fixed drive taking a frequency sweep at each position. Because the transduction --- and hence $n_d$ at
+fixed drive --- varies by orders of magnitude across the Coulomb peak while the thermal sweep supplies
+the calibration \emph{at each of the same positions}, fitting
+\[
+f_{pk}(g_{cs})-f_{0,\mathrm{th}}(g_{cs}) = a + K\,n_d(g_{cs})
+\]
+gives $K$ from the slope with the constant $a$ absorbing any frequency offset between the two blocks.
+The blocks that overlap in gate range are v9 787--989 vs.\ 95--219 (g4 dot), v9 1211--1942 vs.\ 1944--2025
+(g3 dot), and v31 34--250 and 372--769, both against the driven block 283--305.
+
+Two problems had to be fixed first: several v31 thermal runs carry a nonsense $g_{cs}$ in their
+experiment name (values near $3300$\,mV inside a block spanning $802$--$806$\,mV), and the Coulomb peak
+itself drifts by tens of $\mu$V between blocks, so the same nominal $g_{cs}$ is a different point on the
+flank hours later. The first is handled by keeping only thermal points inside the driven gate window;
+the second by shifting the thermal gate axis to best match the two \emph{frequency} softening curves
+(no amplitude information used), giving shifts of $-40$ to $+325\,\mu$V.
+
+\begin{center}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+block & drive & thermal pts & $\Delta t$ (h) & $n_d$ range & $R^2$ & $K$ (Hz/phonon)\\
+\midrule
+v9 g4dot & 20\,mV & 12 & $-21.4$ & $100$--$2.6\!\times\!10^3$ & $0.49$ & $6.1\pm1.9$\\
+v9 g3dot & 0.1\,mV & 67 & $+1.4$ & $0.3$--$2.5$ & $0.14$ & $-1141\pm1000$\\
+v31 21e (thermal before) & 2\,mV & 76 & $+8.1$ & $22$--$7.3\!\times\!10^3$ & $0.50$ & $-3.2\pm0.8$\\
+v31 21e (thermal after)  & 2\,mV & 57 & $-10.5$ & $1.9$--$2.2\!\times\!10^3$ & $0.09$ & $+1.7\pm1.3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{This route does not deliver a competitive $K$ from the data that exists}, and the reasons are
+specific rather than fundamental:
+\begin{enumerate}
+\setlength\itemsep{1pt}
+\item \emph{The thermal and driven blocks are never simultaneous} --- 8 to 21\,h apart in every case.
+The decisive evidence is v31, where the same driven block calibrated against the thermal block
+\emph{before} it and the one \emph{after} it gives $K$ of opposite sign ($-3.2$ vs $+1.7$). The
+transduction at a given gate is simply not reproducible over that interval, and the gate-axis
+alignment above only removes the rigid part of the drift.
+\item \emph{The v9 g3 dot block is driven far too weakly}: at $0.1$\,mV, $n_d\le2.5$ phonons, so the Kerr
+shift being looked for is $\lesssim\!10$\,Hz against kilohertz of softening structure.
+\item \emph{Thermal SNR}: only 12 of $\sim\!100$ v9 g4dot thermal spectra are usable at the sit positions
+the driven block covers.
+\end{enumerate}
+The one block with both adequate drive and a usable thermal curve, v9 g4dot, gives $K=6.1\pm1.9$\,Hz
+against $1.6$--$2.4$\,Hz from the foldover route on the same gate configuration (\S3, C/D/E) --- the same
+order of magnitude, a factor $\sim\!3$ apart, which given $R^2=0.49$ is about all one should claim.
+
+\textbf{What would make this route work} (it is the better-conditioned measurement in principle, since
+thermal and driven data share the sit position exactly): take the thermal spectrum and the driven
+sweep \emph{at each sit position in the same loop} rather than as separate blocks --- the meta-experiment
+already supports this via \texttt{thermal\_softening=True} in \texttt{measure\_singledot\_config} --- and use a
+drive strong enough for $n_d\gtrsim10^2$.
+
+\section{Caveats}
+\textbf{1. A common-mode factor of order unity on every $K$ (both routes).} $\mathrm{Area}_{\mathrm{th}}$ is
+built from $\bar V_k^2$, the square of an \emph{averaged magnitude}. For Rayleigh-distributed FFT
+magnitudes $\langle|Z|\rangle^2=(\pi/4)\langle|Z|^2\rangle$, so the thermal area is low by $4/\pi=1.27$;
+conversely, if the Zurich DAQ FFT is amplitude- (coherent-gain-) normalised with a Hann window, its
+noise power per bin is high by the window's $\mathrm{NENBW}\approx1.5$. The net correction is between
+$0.85$ and $1.27$ depending on the window, and it multiplies $K$ from \emph{both} routes identically,
+so it does not affect \S\ref{sec:dilution}. It does set a $\sim\!30\%$ floor on the absolute accuracy of
+every $K$ quoted here and in \texttt{kerr\_memo.pdf}. Settling it needs the DAQ module's window
+setting, which is not in the saved snapshot.
+
+\textbf{2. Some acquisitions' stored \texttt{rbw} is inconsistent with their own frequency axis.} The
+compressed bin spacing divided by the metadata \texttt{rbw} must be an integer, since it \emph{is}
+\texttt{avg\_num}. It is, for the spectra used by A ($21.01$), B ($10.00$), F ($10.00$) and H ($19.96$).
+But every v9 spectrum, and the v8 spectra used by G and J, give $47.787/3.353=14.25$ --- not an
+integer, so one of the two is stale. (The acquisition script's \texttt{rbw} is a hand-edited constant
+with several commented-out alternatives, one of which, $2.2757$\,Hz, would make \texttt{avg\_num}$=21$
+exactly; and \texttt{take\_spectrum()} carries an ``empirical factor 2, weird!!!'' comment on the very
+line that builds the frequency axis.) Either the stored \texttt{rbw} is stale or the frequency axis is
+compressed, and \emph{both} branches scale $\mathrm{Area}_{\mathrm{th}}$ --- and hence $K$ --- the same way, so
+the affected rows (C, D, E, G) may be low by up to $\sim\!1.47\times$. A, B and F are clean, and they
+include both head-to-head comparisons, so \S\ref{sec:dilution} is unaffected.
+
+\textbf{3. The backbone intercept does not always land on the thermal $f_0$.} For dataset A the
+straight-line intercept sits $37$\,kHz \emph{below} the thermal peak measured two minutes earlier,
+even though undriven spectra taken over the preceding 3.5\,h all agree to within $6$\,kHz. The
+foldover block ran high-drive-first over 1.6\,h, so drive-induced heating that outlasts a single run
+(or slow drift) is confounded with drive here. It does not affect $K$, which comes from the slope
+with $f_0$ free --- refitting with an extra linear-in-time term moves $K$ by $4\%$ for A and $18\%$ for B
+(both quoted in \texttt{foldover\_summary.csv} as \texttt{K\_drift}) --- but it is the reason $f_0$ is not
+imposed from the thermal fit.
+
+\textbf{4. Transduction saturation sets the usable amplitude range.} Above the cut, $V_{pk}$ stops
+growing with drive while $f_{pk}$ keeps climbing; charge sensing is only linear while the mechanical
+displacement stays inside the Coulomb peak's slope. Datasets where the $R^2>0.97$ criterion keeps
+only $\sim\!5$ rows (F, and the smaller sweeps) should be treated as indicative.
+
+\textbf{5. Peak $=$ backbone.} The sweeps are upward in frequency, so the trace maximum is the
+jump-down point of the upper branch, which lies on the backbone $\omega_{pk}=\omega_0+3\gamma A^2/8\omega_0$.
+Reading the peak of a downward sweep instead would not give the backbone. The measured exponent
+$p$ in $f_{pk}-f_0\propto V_{pk}^{\,p}$ is quoted per dataset as the check that this holds ($p=2$ expected).
+
+\section{Files}
+\begin{itemize}
+\setlength\itemsep{0pt}
+\item \texttt{foldover\_inventory.py} $\to$ \texttt{foldover\_inventory.csv} --- every driven amplitude
+sweep in every database with its nearest undriven thermal partner.
+\item \texttt{foldover\_fit.py} $\to$ \texttt{foldover\_summary.csv}, \texttt{foldover\_summary.json},
+\texttt{foldover\_rows.json}, \texttt{figs/foldover\_*.png} --- the analysis of \S3.
+\item \texttt{tone\_dilution.py} --- the \texttt{avg\_num} and tone-width table of \S\ref{sec:dilution}.
+\item \texttt{softening\_kerr.py} $\to$ \texttt{softening\_summary.json}, \texttt{figs/softening\_*.png}.
+\item \texttt{foldover\_summary\_fig.py} $\to$ \texttt{figs/foldover\_summary.png}.
+\end{itemize}
+
+\clearpage
+\section{Figures}
+\begin{center}
+\includegraphics[width=\textwidth]{figs/foldover_summary.png}
+\end{center}
+Left: $K$ per dataset from this route, against \texttt{kerr\_memo.pdf}'s Route~B as published
+(black) and divided by \texttt{avg\_num} (magenta). Right: the ratio of the two routes for the two
+head-to-head datasets against the acquisition's own bin-averaging factor.
+
+Each per-dataset panel below shows: the background-subtracted foldover traces with the tracked
+backbone; the straight-line fit of $f_{pk}$ against $V_{pk}^2$ (crosses = rows above the linearity cut);
+$V_{pk}$ vs.\ drive (the flattening at high drive is the transduction saturating); $K$ per row vs.\ $n_d$
+(flat = good); $f_{pk}-f_0$ vs.\ $n_d$; and the thermal spectrum with its fit.
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/foldover_A_v11_3034.png}\\[6pt]
+\includegraphics[width=\textwidth]{figs/foldover_B_v8_1160.png}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/foldover_G_v8_1297.png}\\[6pt]
+\includegraphics[width=\textwidth]{figs/foldover_C_v9_758.png}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/foldover_D_v9_376.png}\\[6pt]
+\includegraphics[width=\textwidth]{figs/foldover_E_v9_83.png}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/foldover_F_v8_460.png}
+\end{center}
+
+\end{document}

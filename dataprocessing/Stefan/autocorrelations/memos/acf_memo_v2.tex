@@ -1,0 +1,230 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\parskip}{2pt}
+\pagestyle{empty}
+
+\graphicspath{{../}}
+\begin{document}
+
+\begin{center}
+{\large\bfseries Autocorrelation of the demodulated time traces, CD12\_B5\_F4}\\[2pt]
+{\small 2026-10-01, v2 \quad\textbullet\quad
+scripts in \texttt{dataprocessing/Stefan/autocorrelations/}}
+\end{center}
+\vspace{-4pt}
+
+\noindent
+Quadrature ACF $C_z(\tau)=\langle\delta z^*(t)\delta z(t+\tau)\rangle$, $z=x+iy$. A Lorentzian
+of HWHM $\Gamma$ gives $|C_z|\propto e^{-2\pi\Gamma\tau}$.
+
+\vspace{2pt}
+\noindent\textbf{Result.} $\tau=0.366$--$0.378$\,ms over all 50 runs of v7 45--94, i.e.
+$\Gamma=418.6$--$435.2$\,Hz (HWHM), median $\mathbf{427.3}$\,Hz, reproducible to 2\% and consistent
+across v3 and v7.
+
+\vspace{2pt}
+\noindent\textbf{Fit the whole decay.} $0$--$12$\,ms (as in the original scripts) is right; over
+$0$--$0.8$\,ms the free offset absorbs the decay ($\tau=89$\,ms, $\Gamma=1.8$\,Hz); $0$--$3$\,ms
+gives $395$\,Hz.
+
+\vspace{2pt}
+\noindent\textbf{Not the filter.} These runs use demod channel 4
+(\texttt{takedemodtimetrace\_long.py}); its filter is $50$--$500$\,kHz, ${\sim}200\times$ wider than
+the line, and deconvolving it moves $\Gamma$ by ${<}0.1\%$.
+
+\vspace{2pt}
+\noindent\textbf{Open.} (i) The ACF is not exponential: flat-topped, null near 1\,ms, Gaussian fits
+$10$--$14\times$ better (Fig.~2); the filter is far too wide to explain it. (ii) The energy
+fluctuations carry a $1717$\,Hz ripple, which is also demods4--7's \texttt{rate},
+$109863.28125/64$ (Fig.~3, and p.~4).
+(iii) Runs labelled \texttt{backg...} give the same ACF as the
+nominal signal runs v3 380--386; either the labels are wrong or the traces do not distinguish
+them.
+
+\vspace{2pt}
+\noindent\textbf{Damped oscillator.} A stationary ACF must have zero slope at $\tau=0$; the
+damped-oscillator form of \texttt{autocorr\_Stefan\_v2.py},
+$e^{-t/\tau}[\cos\omega t+\sin\omega t/(\omega\tau)]$, fits $3\times$ better than the exponential
+(rms $0.008$--$0.010$ against $0.029$--$0.030$) in all of v3 380, 383, 391 and v7 45, 48:
+$\tau=0.336$--$0.356$\,ms, $\Gamma=1/2\pi\tau=447$--$474$\,Hz, $f=376$--$391$\,Hz, and its zero
+crossing at $1.0$\,ms is the null (Fig.~4).
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{acf_quad.png}
+\caption{\small \textbf{Quadrature ACF and the linewidth.} One panel per run: burst-averaged $|C_z|$
+(blue), the single-quadrature $C_{xx}$ in grey, and the exponential fit over $0$--$12$\,ms (red)
+with $\tau$ and $\Gamma=1/(2\pi\tau)$. Last panel: all runs normalised, log scale. The fit
+reproduces the decay but overshoots at $\tau\to0$, because the data is flat-topped and an
+exponential has a cusp there --- see Fig.~2.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{acf_lineshape.png}
+\caption{\small \textbf{The line is not Lorentzian.} Measured spectrum of the same data against a
+Lorentzian of the fitted $\Gamma$ and a Gaussian of the fitted width, linear and log. The measured
+line is \emph{flatter} than both out to ${\sim}500$\,Hz, near-nulls at 1\,kHz, and then has wings
+heavier than Gaussian but far lighter than Lorentzian ($3.4\times10^{-4}$ at 2\,kHz against
+$4.2\times10^{-2}$ for a Lorentzian). Dotted line: the demod filter bandwidth, two orders of
+magnitude away, so it is not responsible. This is the main unresolved item.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{acf_energy.png}
+\caption{\small \textbf{Energy fluctuations = the squared quadrature ACF.} Dots: $C_E$, the
+autocovariance of $\delta E=E-\langle E\rangle$, $E=|z|^2$, computed directly from the data and
+normalised by $C_z(0)^2$; it decays to zero, whereas the energy autocorrelation
+$\langle E(t)E(t+\tau)\rangle$ would tend to $\langle E\rangle^2$. Black: $|C_z|^2$, the squared
+quadrature ACF. For Gaussian noise the two are identical (Siegert), so this carries no
+information beyond Fig.~1: the apparent $\Gamma\approx300$\,Hz only reflects the shape. Last panel:
+the residual $C_E-|C_z|^2$, which should vanish, oscillates at $1717$\,Hz in every run.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{acf_dcos_fit.png}
+\caption{\small \textbf{Damped-oscillator fit, v3 and v7.} One panel per run: data with the zero-slope
+oscillator (blue), the free-phase version (red dashed, which rises from below near $t=0$) and the
+exponential (green), each labelled with $\tau$, $\Gamma=1/2\pi\tau$ and $f$. Last panel: $\Gamma$
+per run and model; v3 and v7 agree. The remaining misfit of the zero-slope form is a 4\%
+offset at $t=0$, intrinsic to the zero-slope form and unchanged between 3 and 12\,ms windows.
+Table: the fitted values, $\Gamma=1/2\pi\tau$.}
+\vspace{6pt}
+\small
+\begin{tabular}{lcc}
+\toprule
+run & exponential $\Gamma$ & zero-slope damped cosine: $\Gamma$ / $f$ / rms \\
+\midrule
+v3/380 & 419\,Hz & 458\,Hz / 383\,Hz / 0.0092 \\
+v3/383 & 429\,Hz & 447\,Hz / 391\,Hz / 0.0081 \\
+v3/391 & 424\,Hz & 468\,Hz / 384\,Hz / 0.0100 \\
+v7/45  & 422\,Hz & 464\,Hz / 382\,Hz / 0.0096 \\
+v7/48  & 420\,Hz & 474\,Hz / 376\,Hz / 0.0097 \\
+\bottomrule
+\end{tabular}
+\end{figure}
+
+\clearpage
+\begin{center}{\large\bfseries Energy autocorrelation}\end{center}
+\vspace{-4pt}
+
+\noindent
+The energy autocorrelation $\langle E(t)E(t+\tau)\rangle$ with $E=x^2+y^2$ as measured: both
+quadratures, nothing subtracted. It tends to the constant $\langle E\rangle^2$ and is plotted in units
+of it (\texttt{acf\_energy\_raw.py}). Runs combined per configuration: v3 380--385 (\texttt{autocorr}), v3 388, 389, 391 (\texttt{backg}),
+v7 45--94 (\texttt{backg}, 50 runs); v3 386, 387, 390 hold no data. The burst mean is negligible,
+$|\langle z\rangle|^2/\langle|\delta z|^2\rangle=0.001$. Dotted (Fig.~5): the Gaussian prediction with offset $z_0$ and I/Q imbalance,
+\[\langle E\rangle^2+|C|^2+|D|^2+2|z_0|^2\,\mathrm{Re}\,C+2\,\mathrm{Re}(z_0^{*2}D),\quad
+C=\langle\delta z^*\delta z\rangle,\ D=\langle\delta z\,\delta z\rangle.\]\vspace{-14pt}
+
+\vspace{2pt}
+\noindent\textbf{Decay.} The squared damped oscillator $e^{-2t/\tau}[\cos\omega t+\sin\omega t/(\omega\tau)]^2$
+plus constant and a cosine for the oscillation below fits to rms $0.003$--$0.005$: $\tau=0.46$--$0.48$\,ms,
+$\Gamma=1/2\pi\tau=\mathbf{332}$--$\mathbf{343}$\,Hz, $f=400$--$403$\,Hz, the same in all three groups. An
+exponential plus constant fits $9$--$13\times$ worse, $\Gamma_E=1/4\pi\tau_E=302$--$304$\,Hz. The
+quadrature gives $458$--$481$\,Hz (Fig.~5 table); the energy decays ${\sim}30\%$ slower.
+
+\vspace{2pt}
+\noindent\textbf{Oscillation.} $\langle EE\rangle$ carries a $\pm5\%$ oscillation that does not decay out
+to 12\,ms, at $1716.5\pm0.1$\,Hz, demod~4's rate. $x^2$ and $y^2$ carry it \emph{in phase} and with
+equal amplitude (Fig.~5 right); a mode--demod detuning would put antiphase oscillations into $x^2$ and
+$y^2$ that cancel in $E$. A variance periodic at $1716.6$\,Hz, as linear interpolation between samples
+at that rate gives, reproduces the oscillation ($+0.050/-0.044$) and $\langle E^2\rangle/\langle
+E\rangle^2=2.10$ with no free parameter.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.78\textwidth]{acf_energy_raw_v37.png}
+\caption{\small \textbf{Energy autocorrelation, $E=x^2+y^2$, nothing subtracted.} Left: data (blue,
+$\pm3\sigma$ run-to-run band) in units of the constant $\langle E\rangle^2$ (dashed), Gaussian prediction
+(dotted), exponential (red) and squared damped oscillator + cosine (green). Middle: data $-$ Gaussian
+prediction out to 12\,ms. Right: the same for $x^2$, $y^2$ and $E$ separately. Table: fits per group;
+quadrature $\Gamma$ from the same combined data.}
+\vspace{4pt}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & & & \multicolumn{3}{c}{osc$^2$} & exp & quadrature $\Gamma$ \\
+\cmidrule(lr){4-6}
+group & runs & $\langle E^2\rangle/\langle E\rangle^2$ & $\tau$ & $\Gamma$ / $f$ & rms & $\Gamma_E$ & exp / osc \\
+\midrule
+v3 380--385 & 6 & 2.105 & 0.478\,ms & 333 / 403\,Hz & 0.0041 & 303\,Hz & 425 / 458\,Hz \\
+v3 388--391 & 3 & 2.112 & 0.479\,ms & 332 / 402\,Hz & 0.0054 & 302\,Hz & 417 / 481\,Hz \\
+v7 45--94 & 50 & 2.100 & 0.464\,ms & 343 / 400\,Hz & 0.0028 & 304\,Hz & 424 / 463\,Hz \\
+\bottomrule
+\end{tabular}
+\end{figure}
+
+\clearpage
+\begin{center}{\large\bfseries v23: gate series at 175\,mK}\end{center}
+\vspace{-4pt}
+
+\noindent
+v23 runs 55--155 (\texttt{acf\_v23.py}): 7 gate steps ($g_2=1.26$--$2.81$\,V), each 5
+\texttt{\_demodtimetrace} runs, osc0 following the mode ($135.35$--$140.21$\,MHz). $x/y$ is demod~3 at
+1.25\,MHz $=$ osc1$-$osc0, sampled at the full 109.9\,kSa/s with a ${\sim}100$\,kHz filter. Runs are
+combined per step; step~4 shows no line.
+
+\vspace{2pt}
+\noindent\textbf{Quadrature.} The line sits $0.64$--$1.01$\,kHz below the demod frequency with
+Lorentzian $\Gamma=612$--$953$\,Hz; $|g_1|$ beyond lag~4 gives $\Gamma_q=1/2\pi\tau=\mathbf{595}$--$\mathbf{801}$\,Hz
+(Fig.~6, Table~1). The mode is 1--3\% of the total power; the first lags ($|g_1|=0.29$ at lag~1)
+are the detection chain.
+
+\vspace{2pt}
+\noindent\textbf{Energy.} Broadband, $\langle EE\rangle/\langle E\rangle^2$ carries a 4.2\% plateau in
+every step, step~4 included, decaying over tens of ms: a slow power fluctuation of the detection chain
+(it also sets lag~0 to 2.09). Restricting $z$ to $-0.9\pm3$\,kHz before squaring gives the mode a
+share $\beta\approx0.5$--$0.7$ and lag~0 = 2.00. There the data exceed the Gaussian prediction from
+${\sim}0.2$\,ms on (Fig.~7). For the strongest lines, steps 1 and 7, the excess decays with
+$\tau_E=2.2$--$2.3$\,ms, $\Gamma_E=1/4\pi\tau_E=\mathbf{35}$--$\mathbf{37}$\,Hz: the same in a $\pm8$\,kHz
+band, in every run (24--42\,Hz), and equally in $x^2$ and $y^2$. The mode's energy stays correlated
+${\sim}16\times$ longer than its field. The excess is 0.2--0.4\,$\beta^2$, so only part of the thermal
+energy correlation survives that long. Slow frequency noise (which broadens the line but not the
+energy decay) or a slowly fluctuating transduction would both do this. Steps 5 and 6 show a slower
+excess (beyond the 13.6\,ms window); steps 2--4 are not resolved.
+
+\begin{table}[h!]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccccccc}
+\toprule
+step & $g_2$ (V) & osc0 (MHz) & $f_0$ (Hz) & $\Gamma$ spectrum & $\Gamma_q$ ACF & $\beta$ & $\tau_E$ / $\Gamma_E$ ($\pm3$; $\pm8$\,kHz) \\
+\midrule
+1 & 2.537 & 136.024 & $-848$ & 612\,Hz & 595\,Hz & 0.50 & 2.17\,ms / 37\,Hz; 35\,Hz \\
+2 & 2.672 & 135.668 & $-640$ & 747\,Hz & 663\,Hz & 0.47 & noisy (7--46\,Hz per run) \\
+3 & 2.813 & 135.350 & $-825$ & 807\,Hz & 658\,Hz & 0.62 & not resolved \\
+4 & 1.265 & 140.212 & -- & no line & -- & -- & -- \\
+5 & 1.405 & 139.790 & $-926$ & 953\,Hz & 801\,Hz & 0.73 & ${>}13$\,ms \\
+6 & 1.550 & 139.389 & $-969$ & 767\,Hz & 718\,Hz & 0.58 & ${>}13$\,ms \\
+7 & 2.402 & 136.475 & $-1011$ & 629\,Hz & 602\,Hz & 0.57 & 2.23\,ms / 36\,Hz; 37\,Hz \\
+\bottomrule
+\end{tabular}
+\caption{\small v23 per step, 5 runs each, 175\,mK. $f_0$: line position from the demod frequency.
+$\beta$: mode share of the band-limited power.}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.9\textwidth]{acf_v23_quad.png}
+\caption{\small \textbf{v23 quadrature.} Left: spectrum of $z$ (relative to the white floor) with
+Lorentzian + floor. Right: $|g_1|$ with the exponential from lag~4 on; lag~1 (off scale) is the
+detection chain.}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{acf_v23_energy.png}
+\caption{\small \textbf{v23 energy autocorrelation, $E=x^2+y^2$, nothing subtracted.} Left: broadband,
+in units of $\langle E\rangle^2$: the slow 4.2\% plateau. Middle: band-limited ($-0.9\pm3$\,kHz), data
+and Gaussian prediction. Right: data $-$ Gaussian prediction in units of $\beta^2$, for the $\pm3$ (red)
+and $\pm8$\,kHz (green) bands, with $B\,e^{-t/\tau_E}+c$ fitted from 0.6\,ms on.}
+\end{figure}
+
+
+\end{document}

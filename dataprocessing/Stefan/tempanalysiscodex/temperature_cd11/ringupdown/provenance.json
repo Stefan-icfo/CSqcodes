@@ -1,0 +1,33 @@
+{
+  "database": "D:\\databases CD11_D7_C1\\CD11_D7_C1.db",
+  "read_only": true,
+  "all_date_filtered_ring_records_verified": true,
+  "ring_records": 23,
+  "saved_bursts": 69,
+  "samples_per_quadrature": 947370,
+  "stationary_off_s_per_run": 0.9,
+  "spectral_saved_to_physical_frequency_factor": 0.5,
+  "energy_definition": "E=x*x+y*y, no subtraction before squaring",
+  "direct_envelope": "sqrt(A2*exp(-2*t/tau_A)+stationary_variance), squared magnitudes fitted",
+  "field_fit_window_ms": [
+    0.3,
+    12
+  ],
+  "energy_filters_sigma_Hz": [
+    600,
+    1800
+  ],
+  "energy_fit_ends_checked_ms": [
+    8,
+    12,
+    20
+  ],
+  "reproduction": [
+    "ringupdown_analysis.py",
+    "ringupdown_analysis.py --analyse",
+    "ringupdown_summary.py",
+    "ringupdown_fit_checks.py",
+    "build_ringupdown_memo.py",
+    "verify_ringupdown.py"
+  ]
+}

@@ -1,0 +1,92 @@
+# grc
+#HERE
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd        
+import qcodes as qc
+
+
+run_ids = [1263, 1265, 1267, 1299, 1303, 1305, 1309, 1311, 1313, 1315,
+           1319, 1321, 1323, 1325, 1329, 1331, 1333, 1335, 1339, 1341, 1343, 1345]
+
+temperatures = [35.6766, 35.6766, 35.6766,
+                50.0152, 50.0152, 50.0152,
+                75.0531, 75.0531, 75.0531, 75.0531,
+                100.3800, 100.3800, 100.3800, 100.3800,
+                124.8840, 124.8840, 124.8840, 124.8840,
+                149.9940, 149.9940, 149.9940, 149.9940]
+
+qc.config["core"]["db_location"] = r"D:\databases CD11_D7_C1\CD11_D7_C1_part3.db"
+
+
+def extract_1d(run_id,
+               data_1d_name="Resistance",
+               setpoint_name="single_gate",
+               plot=False):
+    ds       = qc.load_by_id(run_id)
+    par_data = ds.get_parameter_data(data_1d_name)
+    freq_raw = par_data[data_1d_name][setpoint_name]
+    df_dict  = ds.to_pandas_dataframe_dict()
+    psd_raw  = df_dict[data_1d_name]
+
+    freq = np.asarray(freq_raw).flatten()
+    psd  = np.asarray(psd_raw).flatten()
+
+    if plot:
+        plt.plot(freq, psd)
+        plt.title(f"Measurement {run_id}")
+        plt.ylabel("Avg PSD (W/Hz)")
+        plt.xlabel("Frequency (MHz)")
+        plt.show()
+
+    return freq, psd
+
+
+temp_data       = {}
+frequency_array = None
+
+for run_id, temp in zip(run_ids, temperatures):
+    freq, psd = extract_1d(run_id,
+                           data_1d_name="avg_avg_psd_nodrive",
+                           setpoint_name="freq_param",
+                           plot=False)
+
+    if frequency_array is None:
+        frequency_array = freq
+    temp_data.setdefault(temp, []).append(psd)
+
+plt.figure(figsize=(7, 4))
+
+for temp in sorted(temp_data.keys()):
+    traces  = np.vstack(temp_data[temp])   # shape: (n_runs, n_freq)
+    avg_psd = traces.mean(axis=0)          # averaged PSD per frequency
+
+    # Noise per temperature = minimum of averaged PSD
+    noise_level = avg_psd.min()
+
+   
+    df = pd.DataFrame({
+        'frequency': frequency_array,
+        'psd_':      avg_psd,
+        'Noise':     noise_level         
+    })
+
+
+    df['psd_minus_noise'] = (
+        df['psd_'] + df['Noise'] - (2 * np.sqrt(df['psd_']) * np.sqrt(df['Noise']))
+    )
+    plt.ticklabel_format(axis='x', style='plain',useOffset=False)
+    plt.ticklabel_format(axis='y', style='plain',useOffset=False)
+    plt.plot(df['frequency']*1e-6, df['psd_minus_noise']*1e15,
+             label=f"T = {temp:.1f} mK ")
+plt.ticklabel_format(axis='x', style='plain',useOffset=False)
+plt.ticklabel_format(axis='y', style='plain',useOffset=False)
+plt.xlabel("Frequency (MHz)")
+plt.ylabel("Power Spectral Density (fW/Hz)")
+plt.title("Temperature Dependence of Thermomechanical Motion of a CNT Resonator")
+
+
+plt.legend()
+plt.grid(True, which='both', linestyle='--', linewidth=0.7, alpha=0.7)
+
+plt.show()

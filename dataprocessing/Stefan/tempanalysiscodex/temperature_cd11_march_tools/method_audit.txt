@@ -1,0 +1,124 @@
+March CD11_D7_C1 analysis: practical method audit
+
+Primary estimator
+Keep all acquisition-valid undriven frames and their signed power residuals.
+A_band = sum_j [S_measured(f_j) - B(f_j)] * physical_bin_width_j.
+Choose the integration band from a configuration-level envelope or independent
+high-SNR record, then retain it across the temperature step. Show band expansion
+and background-family sensitivity separately from run/block scatter. Recentring
+weak spectra on their own largest fluctuation biases both alignment and a finite
+integration band. A full-band integral itself does not require line alignment.
+Marked spurs: report the omitted frequency width and a separate restoration
+sensitivity; do not silently interpolate or fill the gap with a Lorentzian.
+Sidebands must be outside the entire asymmetric envelope. An asymmetric tail
+assigned to the noise floor will suppress the temperature trend.
+
+Supplied line-shape model
+p(epsilon)=epsilon*exp(-epsilon) has unit integral (Gamma shape2 distribution).
+L is unit-area, hence the fitted A is the full model power. Positive beta gives
+a high-frequency tail; negative beta reflects it. beta=0 is exactly Lorentzian.
+For z=f-f0-i*Gamma and q=z/beta, the complex resolvent is
+H(f)=-(1+q*exp(-q)*E1(-q))/beta and S=A*Im(H)/pi.
+asymmetric_model.py evaluates it with a stable factorial-moment tail expansion;
+adaptive epsilon quadrature is an independent reference. Fixed Gauss-Laguerre
+quadrature must be checked for convergence when |beta|/Gamma is large.
+The exact finite-band fraction is the epsilon-weighted Lorentzian CDF difference.
+Report A_band as primary and optional A_fit/fitted missing-tail fraction as
+secondary. No full-area model correction should be hidden in the measured curve.
+
+Identifiability and interpretation
+Optimise mu=f0+2*beta, the mean of the resonance-centre distribution, rather than
+f0 alone. The full PSD has Cauchy tails and no ordinary first frequency moment.
+At beta=0, dS/dbeta=2*dS/df0, so f0/beta are locally degenerate; after centring,
+the leading broadening is order beta^2 and skewness order beta^3. Weak asymmetry
+does not firmly determine beta sign. Bootstrap whole runs/contiguous blocks with
+the background estimation included; local fit covariance is only nominal.
+This is an empirical/quasistatic energy-shell model. Thermal energy itself evolves
+on a damping timescale. A fit does not prove exact Duffing dynamics, distinguish
+nonlinearity from frequency noise, or identify Gamma as intrinsic damping.
+
+Field and energy correlations
+Using C(t)=integral S(f)*exp(+i*2*pi*f*t)df:
+C(t)/A=exp(+i*2*pi*f0*t)*exp(-2*pi*Gamma*|t|)/(1-i*2*pi*beta*t)^2.
+|C(t)|/A=exp(-2*pi*Gamma*|t|)/(1+(2*pi*beta*t)^2).
+Fit complex field ACF or its magnitude with this Fourier prediction, not only a
+single exponential. This prediction follows from the PSD; it does not specify
+the stochastic dynamics of energy. The Gaussian zero-mean circular benchmark
+for raw E=x^2+y^2 is <E E>/<E>^2=1+|g1|^2, but the shell model does not by itself
+guarantee Gaussian joint statistics. Use the measured raw energy correlation,
+including its asymptotic baseline1, plus the full Isserlis reference if mean or
+noncircularity matters. Band-limit around the entire asymmetric line and repeat
+with a wider filter; otherwise the filter removes an energy-dependent tail.
+Split DAQ bursts and drive-off intervals before PSD/ACF averaging. Apply no
+background subtraction before forming the user's raw E=x^2+y^2 correlation.
+Ringdown |z| can lose coherence under frequency wandering; fit energy/envelope
+decay and consider an amplitude-dependent instantaneous decay rate. A chirped,
+asymmetric response need not have a single exponential ringdown rate.
+
+CB calibration and separate sensitivity branch
+Consistent primary relative proxy: C_G=A_band/|dG/dVg|^2 at the acquisition gate.
+Match the preceding CB scan by temperature, gate configuration and source/readout
+settings. Guard near-zero derivatives and show local-span/model sensitivity.
+RF transfer gain, effective gate-to-displacement coupling and mass remain needed
+for an absolute mode temperature; a temperature slope alone supplies no absolute
+calibration without an independently justified equilibrium anchor.
+GVG_fun_sensitivity in experiments/cs_experiment.py records BOTH ordinary G,V_r,
+Phase and a directly measured sideband z_sens=V_r_sens*exp(i*Phase_sens).
+Do not differentiate V_r_sens again. In LF mode it drives a QDAC sine span and
+senses freq_RLC+mod_frequency; in RF mode it sets probe=mod_frequency-freq_RLC,
+drive=mod_frequency, and senses at freq_RLC. z_sens is a direct sensitivity proxy
+only after validating the modulation convention, actual gate amplitude/filter
+attenuation, matched RF/readout transfer and absence of mechanical contribution.
+For a small sinusoidal gate modulation with peak amplitude v_mod and a single
+AM sideband, complex detector-voltage sensitivity is s_RF=2*z_sens/v_mod.
+If the QDAC span is peak-to-peak, this becomes4*z_sens/span. Local driver comments
+say only 'span'; confirm the amplitude convention instead of assuming the factor.
+For RF on-resonance injection, z_sens can include driven mechanics and coherent
+electrical feedthrough. The sens conversion explicitly uses x_avg=y_avg=0, so
+coherent background is not removed. Reconstruct its complex phase and subtract
+off-CB feedthrough only when justified; do not subtract magnitudes blindly.
+If modulation is not small compared with the CB width, z_sens measures a finite
+first-harmonic response, not a strictly local derivative.
+
+Driven amplitude ruler
+Integrated narrow excess at a prespecified drive frequency can be compared
+between matched gate/T records. Keep signed per-block estimates and multiply
+each block by its susceptibility correction before averaging. The asymmetric
+thermal intensity mixture is not automatically |coherent susceptibility|^2;
+do not use1/S_model(fd) or Gamma alone to correct a drive ruler. Use an independent
+weak-drive complex response/frequency sweep or label the correction conditional.
+Nominal source voltage must correspond to stable effective force, with amplitude
+sweeps/attenuation/setup changes checked. Drive-frequency noise can generate
+additional continuous spectral power around the line; explicitly state whether
+the ruler includes that part. A broad noisy driven excess is not proof of a
+temperature-independent displacement calibration.
+
+Acquisition and background
+Re-derive the physical frequency grid from March acquisition versions and known
+tones; do not inherit January's saved-axis/2 rule. PSD normalization already
+using physical RBW does not need a second Jacobian when an erroneous axis label
+is corrected. Audit FFT window/amplitude-versus-power correction separately.
+If voltage magnitudes are compressed before squaring, compressed PSD is not
+mean power. For n independent zero-mean Gaussian bins of locally constant PSD,
+the expected multiplier is pi/4+(1-pi/4)/n. Adjacent-window correlations and the
+sharp asymmetric envelope change the approximation, and coherent tones obey a
+different rule. Prefer native power bins for areas and drive integrals. Keep
+compression families separate until overlap records establish their relation.
+Power-floor subtraction estimates an incoherent spectral excess. A coherent
+cross-spectrum cannot be recovered from magnitude-only FFT records; voltage-
+magnitude subtraction is a separate assumption, not an automatic correction.
+
+Primary references (not sources of the supplied exact empirical model)
+Zhang, Moser, Bachtold, Dykman: driving/frequency-noise spectral interplay,
+Phys. Rev. Lett.113,255502; https://arxiv.org/abs/1406.1406
+Schneider et al.: nanotube frequency-domain linewidth versus ringdown damping,
+Nat. Commun.5,5819; https://arxiv.org/abs/1503.06815
+Zurich's AM tutorial explains carrier/single-sideband amplitude conventions:
+https://docs.zhinst.com/hf2_user_manual/tutorials/tutorial_amplitude_modulation.html
+
+Code validation
+verify_asymmetric_model.py independently checks exact beta0 symmetry, beta-sign
+reflection, adaptive quadrature, full area1, finite-band fractions, Fourier ACF,
+synthetic positive/negative-beta fits and genuine signed data integrals. The
+verification JSON is asymmetric_model_verification.json. No database or shared
+environment is modified by these tools.

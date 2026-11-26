@@ -1,0 +1,79 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\makeatletter\newcommand{\captionof}[1]{\def\@captype{#1}\caption}\makeatother
+\setlength{\abovecaptionskip}{2pt}
+\newcommand{\fig}[3][\textwidth]{\par\begin{center}\small\includegraphics[width=#1]{figs_satsw/#2}\captionof{figure}{#3}\end{center}}
+\pagestyle{plain}
+\begin{document}
+{\Large\textbf{Strong and weak satellite: \#1 against \#10}}\\[3pt]
+{\small\sloppy CD12\_B5\_F4. \#1: drive ladder v2 runs 951--1025, no-drive reference run 1185, 34\,mK. \#10: v11 runs 2948--3028,
+reference run 3030, 157\,mK. In both the strong satellite is the upper one, $f_F+\omega_j$. [H] = Huber \emph{et al.}, PRX
+\textbf{10}, 021066 (2020). Script: \texttt{sat\_1\_10.py}.\par}
+
+\textbf{Conclusion: not equally asymmetric. In \#1 only the strong satellite is asymmetric; in \#10 neither is.}
+\begin{itemize}\itemsep1pt
+\item \textbf{\#1, strong satellite:} just outside it the spectrum is 2.9$\times$ higher than just inside (8.0 against
+2.7\,fW/Hz), a step of $+0.12$ of its height, in all 8 rows ($+0.08$ to $+0.15$).
+\item \textbf{\#1, weak satellite:} Lorentzian on both flanks, the same floor on both sides (1.7 and 1.6\,fW/Hz). Its step,
+$-0.05$ ($-0.18$ to $+0.01$), is below the strong one's in every row. The strong satellite's step (5.2\,fW/Hz) is twice the
+whole weak satellite (2.5\,fW/Hz high), so an equal one could not hide in its noise.
+\item \textbf{\#10, both satellites:} Lorentzian on both flanks down to ${\approx}5$\,\% of their height. The slightly negative steps
+($-0.02$, $-0.09$) are consistent with the floor, which falls off away from the tone on both sides.
+\item \textbf{What the step of \#1 is.} Without drive the spectrum of \#1 is already one-sided. At the strong satellite's frequencies
+it is 7.3\,fW/Hz, 7$\times$ the lower side (1.1\,fW/Hz): the thermal peak, Kerr-broadened towards higher frequency. With drive this
+level is gone between the tone and the strong satellite (2.7\,fW/Hz) and begins at the satellite; everywhere else the drive raises
+the floor by 1.4--1.6$\times$. The weak satellite sits on the lower side, where there is no such tail.
+\item \textbf{Linear theory [H]}, exact (without the two-Lorentzian approximation), at each row's $u$, $\delta\omega$, $\Gamma$: strong
+satellite symmetric (step $\le0.01$), weak one slightly steeper outward ($-0.06$ in \#1, $-0.03$ in \#10). The weak satellites agree;
+the step of the strong satellite of \#1 is not in it.
+\item \textbf{Why \#1 and not \#10:} in \#1 the thermal energy exceeds the driven one, $(\bar n+\frac12)/n_d=1.9$--$4.7$ (\#10:
+$0.17$--$0.37$). Large excursions about the driven state precess faster than $\omega_j$ on nearly circular orbits, which have no mirror
+image, so their power lands beyond the strong satellite only (previous note; the Langevin model gets this one-sidedness, not its size).
+\end{itemize}
+
+\fig[0.84\textwidth]{s110_profiles.png}{\label{fig:prof}Each satellite in its own panel: weak (left, lower frequency) and strong (right, upper),
+the tone between them. Per row: Lorentzian + constant fitted symmetrically about the satellite; the constant is subtracted, and
+frequency and PSD are scaled by the fitted width $\gamma$ and height. Median over the rows of Table~\ref{tab:n}. \#1, strong: the
+constant lies between the low floor inside and the high floor outside, so the data fall below the Lorentzian on the tone side and
+stay above it outward. \#1 weak and both satellites of \#10: on the Lorentzian.}
+
+\clearpage
+\fig[0.82\textwidth]{s110_profiles_lin.png}{\label{fig:lin}Fig.~\ref{fig:prof} on a linear scale. \#1, strong: above the
+Lorentzian outward, below zero on the tone side (the fitted constant lies between the two floors). \#1 weak and both satellites of
+\#10: on the Lorentzian within the noise, on both flanks.}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\#1, 34\,mK} & \multicolumn{2}{c}{\#10, 157\,mK}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+ & strong & weak & strong & weak\\
+\midrule
+rows & 8 & 8 & 6 & 6\\
+height (fW/Hz) & 47.4 & 2.5 & 29.8 & 2.7\\
+level in $\to$ out (fW/Hz) & 2.7 $\to$ 8.0 & 1.7 $\to$ 1.6 & 1.6 $\to$ 1.1 & 0.82 $\to$ 0.51\\
+\quad no drive & 7.3 $\to$ 5.7 & 1.1 $\to$ 0.98 & 0.05 $\to$ 0.02 & 0.17 $\to$ 0.07\\
+step / height & $+0.12$ {\scriptsize($+0.08$ to $+0.15$)} & $-0.05$ {\scriptsize($-0.18$ to $+0.01$)} & $-0.02$ {\scriptsize($-0.04$ to $-0.01$)} & $-0.09$ {\scriptsize($-0.15$ to $+0.04$)}\\
+\quad exact linear [H] & $-0.01$ & $-0.06$ & $+0.00$ & $-0.03$\\
+\bottomrule
+\end{tabular}
+\captionof{table}{\label{tab:n}Levels: median PSD just inside ($3$--$8\gamma$ towards the tone, $>3$\,kHz from it) and just
+outside ($3$--$8\gamma$ away) each satellite; no drive: the reference run at the same frequencies. Step: outside minus inside,
+over the satellite height (peak above the mean of the two levels), no fit. Medians over rows, in brackets the range. Exact
+linear [H]: the same on [H]'s linear spectrum at each row's $u$, $\delta\omega$, $\Gamma$. Rows: \#1 1.6--5.9\,mV
+($\omega_j=4.8$--$11$\,kHz); \#10 9.9--29.5\,mV ($\omega_j=13$--$27$\,kHz). Above 30\,mV both satellites of \#10 are broad and irregular
+and not at the fitted $\omega_j$; they are left out.}
+\end{center}
+
+\fig[0.86\textwidth]{s110_steps.png}{\label{fig:steps}Step over height per row (symbols) and from the exact linear theory (lines). \#1: strong
+$+0.08$ to $+0.15$, theory near $0$; weak scattered about the theory. \#10: both at or slightly below the theory.}
+
+\fig[0.86\textwidth]{s110_rows.png}{\label{fig:rows}One row of each dataset as measured, both panels of a row on the same PSD
+axis; grey: the no-drive reference at the same frequencies (smoothed over 2\,kHz). \#1, strong: between the tone and the satellite
+the driven spectrum is below the no-drive level, beyond it above; around the weak satellite both are flat. \#10: no such feature,
+and no thermal spectrum this far from $f_F$; the narrow lines (e.g.\ $\pm21.6$\,kHz) sit at fixed frequencies and are not part of
+the satellites.}
+\end{document}

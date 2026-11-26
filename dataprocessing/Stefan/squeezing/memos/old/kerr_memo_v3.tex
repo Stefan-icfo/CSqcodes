@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.5em}Duffing/Kerr coefficient from driven satellites vs.\ the undriven thermal lineshape: methodology and an open discrepancy}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\textbf{Goal.} Extract the Duffing/Kerr coefficient $K$ of a cryogenic CNT charge-sensing resonator from the sideband-resolved spectra of a resonantly driven mode, following Huber \emph{et al.}, Phys.\ Rev.\ X \textbf{10}, 021066 (2020) [H] and Ochs \emph{et al.}, Phys.\ Rev.\ B \textbf{104}, 155434 (2021) [O], and cross-check it against a fit to the \emph{undriven} thermal lineshape alone. Applied to 9 drive-amplitude sweeps (one dataset dropped, see \S\ref{sec:results}) across 4 gate configurations (33--160\,mK). This note documents the pipeline precisely enough to get expert feedback on the remaining discrepancy between the two routes; \S\ref{sec:figs} at the end shows the per-dataset diagnostic figures behind every number in \S\ref{sec:results}.
+
+\section{Driven-response model (Route B)}
+The equation of motion is [H, Eq.~1] (mass-scaled, $m=1$):
+\[
+\ddot q + 2\Gamma\dot q + \omega_0^2 q + \gamma q^3 = F\cos(\omega_F t) + \xi(t).
+\]
+For near-resonant driving the mode is monostable; in the rotating frame the small-oscillation frequencies about the stable state are [H, Eq.~5]
+\[
+\omega_{\mathrm{sat}} = \sqrt{\omega^{(1)}\omega^{(2)}}, \qquad
+\omega^{(1)} = \tfrac{3\gamma A^2}{8\omega_F}-\delta\omega,\quad
+\omega^{(2)} = \tfrac{9\gamma A^2}{8\omega_F}-\delta\omega,\quad \delta\omega\equiv\omega_F-\omega_0.
+\]
+The spectrum consists of two Lorentzians at $\omega_F\pm\omega_{\mathrm{sat}}$, each with HWHM equal to the \emph{undriven} decay rate $\Gamma$ [H, Eq.~11], with area ratio set by the squeezing parameter $\varphi$ via $e^{4\varphi}=\omega^{(2)}/\omega^{(1)}$ [H, Eq.~10]:
+\[
+R \equiv I^{(+)}/I^{(-)} = \coth^2\varphi = \left(\frac{\sqrt r+1}{\sqrt r-1}\right)^2,\qquad r\equiv e^{4\varphi} \quad\text{[H, Eq.~12].}
+\]
+\textbf{Stage 1 of the pipeline} fits, per drive amplitude, a simultaneous model \{floor $+$ tone (fixed position, free amplitude) $+$ two Lorentzians at $\omega_F\pm\omega_{\mathrm{sat}}$, shared width $\Gamma_{\mathrm{sat}}$\} to the background-subtracted spectrum, then tracks it continuously from the highest drive (where $\omega_{\mathrm{sat}}$ is unambiguous) down to the lowest, since low-drive satellites are weak and sit close to the tone.
+
+\section{Route B: calibration-free $K$}
+Define $K \equiv 3\hbar\gamma/(4m\omega_0^2)$ (a per-phonon frequency pull; this symbol is not used in [H,O], but it is exactly the bracket in [H, Eq.~5] expressed per phonon: with $n_d=m\omega_0A^2/2\hbar$, one has $3\gamma A^2/8\omega_F \approx K n_d$ for $\omega_F\approx\omega_0$). Writing $u\equiv 3\gamma A^2/8\omega_F = K n_d$, the measured $\omega_{\mathrm{sat}}$ and the independently fitted $\delta\omega$ invert $\omega_{\mathrm{sat}}^2=(u-\delta\omega)(3u-\delta\omega)$ for $u$, giving $K=u/n_d$ with no free calibration constant.
+
+\textbf{Phonon number.} [H] states explicitly that in the absence of driving, for weak nonlinearity, $\langle x_1^2\rangle=\langle x_2^2\rangle = k_BT/\omega_0^2$ (text preceding Eq.~8) — classically, the undriven mode's total energy is $k_BT$; quantum-corrected, $(\bar n+\tfrac12)\hbar\omega_0$, i.e.\ $(\bar n+\tfrac12)$ phonons. The undriven thermal reference spectrum's fitted area $\mathrm{Area}_{\mathrm{th}}$ (detector units) therefore represents $(\bar n+\tfrac12)$ phonons, and the driven tone's fitted power $P_{\mathrm{tone}}$ — same detector units, same transduction gain, so the gain cancels in the ratio — represents $n_d$ phonons:
+\[
+n_d = \frac{P_{\mathrm{tone}}}{\mathrm{Area}_{\mathrm{th}}}\cdot\left(\bar n+\tfrac12\right), \qquad \bar n = \frac{1}{e^{hf_0/k_BT}-1}.
+\]
+(An earlier version of this pipeline divided by $k_BT$ instead of by $(\bar n+\tfrac12)$'s own defining energy $hf_0$ — a unit-confusion bug caught by re-deriving $n_d$ three independent ways against [H]'s $n_d=m\omega_0A^2/2\hbar$. It silently inflated every reported $K$ by $k_BT/(hf_0)\approx5$--$24\times$ across these 9 datasets, worse at lower $T$/higher $f_0$; \S\ref{sec:worked} gives the corrected numbers for one dataset and \S\ref{sec:results} the corrected table.) Only rows with $\omega_{\mathrm{sat}}\gtrsim 3\Gamma_{\mathrm{sat}}$ are used, matching [H]'s own resolved-sideband condition $\Gamma\ll\omega_j$ (text after Eq.~11).
+
+\subsection*{Worked example: dataset 10 (v11, run 2948)}\label{sec:worked}
+Numbers, step by step, for the $V_{\mathrm{drive}}=4770\,\mu$V row of dataset 10 ($T=156.6$\,mK, $f_0=136.782027$\,MHz):
+\begin{itemize}
+\setlength\itemsep{1pt}
+\item Reduced thermal energy scale: $x\equiv hf_0/k_BT = 0.0419$; $\bar n = 1/(e^x-1)=23.36$; $\bar n+\tfrac12=23.86$.
+\item Thermal peak area (Stage 0 fit, detector units): $\mathrm{Area}_{\mathrm{th}}=3.22\times10^4$\,fW.
+\item This row's tone power (\S3 method): $P_{\mathrm{tone}}=5.40\times10^4$\,fW.
+\item $n_d = (P_{\mathrm{tone}}/\mathrm{Area}_{\mathrm{th}})\cdot(\bar n+\tfrac12) = 1.675\times23.86 = 40.0$ phonons.
+\item Satellite splitting $\omega_{\mathrm{sat}}=7.980$\,kHz, detuning $\delta\omega=-4.022$\,kHz (both independently fitted, \S1).
+\item Invert [H, Eq.~5]: $u=\big(2\delta\omega+\sqrt{\delta\omega^2+3\omega_{\mathrm{sat}}^2}\,\big)/3 = 2.12$\,kHz.
+\item $K(\mathrm{row}) = u/n_d = 2117\,\mathrm{Hz}/40.0 = 53$\,Hz.
+\end{itemize}
+Averaged over this dataset's valid, non-pinned rows (see \S\ref{sec:results} for what ``pinned'' excludes): $K=74\pm18$\,Hz, vs.\ $K_{\mathrm{th}}=-74$\,Hz from Stage 0 — essentially exact agreement in magnitude, opposite in sign. This row's own $K(\mathrm{row})=53$\,Hz sits below that because it is still on the rising part of $K(\mathrm{drive})$, not yet at the plateau the average is taken over -- see \S\ref{sec:results} and the dataset-10 panel in \S\ref{sec:figs}.
+
+\section{Measuring $P_{\mathrm{tone}}$: what changed, and why}
+This was the least trivial part of the pipeline and went through four iterations:
+\begin{enumerate}
+\setlength\itemsep{1pt}
+\item \emph{Lorentzian-fit area} (peak height $\times\,\pi\times$ fitted width). Treats the tone like the satellites. Wrong in principle: a coherent drive tone is a delta function up to instrument resolution, unlike the satellites/thermal peak, which have a genuine linewidth $\Gamma$ from damping. The fitted width is not a physical quantity and was numerically unstable at low SNR.
+\item \emph{Direct sum, flat floor}: sum background-subtracted data in a narrow window around the tone, minus the simultaneous fit's floor parameter. Failed: that floor parameter is optimized over the whole fit window and can drift far from the true local level (observed: $-2355\,$fW/Hz on data sitting in $0$--$5\,$fW/Hz), so the sum grew without bound as the window widened instead of converging.
+\item \emph{Direct sum, local median floor}: replace the fitted floor with a freshly measured local median. Converges properly, but implicitly assumes the baseline under the tone is flat.
+\item \emph{Direct sum, thermal-spectrum baseline (current)}: since the drive sits close to resonance (small $\delta\omega$), the real on-resonance thermal peak is still present under the tone even after off-resonance background subtraction — the baseline is not flat. Subtracting the \emph{undriven thermal spectrum itself}, point by point, removes this shared contribution without assuming flatness. The window is capped at $0.4\times$ the row's own fitted $\omega_{\mathrm{sat}}$, since the satellites are a physically distinct quantity (fluctuation power reshaped by the nonlinearity, [H, Eqs.~6--7], not part of the coherent amplitude $A$) and at low drive sit close enough to the tone that an uncapped window risks counting satellite power as tone power.
+\end{enumerate}
+
+\section{Cross-checks}
+\textbf{Route A} fits $\omega_{\mathrm{sat}}(V_{\mathrm{drive}})$ directly with the amplitude equation underlying [H, Eq.~5]/[O, Eq.~5] at leading (RWA) order, in arbitrary detector units — no thermal calibration needed, verifies the expected scaling/crossover shape only. This intentionally omits the beyond-RWA quartic correction $\chi\gamma^2A^4/\omega_0^3$ of [O, Eq.~D12], relevant only near [O]'s ``critical'' regime of anomalously small $\gamma_{\mathrm{eff}}$.
+
+\textbf{Consistency battery}: measured $R=I^{(+)}/I^{(-)}$ vs.\ $R_{\mathrm{pred}}$ from the $u,\delta\omega$ inversion [H, Eqs.~10,12]; $\Gamma_{\mathrm{sat}}$ vs.\ the independently fitted bare $\Gamma$ [H, Eq.~11]; total satellite area flat vs.\ drive (a heating monitor, from the $T$-linear prefactor of [H, Eq.~11]).
+
+\section{Stage 0: thermal-only $K_{\mathrm{th}}$ (secondary route)}
+Fits the \emph{undriven} spectrum's lineshape directly, assuming its asymmetry is caused by the same Kerr nonlinearity coupling to the thermal phonon population. This is \emph{not} derived from [H] or [O]; it rests on the classical Dykman--Krivoglaz nonlinear-oscillator lineshape, which [H] itself cites (refs.\ [48,49]) but does not reproduce, and which this pipeline implements as
+\[
+S_{\mathrm{th}}(f) = S_0 + A\int_0^\infty \varepsilon\, e^{-\varepsilon}\, L\big(f-f_0-\beta\varepsilon;\,\Gamma\big)\, d\varepsilon, \qquad L(x;\Gamma) \equiv \frac{\Gamma/\pi}{x^2+\Gamma^2},
+\]
+i.e.\ a sum of same-width Lorentzians, one per thermal energy shell $\varepsilon\equiv E/k_BT$, each centered at the Kerr-shifted frequency $f_0+\beta\varepsilon$ (linear-in-energy pull, leading order) and weighted by $\varepsilon e^{-\varepsilon}$ — the classical Boltzmann population of shell $\varepsilon$ times the harmonic-oscillator transition-strength factor ($\propto n+1\to\varepsilon$ in the classical, many-quanta limit). $S_0$ (floor) and $A$ (overall scale) are nuisance parameters; the physical output is $\beta$ (frequency shift per unit $\varepsilon$), fit as $\eta\equiv\beta/\Gamma$, multi-started over 13 seeds to avoid local minima. Since $\varepsilon=E/k_BT$ and $n=E/(hf_0)$, $K_{\mathrm{th}}\equiv df/dn = (df/d\varepsilon)(d\varepsilon/dn)=\beta\, hf_0/k_BT$ — this one, unlike $n_d$ above, genuinely involves $k_BT$, since it is a shift \emph{per unit reduced thermal energy}, not a phonon count. Caveat: the fit's sign is not always stable under a multi-start optimizer — the same thermal spectrum always converges deterministically, but different gate configurations (and, we now find, adding a second-order-in-$\varepsilon$ term, \S\ref{sec:higherorder}) can flip it, so this route is trusted less than Route B.
+
+\section{Results\label{sec:results}}
+Dataset 2 (v2, run 1375) is dropped: its heating monitor (total satellite area vs.\ drive, \S3) varies $109\times$ over the sweep, far outside the $\sim1$--$30\times$ range of the other 9, so its ridge-tracked fit is not trusted.
+
+\textbf{A second fit-quality check, added after inspecting individual rows (dataset 10's worked example above, row by row):} some rows' $\Gamma_{\mathrm{sat}}$ converges at its own lower bound ($0.1\times$ the independently-fitted bare $\Gamma$ -- a floor built into the ridge-tracking fit's bounds, not a physical constraint) instead of to a genuine value. A bound-pinned fit is not a real measurement of $\Gamma_{\mathrm{sat}}$; concretely, for dataset 10, four rows in the middle of the drive ladder pin at $\Gamma_{\mathrm{sat}}=0.0775$\,kHz (exactly $0.1\times$ the bare $\Gamma=0.775$\,kHz) while every neighboring row sits near $\Gamma_{\mathrm{sat}}\approx\Gamma$ as expected -- an unphysical, discontinuous dip, not a real feature of $K(\mathrm{drive})$. An artificially narrow $\Gamma_{\mathrm{sat}}$ lets a row pass the $\omega_{\mathrm{sat}}>3\Gamma_{\mathrm{sat}}$ resolved-sideband test without really being resolved, inflating its $K$ and, since it's then counted among the ``best-resolved'' rows (\S2's $n_d$-median split), pulling the reported average with it. Rows with $\Gamma_{\mathrm{sat}}<0.15\times$ bare $\Gamma$ are now excluded outright; this affected 2--20 rows in 7 of the 9 datasets (worst in \#3 and \#6, where it also broke Route A's fit for \#3 by leaving too few resolved rows) and moves several $K$ values below, mostly toward better agreement with $K_{\mathrm{th}}$ -- most strikingly \#10, where the dataset-average $K$ drops from $91$ to $74$\,Hz, matching $|K_{\mathrm{th}}|=74$\,Hz almost exactly (\S\ref{sec:worked}).
+
+\begin{center}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\# & dataset & group & $T$ (mK) & $K$ driven (Hz) & $K_{\mathrm{th}}$ (Hz) \\
+\midrule
+1 & v2 951 & A & 33.9 & $2967\pm720$ & $1084$ \\
+3 & v4 29 & A & 34.2 & $665\pm140$ & $-165$ \\
+4 & v4 152 & A & 34.2 & $559\pm160$ & $-165$ \\
+5 & v5 4 & A & 34.2 & $1200\pm84$ & $1554$ \\
+6 & v5 66 & A & 34.2 & $1827\pm680$ & $1554$ \\
+7 & v8 1074 & B & 133.4 & $101\pm27$ & $9.1$ \\
+8 & v8 1381 (bistable) & C & 136.5 & $(1.2\pm1.3)\times10^5$ & $48.2$ \\
+9 & v8 1708 & C & 136.5 & $127\pm72$ & $-73.1$ \\
+10 & v11 2948 & D & 156.6 & $74\pm18$ & $-74.0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With the $n_d$ bug fixed (\S2) and $\Gamma_{\mathrm{sat}}$-pinned rows excluded (above), $K_{\mathrm{driven}}$ and $K_{\mathrm{th}}$ are now within a factor $\sim0.8$--$11\times$ of each other for 8 of the 9 datasets (dataset 7 the largest outlier at $11\times$, dataset 8 excluded as bistable/unreliable) — down from a $14$--$300\times$ spread beforehand. What remains is a \emph{sign} disagreement in 4 of the 8 usable datasets (\#3, 4, 9, 10; \#1, 5, 6, 7 agree in sign) -- the same split as before the $\Gamma_{\mathrm{sat}}$ fix, which moved magnitudes but not signs. Note the sign pattern is \emph{not} explained by the gate-dependent renormalization $\gamma\to\gamma_{\mathrm{eff}}=\gamma-10\beta_{\mathrm{cubic}}^2/9\omega_0^2$ of [O, Eq.~6]: that mechanism explains why \emph{different} gate points can give different, even sign-crossing, $K$ ([O, Fig.~10] shows exactly this for their own device) — and indeed explains why $K_{\mathrm{th}}$ itself flips sign between the v2/v4/v5 cooldowns despite nominally the same gate group A — but both routes on a \emph{single} dataset probe the same $\gamma_{\mathrm{eff}}$, so it cannot by itself explain a within-dataset sign mismatch.
+
+Checked and ruled out as explanations for the (now smaller) residual gap: (i) the nonlinear correction to equipartition from the quartic term itself, $\delta\langle x^2\rangle/\langle x^2\rangle \approx -4(K/\omega_0)\bar n_{\mathrm{cl}}$ (derived by two independent methods), is $\sim0.1$--$0.3\%$ for these $K/\omega_0\sim10^{-5}$--$10^{-4}$ resonators — far too small; (ii) neither route's numbers move appreciably when their respective free parameters/bounds are relaxed by an order of magnitude, so this is not an under-constrained-fit artifact.
+
+\section{Higher-order thermal term\label{sec:higherorder}}
+Motivated by Huang \emph{et al.}, Nat.\ Commun.\ \textbf{10}, 2210 (2019) [Y], whose Eq.~11 reports a genuinely distinct higher-order EOM term giving $\omega\approx\omega_1+\kappa a^2+\eta a^4$ -- curvature in the energy-dependence of frequency beyond the leading Kerr shift -- Stage 0's model was extended with a second, quadratic-in-$\varepsilon$ term: $f(\varepsilon)=f_0+\eta_1\Gamma\varepsilon+\eta_2\Gamma\varepsilon^2$, refit across all 9 datasets and AIC-compared against the 1-parameter model:
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrp{5.7cm}@{}}
+\toprule
+\# & dataset & $K_{\mathrm{th}}$(1p, Hz) & $K_{\mathrm{th}}$(2p leading, Hz) & $\Delta$AIC and effect on sign vs.\ $K_{\mathrm{driven}}$ \\
+\midrule
+1 & v2 951 & $1084$ & $-5110$ & $4664$ -- 1p agreed, 2p flips to disagree \\
+3 & v4 29 & $-165$ & $-178$ & $165$ -- both disagree, unchanged \\
+4 & v4 152 & $-165$ & $-178$ & $165$ -- both disagree, unchanged \\
+5 & v5 4 & $1554$ & $-4050$ & $37574$ -- 1p agreed, 2p flips to disagree \\
+6 & v5 66 & $1554$ & $-4050$ & $37574$ -- 1p agreed, 2p flips to disagree \\
+7 & v8 1074 & $9.1$ & $-34.2$ & $7.5$ (not decisive) -- keep 1p \\
+8 & v8 1381 & $48.2$ & $84.6$ & $419$ -- bistable, not meaningful either way \\
+9 & v8 1708 & $-73.1$ & $+162$ & $2942$ -- 1p disagreed, 2p flips to \emph{agree} (162 vs.\ 127) \\
+10 & v11 2948 & $-74$ & $+132$ & $241$ -- 1p disagreed, 2p flips to \emph{agree} (132 vs.\ 74) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+The extra term is statistically decisive ($\Delta\mathrm{AIC}\gg10$) for 7 of 9 datasets, so a real second effect is present in most of these thermal lineshapes. But its effect on the sign question is not uniform: it \emph{fixes} the mismatch for \#9 and \#10 (bringing $K_{\mathrm{th}}$ within $1.3$--$1.8\times$ of $K_{\mathrm{driven}}$), leaves \#3/4 essentially unchanged, and \emph{creates} a mismatch for \#1/5/6 where the 1-parameter fit had agreed. In most fits $\eta_1,\eta_2$ have opposite sign, meaning $f(\varepsilon)$ is non-monotonic (rises then falls with $\varepsilon$) -- the same qualitative regime [Y] studies -- so a single leading-order ``$K_{\mathrm{th}}$'' may not even be the physically relevant number to compare against $K_{\mathrm{driven}}$ once this term is significant; the values above use the leading-order term for a like-for-like comparison with \S5, but that comparison's validity is itself in question here. In short: this does not yet cleanly resolve the discrepancy, and points more at a definitional question (what does ``$K_{\mathrm{th}}$'' mean when $\omega(\varepsilon)$ is non-monotonic?) than a fix.
+
+\textbf{The open question}: Route B is built end-to-end on Eqs.~5, 10--12 of [H] and is internally self-consistent (flat $K$ vs.\ $n_d$ once past the unresolved-sideband regime, sensible $R$ trends, $\Gamma_{\mathrm{sat}}\to\Gamma$ at high drive). After fixing the $n_d$ bug, the 1-parameter $K_{\mathrm{th}}$ agrees with it in magnitude to within a few $\times$ for most datasets, but disagrees in sign for half of them; adding the higher-order thermal term (\S\ref{sec:higherorder}) fixes the sign for 2 of those 4 datasets but not the other 2, and disturbs 3 previously-agreeing datasets. Two questions for an expert read: (i) is a non-monotonic $\omega(\varepsilon)$, of the kind [Y] reports, physically plausible for this device at these energies, and if so what \emph{is} the right way to define a thermal $K$ to compare against $K_{\mathrm{driven}}$? (ii) short of that, is there a remaining flaw in the thermal-fit methodology that would explain the sign pattern more cleanly?
+
+\clearpage
+\section{Per-dataset diagnostic figures\label{sec:figs}}
+Six panels each: heatmap with the ridge-tracked satellite backbone overlaid; $P_{\mathrm{tone}}$ vs.\ drive; $K$ per row vs.\ drive (flat = good; the dataset-10 panel shows the rising-then-plateau shape discussed in \S\ref{sec:worked}); measured vs.\ predicted $R=I^{(+)}/I^{(-)}$; $\Gamma_{\mathrm{sat}}$ vs.\ drive against the bare $\Gamma$ (watch for the lower-bound pinning discussed in \S\ref{sec:results}); and the thermal spectrum with its Stage-0 Kerr fit.
+
+\begin{center}
+\includegraphics[width=\textwidth]{figs/kerr_1_v2_951.png}
+\end{center}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/kerr_3_v4_29.png}
+\end{center}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/kerr_4_v4_152.png}
+\end{center}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/kerr_5_v5_4.png}
+\end{center}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/kerr_6_v5_66.png}
+\end{center}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/kerr_7_v8_1074.png}
+\end{center}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/kerr_8_v8_1381.png}
+\end{center}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/kerr_9_v8_1708.png}
+\end{center}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figs/kerr_10_v11_2948.png}
+\end{center}
+
+\end{document}

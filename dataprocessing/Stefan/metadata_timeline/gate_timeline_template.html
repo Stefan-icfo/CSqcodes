@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CD12 gate timeline</title>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+:root{--bg:#f9f9f7;--surf:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--mut:#898781;--grid:#e1e0d9;--axis:#c3c2b7;--bd:rgba(11,11,11,.14);--s1:#e9e8e2;--s2:#d3d2ca;--band:rgba(11,11,11,.035)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0d0d;--surf:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--grid:#2c2c2a;--axis:#383835;--bd:rgba(255,255,255,.16);--s1:#2c2c2a;--s2:#44443f;--band:rgba(255,255,255,.04)}}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:13px system-ui,-apple-system,"Segoe UI",sans-serif}
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 16px 4px}
+#bar b{margin-right:8px}
+button{font:inherit;color:var(--ink2);background:var(--surf);border:1px solid var(--bd);border-radius:6px;padding:3px 10px;cursor:pointer}
+button.on{color:var(--ink);border-color:var(--ink2)}
+button i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:2px solid var(--c);vertical-align:-1px}
+button.on i{background:var(--c)}
+.sep{width:1px;height:20px;background:var(--bd);margin:0 6px}
+.hint{margin-left:auto;color:var(--mut);font-size:12px}
+#info{padding:2px 16px;height:4.6em;color:var(--ink2);line-height:1.5;overflow:hidden;font-variant-numeric:tabular-nums}
+#info b{color:var(--ink)}
+#plot{flex:1;min-height:0}
+</style>
+</head>
+<body>
+<div id="bar"><b>CD12_B5_F4 gate voltages</b></div>
+<div id="info">Hover a point for run details, click to pin them.</div>
+<div id="plot"></div>
+<script>
+const D = __DATA__;
+const bar = document.getElementById('bar'), info = document.getElementById('info'), gd = document.getElementById('plot');
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+const PAL = dark ? ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767']
+                 : ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948'];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rgba = (h, a) => `rgba(${[1, 3, 5].map(k => parseInt(h.substr(k, 2), 16))},${a})`;
+const iso = ms => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+const G = Object.keys(D.g), COL = Object.fromEntries(G.map((g, i) => [g, PAL[i % PAL.length]]));
+const TD = Object.fromEntries(D.T.d.map((d, i) => [d, [D.T.lo[i], D.T.hi[i]]]));
+const fmtT = ms => { const r = TD[iso(ms).slice(0, 10)], f = x => x < 1 ? (x * 1e3).toFixed(1) + ' mK' : x.toPrecision(3) + ' K';
+  return r ? `${f(r[0])} – ${f(r[1])} (daily min–max)` : '–'; };
+const S = {on: new Set(G), T: false, overlay: false, snap: true, swept: true, pin: null};
+let IDX = [];
+const GL = location.hash !== '#svg' && (() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } })();  // svg fallback (slower)
+
+// controls
+const BTN = [];
+function add(label, isOn, toggle, color) {
+  const b = document.createElement('button');
+  b.innerHTML = `<i style="--c:${color}"></i>${label}`;
+  b.onclick = () => { toggle(); draw(); }; b.isOn = isOn; bar.append(b); BTN.push(b);
+}
+const sep = () => bar.append(Object.assign(document.createElement('span'), {className: 'sep'}));
+G.forEach(g => add(g, () => S.on.has(g), () => S.on.has(g) ? S.on.delete(g) : S.on.add(g), COL[g]));
+add('all', () => S.on.size === G.length, () => S.on = new Set(S.on.size === G.length ? [] : G), 'var(--ink2)');
+sep();
+add('fridge T', () => S.T, () => S.T = !S.T, 'var(--ink2)');
+add('overlay gates', () => S.overlay, () => S.overlay = !S.overlay, 'var(--ink2)');
+add('snapshot-filled', () => S.snap, () => S.snap = !S.snap, 'var(--ink2)');
+add('swept', () => S.swept, () => S.swept = !S.swept, 'var(--ink2)');
+bar.insertAdjacentHTML('beforeend', '<span class="hint">drag or scroll: zoom · double-click: reset · faint = from snapshot · open = swept gate</span>');
+
+// traces
+function gate(g) {
+  const s = D.g[g], c0 = COL[g], cs = rgba(c0, .35), x = [], y = [], ix = [], sym = [], mc = [], tx = [];
+  for (let i = 0; i < D.t.length; i++) {
+    const v = s.v[i], c = s.c[i];
+    if (v == null || v !== v || (c & 1 && !S.snap) || (c & 2 && !S.swept)) continue;
+    x.push(D.t[i]); y.push(v); ix.push(i); sym.push(c & 2 ? 'circle-open' : 'circle'); mc.push(c & 1 ? cs : c0);
+    tx.push(`${D.lab[D.dbi[i]]} · run ${D.run[i]}${c & 1 ? ' · snapshot' : ''}${c & 2 ? ' · swept' : ''}`);
+  }
+  return [{type: GL ? 'scattergl' : 'scatter', mode: 'markers', name: g, x, y, text: tx, marker: {size: 5, symbol: sym, color: mc, line: {width: 1, color: mc}},
+    hovertemplate: `<b>${g}</b> %{y:.5f} V<br>%{text}<br>%{x|%Y-%m-%d %H:%M}<extra></extra>`}, ix];
+}
+const temp = () => ['min', 'max'].map((k, j) => [{type: 'scatter', mode: 'lines', x: D.T.d, y: j ? D.T.hi : D.T.lo,
+  fill: j ? 'tonexty' : 'none', fillcolor: rgba(css('--ink2'), .15), line: {shape: 'hv', width: 1, color: css('--ink2')},
+  hovertemplate: `T ${k} %{y:.4g} K<br>%{x|%Y-%m-%d}<extra></extra>`}]);
+const strip = () => { const s = D.seg; return [[{type: 'bar', orientation: 'h', base: s.t0, y: s.t0.map(() => 0), width: 1,
+  x: s.t1.map((t, i) => Math.max(t - s.t0[i], 18e5)), marker: {color: s.dbi.map(k => css(k % 2 ? '--s2' : '--s1')), line: {width: 0}},
+  text: s.lab, textposition: 'inside', insidetextanchor: 'middle', textangle: 0, textfont: {color: css('--ink'), size: 11},
+  customdata: s.dbi.map((k, i) => `<b>${esc(D.db[k])}.db</b><br>${iso(s.t0[i])} → ${iso(s.t1[i])} · ${s.n[i]} runs`),
+  hovertemplate: '%{customdata}<extra></extra>'}]]; };
+
+function draw() {
+  BTN.forEach(b => b.classList.toggle('on', b.isOn()));
+  const gs = G.filter(g => S.on.has(g));
+  const rows = [['db'], ...(S.overlay ? (gs.length ? [gs] : []) : gs.map(g => [g])), ...(S.T ? [['T']] : [])];
+  const H = gd.clientHeight - 46, gap = 14 / H, sh = 24 / H, ph = (1 - sh - gap * (rows.length - 1)) / Math.max(rows.length - 1, 1);
+  const ink2 = css('--ink2'), key = JSON.stringify([rows, S.snap, S.swept]);
+  const ax = {gridcolor: css('--grid'), linecolor: css('--axis'), zerolinecolor: css('--axis'), tickfont: {color: ink2}};
+  const L = {paper_bgcolor: css('--surf'), plot_bgcolor: css('--surf'), font: {family: 'system-ui,-apple-system,Segoe UI,sans-serif', size: 12, color: ink2},
+    width: gd.clientWidth, height: gd.clientHeight, margin: {l: 72, r: 16, t: 4, b: 42}, showlegend: false, hovermode: 'closest', uirevision: 1, uniformtext: {mode: 'hide', minsize: 9},
+    xaxis: {...ax, type: 'date', anchor: 'y' + (rows.length > 1 ? rows.length : ''), showspikes: true, spikemode: 'across',
+            spikethickness: 1, spikecolor: css('--mut'), spikedash: 'dot', spikesnap: 'cursor'},
+    shapes: D.seg.t0.flatMap((t, i) => D.seg.dbi[i] % 2 ? [{type: 'rect', xref: 'x', yref: 'paper', x0: t, x1: D.seg.t1[i],
+            y0: 0, y1: 1, layer: 'below', line: {width: 0}, fillcolor: css('--band')}] : [])};
+  const data = []; IDX = []; let top = 1;
+  rows.forEach((r, i) => {
+    const h = i ? ph : sh, id = i ? i + 1 : '';
+    L['yaxis' + id] = !i ? {domain: [top - h, top], visible: false, fixedrange: true, range: [-.5, .5]} :
+      {...ax, domain: [Math.max(top - h, 0), top], uirevision: key, type: r[0] === 'T' ? 'log' : 'linear',
+       ...(r.length === 1 && D.yr[r[0]] ? {range: D.yr[r[0]], autorange: false} : {}),
+       title: {text: r[0] === 'T' ? 'T (K)' : r.length > 1 ? 'V' : r[0] + ' (V)', font: {color: ink2}}};
+    top -= h + gap;
+    (!i ? strip() : r[0] === 'T' ? temp() : r.map(gate)).forEach(([t, ix]) => {
+      t.xaxis = 'x'; t.yaxis = 'y' + id; data.push(t); IDX.push(ix); });
+  });
+  return Plotly.react(gd, data, L, {scrollZoom: true, displaylogo: false});
+}
+
+function show(i) {
+  info.innerHTML = `<b>${esc(D.db[D.dbi[i]])}.db</b> · run <b>${D.run[i]}</b> · ${iso(D.t[i])} · T ${fmtT(D.t[i])}` +
+    `${S.pin === i ? ' · <b>pinned</b> (click it again to release)' : ''}<br>${esc(D.exp[D.expi[i]])}<br>` +
+    G.map(g => { const v = D.g[g].v[i], c = D.g[g].c[i];
+      return `<span style="color:${COL[g]}">●</span> ${g} ${v === v && v != null ? v.toFixed(4) : '–'}${c & 1 ? ' (snap)' : ''}${c & 2 ? ' (swept)' : ''}`;
+    }).join(' &nbsp; ');
+}
+const pick = e => { const p = e.points[0], ix = IDX[p.curveNumber]; return ix ? ix[p.pointNumber] : null; };
+
+if (!window.Plotly) info.textContent = 'Could not load plotly.js from cdn.jsdelivr.net (offline?).';
+else draw().then(() => {
+  gd.on('plotly_hover', e => { const i = pick(e); if (i != null && S.pin == null) show(i); });
+  gd.on('plotly_click', e => { const i = pick(e); if (i == null) return; S.pin = S.pin === i ? null : i; show(i); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 200); });
+});
+</script>
+</body>
+</html>

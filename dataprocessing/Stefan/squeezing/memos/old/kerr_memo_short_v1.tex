@@ -1,0 +1,757 @@
+﻿\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{./}}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\usepackage{titlesec}
+\sloppy
+\emergencystretch=3em
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.5em}The Duffing/Kerr coefficient of a charge-sensed CNT resonator\\
+from driven satellite spectra}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\textbf{Summary.} We extract the Duffing/Kerr coefficient $K$ --- the frequency pull per phonon --- of a
+cryogenic carbon-nanotube resonator read out by charge sensing, from the sideband-resolved spectrum of a
+resonantly driven mode, following Huber \emph{et al.}, Phys.\ Rev.\ X \textbf{10}, 021066 (2020) [H] and
+Ochs \emph{et al.}, Phys.\ Rev.\ B \textbf{104}, 155434 (2021) [O]. The method needs no calibration
+constant: the driven tone and the undriven thermal peak are measured through the same detection chain, so
+the transduction cancels in their ratio and equipartition fixes the phonon number. Five drive-amplitude
+sweeps across three gate configurations ($34$--$157$\,mK) are reported, each with its satellite fits
+inspected row by row.
+
+\part*{I.\ Model and method}
+\addcontentsline{toc}{part}{I. Model and method}
+
+\section{Driven-response model}
+The equation of motion is [H, Eq.~1] (mass-scaled, $m=1$):
+\[
+\ddot q + 2\Gamma\dot q + \omega_0^2 q + \gamma q^3 = F\cos(\omega_F t) + \xi(t).
+\]
+For near-resonant driving the mode is monostable, and in the rotating frame the small-oscillation
+frequencies about the stable state are [H, Eq.~5]
+\[
+\omega_{\mathrm{sat}}=\sqrt{\omega^{(1)}\omega^{(2)}},\qquad
+\omega^{(1)}=\tfrac{3\gamma A^2}{8\omega_F}-\delta\omega,\quad
+\omega^{(2)}=\tfrac{9\gamma A^2}{8\omega_F}-\delta\omega,\quad
+\delta\omega\equiv\omega_F-\omega_0 .
+\]
+The spectrum carries two satellites at $\omega_F\pm\omega_{\mathrm{sat}}$, each of HWHM equal to the
+\emph{undriven} decay rate $\Gamma$ [H, Eq.~11].
+
+\textbf{The satellite fit} fits, per drive amplitude, a simultaneous model \{tone (fixed position, free
+amplitude) $+$ Lorentzian satellites at $\omega_F\pm\omega_{\mathrm{sat}}$ of shared width
+$\Gamma_{\mathrm{sat}}$\} to the background-subtracted spectrum, tracking it across the drive ladder.
+
+
+\section{Route A: calibration-free $K$\label{sec:routeA}}
+Define $K\equiv3\hbar\gamma/(4m\omega_0^2)$, a per-phonon frequency pull --- exactly the bracket in
+[H, Eq.~5] expressed per phonon, since with $n_d=m\omega_0A^2/2\hbar$ one has
+$3\gamma A^2/8\omega_F\approx Kn_d$ for $\omega_F\approx\omega_0$. Writing $u\equiv Kn_d$, the measured
+$\omega_{\mathrm{sat}}$ and the independently fitted $\delta\omega$ invert
+\[
+\omega_{\mathrm{sat}}^2=(u-\delta\omega)(3u-\delta\omega)
+\quad\Longrightarrow\quad
+u=\tfrac13\Big[2\delta\omega+\sqrt{\delta\omega^{2}+3\omega_{\mathrm{sat}}^{2}}\Big],
+\]
+giving $K=u/n_d$ with no free calibration constant. The quadratic has a second root, of opposite sign
+whenever $\omega_{\mathrm{sat}}>|\delta\omega|$; the hardening root is taken throughout and rows
+returning $u\le0$ are discarded, a choice examined in \S\ref{sec:sign}. The phonon number follows from
+equipartition:
+[H] states that without driving $\langle x_1^2\rangle=\langle x_2^2\rangle=k_BT/\omega_0^2$, i.e.\
+$(\bar n+\frac12)$ phonons quantum-corrected, so
+\[
+n_d=\frac{P_{\mathrm{tone}}}{\mathrm{Area}_{\mathrm{th}}}\Big(\bar n+\tfrac12\Big),
+\qquad \bar n=\frac{1}{e^{hf_0/k_BT}-1}.
+\]
+
+\textbf{Measuring $P_{\mathrm{tone}}$.} A coherent tone is a delta function up to instrument resolution.
+$P_{\mathrm{tone}}$ is a direct sum over a narrow window about the tone, with the \emph{undriven thermal
+spectrum itself} subtracted point by point. The window is capped at $0.4\,\omega_{\mathrm{sat}}$ so that
+it excludes the satellites.
+
+
+\section{$K_{\mathrm{th}}$: the undriven lineshape alone\label{sec:kth}}
+Fits the undriven spectrum's lineshape directly, assuming its asymmetry comes from the same Kerr
+nonlinearity coupling to the thermal phonon population. The model is that of Gieseler, Novotny and
+Quidant, Nature Phys.\ \textbf{9}, 806 (2013) [G], Eq.~4 --- a levitated nanoparticle driven into its
+nonlinear regime by thermal motion alone --- resting in turn on the Dykman--Krivoglaz theory of a
+nonlinear oscillator coupled to a medium (Dykman and Krivoglaz, Physica A \textbf{104}, 495 (1980);
+Sov.\ Phys.\ Rev.\ \textbf{5}, 265 (1984)):
+\[
+S_{\mathrm{th}}(f)=S_0+A\int_0^\infty \varepsilon\,e^{-\varepsilon}\,L\big(f-f_0-\beta\varepsilon;\Gamma\big)d\varepsilon,
+\qquad L(x;\Gamma)=\frac{\Gamma/\pi}{x^2+\Gamma^2},
+\]
+a sum of same-width Lorentzians, one per thermal energy shell $\varepsilon\equiv E/k_BT$, each centred at
+$f_0+\beta\varepsilon$ and weighted by $\varepsilon e^{-\varepsilon}$ --- [G]'s Gibbs weight
+$e^{-E/k_BT}$ times the energy-proportional amplitude of each shell. Their nonlinear shift
+$3\xi E/(4m\Omega_0)$ is our $\beta\varepsilon$, so $\beta=3\xi k_BT/(4m\Omega_0)$. ([G] writes the
+Lorentzian with $(\Gamma_0/2)^2$, so their $\Gamma_0$ is a FWHM where our $\Gamma$ is a HWHM.) $S_0$ and
+$A$ are nuisance parameters; the output is $\beta$, written below as $\eta\equiv\beta/\Gamma$. Since
+$\varepsilon=E/k_BT$ and $n=E/(hf_0)$, $K_{\mathrm{th}}=\beta\,hf_0/k_BT$, which unlike $n_d$ genuinely
+involves $k_BT$, being a shift per unit reduced thermal energy rather than a phonon count.
+
+Two caveats bear on every number this route produces.
+
+\textbf{(i) The model is the slow-modulation limit.} Equation~4 is a \emph{static} superposition: each
+energy shell radiates at its own shifted frequency for long enough to be resolved, which requires the
+energy to be quasi-static while the frequency excursion develops. [G, Eq.~3] writes the condition as
+$\mathcal{R}=\Delta\Omega_{\rm NL}/\Delta\Omega_{\rm L}\gg1$; with $\varepsilon$ in units of $k_BT$ one
+such unit is $\bar n+\frac12$ phonons, so $\beta=K(\bar n+\frac12)$ and, with
+$\Delta\Omega_{\rm L}=\Gamma_0=2\Gamma$,
+\[
+\mathcal{R}=\frac{K\,(\bar n+\tfrac12)}{2\Gamma},
+\]
+the same control parameter as [Z]'s $\Delta\omega/\Gamma$, at which they work at $0.125$ and $1.25$,
+straddling the range found here.
+
+At $\mathcal{R}\lesssim1$ the energy re-randomises before the shift is resolved and the true line is
+partially \emph{motionally narrowed} --- narrower and less skewed than the static superposition --- so
+the static fit returns $\beta$ and $\Gamma$ that are biased, not merely imprecise; [G] point to
+Dykman--Krivoglaz for an expression valid at arbitrary $\mathcal{R}$, which has not been used here.
+$\mathcal{R}$ cannot be judged from the thermal fit alone: its own $(K_{\mathrm{th}},\Gamma)$ give
+$0.22$--$1.32$ against $0.96$--$15.3$ from the satellite $(K,\Gamma)$, which is the pair tabulated in
+\S\ref{sec:results}; judging the model by the parameters it returned would be circular.
+
+The $\Gamma$ this fit returns is therefore not the damping constant: the width of a nonlinearly
+broadened peak is set by frequency straggling together with decay, as measured directly by tuning the
+noise intensity at fixed damping (Huang \emph{et al.}, Nature Commun.\ \textbf{10}, 3930 (2019) [Hu],
+Fig.~3a,b). The fit is meant to separate the two into $\beta$ and $\Gamma$.
+
+\textbf{(ii) Frequency drift may distort the lineshape}, for which the model has no term
+(Zhang, Moser, G\"uttinger, Bachtold and Dykman, Phys.\ Rev.\ Lett.\ \textbf{113}, 255502 (2014) [Z]).
+$K_{\mathrm{th}}$ is read off from how lopsided the peak is, not from how wide it is, so drift that
+merely broadens the line symmetrically leaves it alone. But drift that is itself lopsided adds or
+removes lopsidedness, so it can make $K_{\mathrm{th}}$ come out either larger or smaller --- even flip
+its sign --- depending on which way that particular run happened to drift.
+
+
+
+\section{Route B: the driven foldover backbone\label{sec:routeC}}
+A second route to the same $K$, independent of the satellites and sharing only the thermal calibration.
+Above a critical drive the Duffing resonance leans over and, sweeping the drive frequency upward, the
+mode rides the upper branch until it collapses at a saddle-node bifurcation; the locus of peak response
+over a ladder of drive amplitudes is the \emph{backbone}, the amplitude-dependent eigenfrequency
+$\omega(a)=\omega_0+3\gamma a^2/8\omega_0$ (Landau and Lifshitz, \emph{Mechanics}, \S29), which per
+phonon is $f_{pk}=f_0+Kn_d$ --- the same bracket as [H, Eq.~5]. That the peak of the \emph{driven}
+response tracks it is the standard asymptotic result used in [Hu] (their Supplementary Note~1, after
+Bogolyubov and Mitropolsky). Since $n_d\propto V_{pk}^2$ it linearises as
+\[
+f_{pk}=f_0+c\,V_{pk}^2,\qquad
+K=c\,\frac{50\,\Omega\cdot\mathrm{Area_{th}}}{\bar n+\tfrac12},
+\]
+the second step being the equipartition calibration of \S\ref{sec:routeA} with $P_{\mathrm{tone}}$
+replaced by the peak response power $V_{pk}^2/50\,\Omega$, so again no free calibration constant.
+
+\textbf{The $f_0$ check.} $f_0$ is left free, so the backbone extrapolates the driven data to zero
+amplitude; the undriven lineshape returns $f_0^{\rm th}$ directly. Being the same quantity,
+$|f_0^{\rm bb}-f_0^{\rm th}|$ in linewidths tests whether the ladder and the thermal spectrum describe
+the same mode at the same operating point --- which is what taking $\mathrm{Area_{th}}$ from that
+spectrum assumes. It is the only check that does not require trusting the answer, and is quoted for
+every foldover determination below.
+
+Two conditions must hold: the nonlinear shift must exceed the linewidth, and the readout must be
+linear. A Duffing peak amplitude is set by damping and stays proportional to drive however nonlinear the
+mechanics, so $V_{pk}/V_{\mathrm{drive}}$ must be flat across the ladder; where it falls the sensor is
+saturating, $V_{pk}$ understates the motion and $K$ is inflated. Only the flat portion is fitted. Where
+a ladder is too short to fit, a single trace still gives $K\simeq(f_{pk}-f_0)/n_d$ as an
+order-of-magnitude estimate, marked as such.
+
+The fit keeps only the quadratic term. [Hu, Eq.~11] show that the same object needs
+$\omega\approx\omega_1+\kappa a^2+\eta a^4$ wherever fifth-order restoring forces matter, so $K$ from
+the slope is an amplitude-averaged value; curvature in the backbone is the signature, and none is
+evident in the ladders here.
+
+\clearpage
+\part*{II.\ Data and the determination of $K$}
+\addcontentsline{toc}{part}{II. Data and the determination of K}
+
+\section{Results\label{sec:results}}
+$K$ by all three routes: satellites (\S\ref{sec:routeA}), the undriven lineshape (\S\ref{sec:kth}) and
+the foldover backbone (\S\ref{sec:routeC}, results in \S\ref{sec:survey}), the last existing for two
+datasets only. All three share the thermal calibration. ``CB'' is the flank of the sensor's Coulomb peak
+on which it is biased, $+$ upper or $-$ lower. $\mathcal{R}=K(\bar n+\frac12)/2\Gamma$ is [G]'s ratio of the thermal nonlinear
+frequency shift to the linewidth, which the lineshape model of \S\ref{sec:kth} requires to be
+$\gg1$, here evaluated from the satellite $(K,\Gamma)$ --- see \S\ref{sec:kth}(i).
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcrrrcrrrrrr@{}}
+\toprule
+\# & dataset & grp & $T$ (mK) & $f_0$ (MHz) & $\Gamma$ (kHz) & CB & $\bar n+\tfrac12$ &
+$\mathcal{R}$ & $K$ sat. & $K^-$ sat. & $K_{\mathrm{th}}$ & $K$ fold.\\
+\midrule
+1  & v2 951   & A & $33.9$  & $137.9762$ & $0.470$ & $+$ & $5.14$  & $15.3$ & $2796\pm331$ & $-2193\pm277$ & $1183$   & ${\sim}1100$\,$^{a}$\\
+4  & v4 152   & A & $34.2$  & $137.9854$ & $0.400$ & $+$ & $5.18$  & $3.04$ & $469\pm153$  & $-544\pm175$  & $-347$   & ---\\
+6  & v5 66    & A & $34.2$  & $137.9824$ & $0.450$ & $+$ & $5.18$  & $9.80$ & $1703\pm396$ & $-561\pm278$  & $1309$   & ---\\
+7  & v8 1074  & B & $133.4$ & $151.1967$ & $0.135$ & $-$ & $18.39$ & $0.96$ & $14.1\pm1.9$ & $-5.7\pm3.2$  & $17.3$   & $7.9$\\
+10 & v11 2948 & D & $156.6$ & $136.7820$ & $0.775$ & $-$ & $23.86$ & $1.40$ & $91.0\pm1.6$ & $-137\pm1.1$  & $-74$    & ---\\
+\bottomrule
+\end{tabular}
+\normalsize
+\caption{\label{tab:results}$K$ by all three routes, with the quantities each depends on. All $K$ in Hz; $\Gamma$ is taken
+from the satellites. $K^-$ is the softening root of the satellite inversion (\S\ref{sec:sign}); the errors on
+both roots are the full row-to-row range, symmetrised to the larger side, so no per-row value falls
+outside them. $^{a}$mean of two single-trace estimates, $745$ and $1453$\,Hz, rather than a
+fitted ladder --- \texttt{v2} has only two usable drives at this sit position. \#7's $K_{\mathrm{th}}$ is the one that is
+not robust: it has the smallest $|\beta|/\Gamma=0.44$ in the set and changes sign when the pinned
+$\Gamma$ moves with the drive window (\S\ref{sec:gamma}), which matters because \#7 carries the
+foldover comparison.}
+\end{table}
+
+
+\section{The sign of $K$\label{sec:sign}}
+The satellite inversion is two-valued --- its roots sum to $\frac43\delta\omega$, so beside the reported
+hardening $K^+$ there is a softening $K^-=4\delta\omega/(3n_d)-K^+$ fitting the same
+$\omega_{\mathrm{sat}}$ and $\delta\omega$ in every row (Table~\ref{tab:results}) --- and the two are
+separated only by the requirement that $K$ be drive-independent, which rejects the softening branch for
+\#6 and \#7, while the foldover backbones fix \#1 and \#7 as hardening, leaving \#4 and \#10
+positive by assumption rather than by measurement. The rejection is by spread: on those two the
+softening branch scatters over $50$--$56\,\%$ of its own value against $14$--$23\,\%$ for the hardening
+branch. $K_{\mathrm{th}}$ is negative for \#4 and \#10, which nothing in the instrument settings
+explains and which survives refitting (\S\ref{sec:open}); but those are exactly the two whose sign the
+drive does not settle, and both softening branches carry the same sign as their $K_{\mathrm{th}}$, so
+on neither need the two routes disagree.
+
+\section{The foldover route\label{sec:survey}}
+\label{sec:fold}
+Route B (\S\ref{sec:routeC}) applied to the data. On \#7 (Fig.~\ref{fig:bb}) the flat-transduction
+window is runs 1165--1169 ($0.146$--$2.344$\,mV), giving $K=7.9$\,Hz; including one saturated run pulls
+it to $9.75$\,Hz, and narrower windows give $7.6$--$8.1$\,Hz. \#7's backbone extrapolates to an $f_0$
+$1.59$\,kHz --- four linewidths --- from the thermal fit's. \#1 gives ${\sim}1100$\,Hz from two single
+traces rather than a fitted ladder. A survey of every drive ladder in all $50$ databases, as an
+independent check on these magnitudes, is in \S\ref{sec:ladders}.
+
+\section{Figures}
+
+Per dataset, one page: the heatmap with tracked satellites (cyan $-\omega_{\mathrm{sat}}$, green
+$+\omega_{\mathrm{sat}}$, white rings = one-sided fits), then six diagnostic panels ---
+$P_{\mathrm{tone}}$ vs drive; $K$ per row vs drive (filled = used, grey open = fails condition (iv))
+with the mean $K$ marked; $\Gamma_{\mathrm{sat}}$ vs drive against the bare $\Gamma$; the sensor
+Coulomb peak with the sit position marked (red dashed); the thermal spectrum with its Kerr fit and the
+$K_{\mathrm{th}}$ it gives; and the same spectrum with the higher-order fit of \S\ref{sec:higher}. The
+gate configuration is printed above each page.
+
+\newcommand{\dsfig}[1]{\clearpage\begin{center}
+\includegraphics[width=0.80\textwidth]{figs_short_v1/ridge_#1.png}\\[2pt]
+\includegraphics[width=\textwidth]{figs_short_v1/kerr_#1.png}%
+\end{center}}
+
+\dsfig{1_v2_951}
+\dsfig{4_v4_152}
+\dsfig{6_v5_66}
+\dsfig{7_v8_1074}
+\dsfig{10_v11_2948}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs_short_v1/foldover_backbone_7.png}
+\caption{\label{fig:bb}\#7's driven-foldover measurement, the independent $K$ route. (a) Response
+magnitude against drive frequency at ten drive levels (dark to light with increasing drive); the peak
+locus is the backbone, with the saturated drives marked. (b) The transduction test that sets the cut:
+$V_{pk}/V_{\mathrm{drive}}$ must be flat, since a Duffing peak amplitude is set by damping and stays
+linear in drive however nonlinear the mechanics. It is flat for runs 1165--1169 and collapses above.
+(c) The backbone linearised as $f_{pk}$ against $V_{pk}^2$ on those five runs; the slope gives
+$K=7.9$\,Hz against the satellite route's $14.1\pm1.1$\,Hz on the same mode and thermal reference.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs_short_v1/foldover_v2_check.png}
+\caption{\label{fig:v2}The four mechanical drive sweeps in \texttt{v2}, the only candidates for a
+foldover backbone at \#1's sit position. Solid = at ch06${}=0.96665$; dashed (871) is $2.1$\,mV away
+and has its resonance $25$\,kHz higher. Run 922's sweep stops below the resonance. Only 921 and 925
+remain, and their $V_{pk}/V_{\rm drive}$ already falls $124\to59\,\mu$V/mV, so each is used singly for
+an order-of-magnitude $K$ rather than as a fitted ladder.}
+\end{figure}
+
+\clearpage
+\appendix
+\section*{Supplementary}
+\addcontentsline{toc}{section}{Supplementary}
+\setcounter{section}{0}
+\renewcommand{\thesection}{S\arabic{section}}
+
+\section{A previous device at six bath temperatures\label{sec:prev}}
+The earlier device \texttt{CD11\_D7\_C1}, charge-sensed the same way, was measured undriven at six bath
+temperatures (Fig.~\ref{fig:prev}), which is the one test the CD12 data cannot supply: the lineshape of
+\S\ref{sec:kth} sets $\beta=K(\bar n+\frac12)$, so if the skew is the thermal Kerr effect then $\beta$
+must grow in proportion to $T$. Run lists and data follow
+\texttt{dataprocessing/Julie/mech\_motion\_figures.py}; the fit and the calibration are those used
+throughout this memo (\texttt{prev\_device.py}).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$T$ (mK) & $f_0$ (MHz) & $\Gamma$ (kHz) & $\beta$ (Hz) & $\beta/\Gamma$ & $\bar n+\frac12$ &
+$K_{\mathrm{th}}$ (Hz)\\
+\midrule
+$35.7$  & $166.394942$ & $0.602$ & $-1773$ & $-2.95$ & $4.49$  & $-397$\\
+$50.0$  & $166.394874$ & $0.476$ & $-1469$ & $-3.09$ & $6.28$  & $-235$\\
+$75.1$  & $166.394710$ & $0.413$ & $-1308$ & $-3.17$ & $9.41$  & $-139$\\
+$100.0$ & $166.394745$ & $0.452$ & $-1421$ & $-3.14$ & $12.53$ & $-113$\\
+$124.9$ & $166.394585$ & $0.438$ & $-1389$ & $-3.17$ & $15.64$ & $-89$\\
+$150.0$ & $166.394659$ & $0.438$ & $-1371$ & $-3.13$ & $18.79$ & $-73$\\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:prev}\texttt{CD11\_D7\_C1} undriven, three to four repeats averaged per
+temperature. $\mathcal{R}=|\beta|/2\Gamma$ is $1.47$--$1.59$ throughout.}
+\end{table}
+
+\textbf{The scaling test fails.} $\bar n+\frac12$ grows $4.19\times$ across the range while $\beta$
+stays within $\pm15\,\%$ of $-1400$\,Hz --- if anything it is largest at the coldest point. The skew of
+this line therefore does not come from thermal occupation, and $K_{\mathrm{th}}$, which divides a
+constant $\beta$ by $T$, falls as $1/T$ from $-397$ to $-73$\,Hz. It is not a small-$\mathcal{R}$
+failure: $\mathcal{R}\simeq1.5$ here, higher than any CD12 dataset in Table~\ref{tab:results}. What is
+constant instead is $\beta/\Gamma=-3.1$, so the line simply keeps its shape as it narrows, which is what
+a fixed lopsidedness --- \S\ref{sec:kth}(ii) --- would produce.
+
+The one-parameter form describes the upper four temperatures well but misses the two coldest, whose
+low-frequency tails it cannot follow. Adding the second-order term of \S\ref{sec:higher} fixes both
+($\Delta\mathrm{AIC}=612$ at $35.7$\,mK, $455$ at $50.0$\,mK) and moves the leading coefficient to
+$-291$ and $-169$\,Hz from $-397$ and $-235$. It does not rescue the scaling: the two still differ by
+$1.7\times$ where $\bar n+\frac12$ differs by $1.4\times$, in the wrong direction.
+
+\textbf{The sign, however, is confirmed by the drive.} Runs $1185$--$1188$ ($0.1$, $1$ and $10$\,mV on
+the gate) are a foldover ladder on the same mode. The $10$\,mV traces lean unmistakably to \emph{lower}
+frequency --- a sharp jump up on the low side, a long tail above --- so the resonator is softening,
+independently of any lineshape fit. The backbone extrapolates to $f_0=166.402948$\,MHz against
+$166.402633$\,MHz from the undriven spectrum of the same session $35$ minutes later, a miss of $0.7$
+linewidths, the best $f_0$ check anywhere in this memo. (The temperature series above, recorded a day
+later, sits $8$\,kHz away and must not be used to calibrate the ladder.) It gives
+$K_{\mathrm{foldover}}=-31\pm3$\,Hz against $K_{\mathrm{th}}=-126$\,Hz at the same temperature.
+$V_{pk}/V_{\mathrm{drive}}$ falls $5.6\times$ across the ladder, so that magnitude is an
+order-of-magnitude statement; the sign is not.
+
+So on a device where the two routes can be compared cleanly, they agree that $K<0$ and disagree by a
+factor of four on its size --- a reason to read the negative $K_{\mathrm{th}}$ values of
+\S\ref{sec:sign} as real softening rather than as fit failures, while trusting none of the thermal
+magnitudes.
+
+\textbf{The mode is not thermalised.} The peak area measures the mode energy, so a thermalised mode
+requires area $\propto T$. Measured, it goes as $T^{0.30}$: the area is flat within $6\,\%$ from $35.7$
+to $75.1$\,mK and then rises. Here the sensor's conductance peak is tunnel-broadened and does not
+change over this range, so the transduction is constant and the area is a clean thermometer. Requiring
+only that the mode not be colder than its own bath fixes the scale from below --- the $150$\,mK point
+binds --- and gives a floor of at least $98$\,mK, with $T_{\mathrm{mode}} = 100, 94, 99, 117, 133,
+150$\,mK. Recomputing $K$ against $T_{\mathrm{mode}}$ rather than $T_{\mathrm{bath}}$ shrinks its spread
+from $5.4\times$ to $1.95\times$ ($-142$ to $-73$\,Hz). The absolute scale is not fixed by the data:
+letting it float until the heating is constant-power instead gives $\Delta T = 173\pm20$\,mK and
+$T_{\mathrm{mode}} = 227$--$341$\,mK, with the identical $1.95\times$ spread, since that depends only on
+$\beta$/area.
+
+\textbf{The line never moves, which bounds $K$ directly.} With a constant $K$ the line sits at
+$f_0+\mathcal{O}(1)\beta$ with $\beta=K(\bar n+\frac12)$, so raising the occupation must walk the whole
+spectrum down in absolute frequency. It does not: the raw peak sits in the \emph{same} $168$\,Hz
+frequency bin at $35.7$, $50.0$, $75.1$ and $100.0$\,mK and moves $-168$\,Hz in total, while the fitted
+$f_0$ moves $-283$\,Hz. A constant $K$ anchored at the coldest point requires a walk of $-893$\,Hz in
+the peak and $-1786$\,Hz in the centroid; the measured centroid moves $+1906$\,Hz, i.e.\ upward. Taking
+the peak to be good to two bins, $|K|\,\Delta(\bar n+\frac12)<335$\,Hz gives
+\[
+|K| \lesssim 53\ \mathrm{Hz}\ \ (\text{floor }98\,\mathrm{mK}), \qquad
+|K| \lesssim 23\ \mathrm{Hz}\ \ (\text{constant power}),
+\]
+a measurement of $K$ that uses no lineshape fit at all. It excludes every thermal value in
+Table~\ref{tab:prev} ($-73$ to $-397$\,Hz) and sits on the foldover value once that is itself corrected
+for mode temperature ($-31\,\mathrm{Hz}\to-6.8$\,Hz in the constant-power reading).
+
+\textbf{Interpretation.} The true Kerr coefficient of this mode is small, of order $10$\,Hz. With
+$K\simeq-7$\,Hz the genuine thermal skew is $K(\bar n+\frac12)\simeq-200$\,Hz against the observed
+$\beta=-1773$\,Hz, so roughly $90\,\%$ of the lineshape asymmetry is not Kerr but a fixed, non-thermal
+lopsidedness --- frequency noise, \S\ref{sec:kth}(ii), growing as the device cools. That one statement
+accounts for all of it: why $K_{\mathrm{th}}\propto1/T$ (a temperature-independent skew divided by $T$),
+why $\beta$ tracks $\Gamma$ at $-3.1$ rather than tracking occupation, why $\Gamma$ is widest at the
+coldest point ($0.602$ against $0.44$\,kHz), and why the line never moves. The thermalisation floor is
+real and inflates $K_{\mathrm{th}}$ further at the cold end, but it cannot close the $4.5\times$
+thermal-versus-foldover gap: both routes carry $(\bar n+\frac12)$, so correcting $T_{\mathrm{mode}}$
+rescales them together and leaves their ratio untouched.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs_short_v1/prev_device.png}
+\caption{\label{fig:prev}The previous device \texttt{CD11\_D7\_C1} (\S\ref{sec:prev}). Top: the four
+warmest undriven spectra with their one-parameter Kerr fits, then the two coldest separately, where
+that form misses the low-frequency tail and the second-order fit of \S\ref{sec:higher} is shown
+alongside it. Bottom: the resulting $K_{\mathrm{th}}$, which follows $1/T$ because $\beta$ does not
+move with temperature; the driven backbone at $75$\,mK, whose zero-amplitude intercept lands $0.7$
+linewidths from the thermal $f_0$ of the same session; and the absolute line position, which stays
+inside one frequency bin while a constant $K$ would have walked it down the dashed curve. Top right:
+the peak area, which measures the mode energy and would rise $\propto T$ for a thermalised mode.}
+\end{figure}
+
+
+\section{A survey of drive ladders across all databases\label{sec:ladders}}
+To test whether the $K$ values are of a realistic size, all $50$ CD12\_B5\_F4 databases were indexed
+by experiment name --- which carries g1--g5, the sensor gate and the drive amplitude --- giving
+$19\,302$ classified runs ($4115$ conductance sweeps, $6413$ mechanical drive sweeps). Grouping the
+mechanical sweeps by gate configuration and sensor position within a six-hour window yields
+\textbf{412 drive ladders with four or more drive levels}, listed in \texttt{db\_index.json}. The
+largest are $48$ levels over $142\times$ in drive (\texttt{v11} 3034--3081) and $41$ over $68\times$
+(\texttt{v9} 376--416).
+
+\textbf{Absolute $K$ from unrelated ladders.} $39$ ladders survive the peak-finding and
+linear-transduction tests; $21$ give a backbone with $R^2>0.9$. Turning a backbone slope into an
+absolute $K$ needs a thermal spectrum at the \emph{same} sensor position, which only six have. Four of
+those yield a number:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+ladder & runs & experiment & $f_0$ (MHz) & $\Gamma$ (kHz) & levels &
+$|f_0^{\rm bb}-f_0^{\rm th}|/\Gamma$ & $K$ (Hz)\\
+\midrule
+\texttt{v9}  & 760--769   & \texttt{g4\_power\_sweep} & $155.187$ & $33.5$ & $10$ & $0.6$  & $70.6$\\
+\texttt{v9}  & 376--416   & \texttt{g4\_power\_sweep} & $155.205$ & $25.8$ & $36$ & $0.4$  & $16.7$\\
+\texttt{v9}  & 83--88     & \texttt{g4\_power\_sweep} & $155.230$ & $9.2$  & $6$  & $4.4$  & $2.3$\\
+\texttt{v8}  & 1298--1307 & \texttt{simple\_mech}     & $141.838$ & $1.15$ & $10$ & $27.9$ & $11.7$\\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:survey}The four survey ladders that yield an absolute $K$.}
+\end{table}
+
+{\small The backbone extrapolates to a zero-amplitude $f_0^{\rm bb}$ and the undriven fit measures
+$f_0^{\rm th}$ directly; they are the same quantity, so their gap in linewidths tests whether ladder and
+thermal spectrum describe the same mode at the same operating point --- which is what the calibration
+$\mathrm{Area_{th}}$ assumes. Only the first two pass.}
+
+\textbf{What the survey establishes.} The two ladders that pass the $f_0$ check give $K=70.6$ and
+$16.7$\,Hz at gate configurations unrelated to any in the main table, on a $155$\,MHz mode. That
+brackets the satellite-route values for groups B--D ($14$--$91$\,Hz) and is three orders of magnitude
+below group A. So $K$ of order $10^0$--$10^2$\,Hz is reproduced by an independent method on independent
+data, and group A's $10^3$\,Hz remains the outlier requiring explanation. Where both routes exist on the
+same data, the satellite route is always the larger; the same sign across different gates, temperatures,
+modes and databases makes that a systematic of the methods rather than scatter. Its size is not
+established, since only \#7 has both routes at a properly matched operating point.
+
+Two caveats. The \texttt{v9} thermal fits return $\Gamma=9$--$34$\,kHz, ten to three hundred times
+broader than anything in the main table, so that mode is in a different regime and the comparison is of
+magnitudes only.
+
+
+\section{The linewidth $\Gamma$\label{sec:gamma}}
+[H, Eq.~11] identifies the satellite HWHM with the undriven $\Gamma$, testable here because $\Gamma$ is
+also returned by the thermal-lineshape fit.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+ & $T$ (mK) & group & $\Gamma$ thermal fit & $\Gamma_{\mathrm{sat}}$ & ratio\\
+\midrule
+\#1  & $33.9$  & A & $2.400$\,kHz & $0.470$\,kHz & $5.11$\\
+\#4  & $34.2$  & A & $1.490$\,kHz & $0.397$\,kHz & $3.75$\\
+\#6  & $34.2$  & A & $3.042$\,kHz & $0.491$\,kHz & $6.20$\\
+\#7  & $133.4$ & B & $0.380$\,kHz & $0.135$\,kHz & $2.82$\\
+\#10 & $156.6$ & D & $0.775$\,kHz & $0.792$\,kHz & $0.98$\\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:gamma}The linewidth from the thermal lineshape fit against the satellite width.}
+\end{table}
+
+The thermal fit never returns a $\Gamma$ smaller than the satellites do. The disagreement tracks the
+individual undriven spectrum rather than temperature or gate group. A ratio of this size is not
+unusual for a carbon nanotube: [Z] separate the decay rate from the measured spectral half-width of a
+driven CNT resonator, with no ringdown, and find $\tilde\Gamma/\Gamma\simeq2.1$ against the
+$2.8$--$6.2$ here.
+
+The satellite width is the more direct measurement [H, Eq.~11], so every dataset's thermal spectrum is
+refitted with $\Gamma$ pinned to it; on \#1 the constrained fit is better despite one parameter
+fewer. $\Gamma_{\mathrm{sat}}$ falls with drive and flattens at the top, so its asymptote is used (all
+datasets except \#1, which uses the median, and \#6, which takes $450$\,Hz read off the asymptote of a
+sweep sharing its thermal run).
+
+The substitution makes $K_{\mathrm{th}}$ inherit a $\Gamma$ measured from the drive, which it should
+not: on \#7 a change of drive window alone flips its sign ($-25.7\to+12.0$\,Hz) while the
+thermal-$\Gamma$ value stays at $9.06$\,Hz.
+
+
+\section{Datasets, gate configurations and reference runs\label{sec:datasets}}
+QDAC channel voltages to $5$ significant figures, read from each driven sweep's own snapshot, with the
+undriven thermal and off-resonance background runs used to calibrate it. Channels ch08--ch24 are at
+zero throughout and are omitted.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+ & grp & ch01 & ch02 & ch03 & ch04 & ch05 & ch06 & ch07 & drive runs & th. & bg\\
+\midrule
+\#1  & A & $-1.8797$ & $-3$     & $0.6$  & $0.6$ & $0.6$ & $0.96665$ & $0.0002172$ & 951--1025  & 1185 & 1187\\
+\#4  & A & $-1.8797$ & $-3$     & $0.6$  & $0.6$ & $0.6$ & $0.96664$ & $0.0002172$ & 152--224   & 117  & 119\\
+\#6  & A & $-1.8797$ & $-3$     & $0.6$  & $0.6$ & $0.6$ & $0.96664$ & $0.0002172$ & 66--152    & 154  & 156\\
+\#7  & B & $1$       & $0.3$    & $-4.7$ & $0.3$ & $0.3$ & $0.82192$ & $0.0001002$ & 1074--1154 & 1156 & 1158\\
+\#10 & D & $0.4$     & $2.977$  & $0.4$  & $0.4$ & $0.4$ & $0.95685$ & $0.0001002$ & 2948--3028 & 3030 & 3032\\
+\bottomrule
+\end{tabular}
+\normalsize
+\caption{\label{tab:gates}QDAC channel voltages and the reference runs used for each dataset.}
+\end{table}
+
+{\small All voltages in V. Databases: \#1 \texttt{v2}; \#4 \texttt{v4\_compacted}; \#6
+\texttt{v5}; \#7 \texttt{v8}; \#10 \texttt{v11}. Dates: \#1 2025-08-02, \#4 and \#6 08-06, \#7 09-13,
+\#10 10-03.}
+
+The thermal reference is at the same gates as its driven sweep in every case to all five figures, with
+one exception: \#4's ch06 reads $0.96664$ against run 117's $0.96666$, a $20\,\mu$V difference.
+
+\textbf{Group A is a single gate configuration measured repeatedly over five days.} \#1, \#4 and
+\#6 agree on every channel to five figures ($20\,\mu$V on ch06) and all sit at base temperature in one
+cooldown, 2025-08-02 to 08-06. Their $K$ values are $2796$, $469$ and $1703$\,Hz: a factor $6$ spread at
+nominally the same operating point, not covered by any quoted uncertainty. Whether the
+operating point is truly identical at the $20\,\mu$V level, on a sensor biased on a Coulomb flank, is
+what this table cannot settle.
+
+\subsection*{Where the sit position sits on the Coulomb peak}
+The transduction is $dG/dV$ at the bias point, so where the sit position falls on the peak sets the
+sensitivity. The sit voltage is a physical gate position and the peak belongs to the gate
+configuration rather than to a database file, so the nearest conductance sweep each side is taken by
+\emph{time} at matching gates across all $50$ CD12\_B5\_F4 databases; four datasets are bracketed only
+with the help of another file. Both sweeps are plotted with the sit position marked in the per-dataset
+figures.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+ & before / after (db, run, $\Delta t$) & peak (V) & sit (V) & \% of $G_{\max}$ & side\\
+\midrule
+\#1  & v2 894 $-3.8$\,h / v2 1370 $+40$\,h   & $0.96633$ / $0.96627$ & $0.96665$ & $70\to60$ & upper\\
+\#4  & v4 120 $-4.7$\,h / v6 44 $+52$\,h     & $0.96624$ / $0.96617$ & $0.96664$ & $62\to54$ & upper\\
+\#6  & v4 120 $-7.2$\,h / v6 44 $+50$\,h     & $0.96624$ / $0.96617$ & $0.96664$ & $62\to54$ & upper\\
+\#7  & v8 1072 $-0.0$\,h / v8 1159 $+0.7$\,h & $0.82218$ / $0.82213$ & $0.82192$ & $59\to72$ & lower\\
+\#10 & v11 2946 $-0.0$\,h / v11 3033 $+0.9$\,h & $0.95720$ / $0.95718$ & $0.95685$ & $59\to57$ & lower\\
+\bottomrule
+\end{tabular}
+\normalsize
+\caption{\label{tab:cb}The sensor's Coulomb peak and the sit position on it.}
+\end{table}
+
+Every dataset is biased at $54$--$72$\,\% of the peak conductance, i.e.\ on the steep flank as
+intended, and the temperature matched the drive run to better than $2.1$\,mK in every case. Group A
+sits on the \emph{upper} flank, groups B--D on the \emph{lower} flank.
+
+\textbf{The sensor itself degrades.} Group A's peak conductance falls from $18.3\,\mu$S on 6 August to
+$14.3\,\mu$S on 8 August, a $22$\,\% loss in two days, which is why \#4--\#6's ``after'' figure drops to
+$54$\,\%. Their ``after'' sweep is $50$\,h later and in another file, so it brackets the working point
+only loosely.
+
+\textbf{The working point drifts, and \#7 drifts most.} The peak position moves by up to
+$0.06$\,mV between the bracketing sweeps while the sit voltage is held fixed, so the fractional height
+changes: \#1 $70\to60$\,\% over two days, \#10 $59\to57$\,\% over an hour, and \#7 $59\to72$\,\% in
+the $44$ minutes spanning its ladder. \#7's drift is the largest in the set, and it is the dataset
+whose foldover comparison fails --- consistent with the $50\,\mu$V ch06 offset and the $1.59$\,kHz
+$f_0$ mismatch of \S\ref{sec:fold}. Three independent indications that \#7's operating point was
+moving during its measurements.
+
+\section{The $\omega_{\mathrm{sat}}(V)$ shape check\label{sec:shape}}
+Not a route to $K$: it returns nothing in absolute units and appears in no table. For each dataset
+$\omega_{\mathrm{sat}}$ is additionally fitted as a function of the \emph{applied drive voltage} using
+the steady-state amplitude response of a driven Duffing oscillator under the RWA --- the textbook cubic
+$u^3-2\delta\omega\,u^2+(\delta\omega^2+\Gamma^2)u=D$, with $D\propto(\kappa V)^2$ --- converted to
+$\omega_{\mathrm{sat}}$ through the same [H, Eq.~5] that Route A uses. The free parameters are the
+detector scaling $\kappa$, a nonlinearity $\gamma_{\rm det}$ and $\delta\omega$.
+
+Its only distinct content is that it uses the applied drive voltage instead of the measured
+$P_{\mathrm{tone}}$, so it tests the drive scaling without the tone-power calibration. It is weak
+evidence: three free parameters fitted to a smooth monotonic curve, resting on the same [H, Eq.~5] as
+Route A, and largely duplicated by the $K$-vs-drive flatness already shown per dataset ($K_{\rm row}$
+constant means $u\propto n_d$, and $n_d\propto V^2$ under linear transduction). It converges for every
+reported dataset, and that is the whole of what it establishes.
+
+It omits the beyond-RWA quartic correction of [O, Eq.~D12], of relative size
+$\sim\frac83\chi\,u/\omega_0<10^{-3}$ here.
+
+\section{Which rows may be used\label{sec:valid}}
+\textbf{(i) A satellite must be present.} Each row is tested for a significant peak in the tone- and
+thermal-subtracted residual before being fitted; no $\omega_{\mathrm{sat}}$ is reported where there is
+none. Every drive ladder begins well below the drive at which satellites appear, and fitting those rows
+anyway returns a spurious $\omega_{\mathrm{sat}}$ read off the mode envelope. Where only one sideband is
+present, a one-sided fit is used and $K$ taken from it; $R$ is then unavailable for that row rather than
+computed from noise.
+
+\textbf{(ii) Resolved and unpinned.} $\omega_{\mathrm{sat}}>3\Gamma_{\mathrm{sat}}$, matching [H]'s
+condition $\Gamma\ll\omega_j$. Rows whose $\Gamma_{\mathrm{sat}}$ converged onto \emph{either} fit bound
+are excluded.
+
+\textbf{(iii) $u>0$.} Inverting [H, Eq.~5] gives $u\le0$ whenever $\omega_{\mathrm{sat}}\le|\delta\omega|$
+with $\delta\omega<0$: no solution consistent with the model exists, and the apparent negative $K$ is an
+artefact of the inversion. Applied throughout; inert where $\delta\omega>0$.
+
+\textbf{(iv) Conditioning.} $du/d\omega_{\mathrm{sat}}=\omega_{\mathrm{sat}}/
+\sqrt{\delta\omega^2+3\omega_{\mathrm{sat}}^2}$, so for $\omega_{\mathrm{sat}}\ll|\delta\omega|$ the
+recovered $u$ is set by the detuning rather than the satellites. Rows with
+$\omega_{\mathrm{sat}}<3|\delta\omega|$ are dropped for \#10. \emph{The factor 3 is a judgement, not a
+result from [H] or [O]}; \S\ref{sec:unc} carries its effect as an explicit systematic.
+
+\textbf{(v) Fixed spurious lines.} Several spectra carry narrow lines at drive-independent frequencies,
+often stronger than the satellites themselves. A tracker seeded on one never leaves it, returning the
+same $\omega_{\mathrm{sat}}$ at every drive while the real backbone moves; because such rows are
+consecutive they defeat smooth-curve outlier tests. Two defences are used: detection of the repetition
+itself, and --- where the offending frequency has been identified on the heatmap --- explicit exclusion
+bands that remove those candidates before the tracker ever sees them.
+
+\textbf{Candidate selection.} Within the monotonicity window the tracker must choose among several
+detected peaks. Selecting the one nearest the previous $\omega_{\mathrm{sat}}$ is stable on slowly
+opening arcs but biases towards standing still where the arc opens fast, and on \#7 it followed weak
+residuals at the old position instead of the arc. Selecting the most significant
+candidate instead is correct there. Neither rule is right for every dataset; the choice is recorded per
+dataset in \texttt{DATASETS} and defaults to proximity.
+
+\textbf{(vi) $n_d$ within the dataset.} The $K$ \emph{mean} is taken over the upper half by $n_d$ of the
+rows that pass (i)--(v), favouring the best-supported end of each dataset's own range without imposing a
+universal constant. This is a further cut on top of ``used'': on \#4, $14$ rows are valid but $7$ set the
+number. A robust $10\,\sigma_{\mathrm{MAD}}$ rejection is then applied to guard against a stray
+near-zero $n_d$.
+
+\textbf{Every fitted row is now recorded numerically}, in \texttt{rowdata/rows\_<dataset>.csv}: drive,
+$\omega_{\mathrm{sat}}$, $\Gamma_{\mathrm{sat}}$, both sideband heights, tone and satellite areas, $n_d$,
+$u$, the per-row $K$, measured and predicted $R$, and a flag for each of (i)--(vi) recording why the row
+was kept or dropped. Previously these existed only as points in a figure, so re-cutting a drive window
+or a threshold required refitting everything; it is now arithmetic on that file.
+
+\textbf{Drive windows.} Each dataset's usable drive range is set by inspection of its heatmap and
+recorded in \texttt{DATASETS} in \texttt{kerr\_fit.py}. These are hand-set, not derived.
+
+
+\section{Uncertainties\label{sec:unc}}
+The quoted errors contain the row-to-row scatter of accepted rows, the fridge-temperature range, and
+for \#10 the conditioning-threshold sensitivity. They do \emph{not} contain the calibration
+systematics. Those have been quantified separately and are recorded in
+\texttt{UNCERTAINTIES.md} rather than here; in summary, the statistical errors on
+$\mathrm{Area_{th}}$ and $P_{\mathrm{tone}}$ are negligible ($10^{-4}$--$1$\,\%) while the
+discretionary choices in those estimators move them by a few per cent, $\Gamma$ by $10$--$18$\,\%
+and $\beta$ by $14$\,\% or more. The net effect on $K$ is $1$--$5$\,\%.
+
+That is an order of magnitude too small to matter here. What limits the result is reproducibility:
+\#1, \#4 and \#6 differ by up to $6\times$
+(\S\ref{sec:datasets}), and the satellite and foldover routes by $1.8$--$3.8\times$
+(\S\ref{sec:fold}). Those are the numbers to quote.
+
+\section{Open items\label{sec:open}}
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \textbf{The satellite and foldover routes disagree by $55$\,\% on \#7} ($4\sigma$;
+Fig.~\ref{fig:bb}). This is the most important open question in the memo: it is the only
+place where an absolute $K$ can be tested against an independent method, and the test now fails. Neither
+route's error bar contains its calibration systematics, so the disagreement may be entirely systematic
+--- but that has to be shown, not assumed. The $50\,\mu$V ch06 offset between the foldover runs and
+their thermal reference is the first thing to check.
+\item \textbf{Group A spans a factor $12$ in $K$ at one gate configuration} (\S\ref{sec:datasets}).
+Five sweeps over five days in one cooldown, agreeing on all seven gate voltages to five figures, give
+$239$--$2796$\,Hz. No quoted uncertainty covers this, and it bounds what any single number here means.
+\item \#7's satellite-midpoint diagnostic reports $45.9$\,kHz from $f_F$ in the satellite-$\Gamma$ run
+and $-0.05$\,kHz in the thermal-$\Gamma$ run, on identical tracked positions. The statistic is therefore
+unreliable at small $\Gamma$ and is not quoted for \#7. It does not enter $K$.
+\item The other six datasets have not been re-examined for the candidate-selection failure found on
+\#7. Proximity picking remains their default, and it is wrong wherever an arc opens quickly relative to
+the drive step.
+\item Condition (iv) is applied only to \#10; on \#1 it is inert.
+\item \#6's $\Gamma$ asymptote is taken as $450$\,Hz on the experimenter's reading of the figure; the
+present author reads the last points nearer $250$--$300$\,Hz. $K$ scales with this choice.
+\item \#1's $\Gamma$ estimator is still the median rather than the asymptote.
+\item The width cut $\Gamma_{\mathrm{sat}}<2\Gamma$ now rejects only $4$ of $24$ rows on \#7 but still
+$18$ of $36$ on \#4. It exists to catch mode-envelope fits at low drive, which the drive windows now
+also do, so it may be over-aggressive on \#4.
+\item The higher-order thermal term (an $\varepsilon^2$ extension of \S\ref{sec:kth}, AIC-compared
+against the one-parameter model) has not been recomputed against the corrected $\Gamma$ and is omitted
+rather than carried over stale.
+\item The thermal fit's peak weighting is set to $3$ with no stated justification, and it is the
+dominant systematic on $\Gamma$ and $\beta$ (\S\ref{sec:unc}). It should be chosen on evidence --- or
+the fit reparameterised to break the $f_0$--$\beta$ degeneracy of \S\ref{sec:sign}, which is the
+underlying problem.
+\item \textbf{\#4 and \#10 have thermal lineshapes that skew opposite to their driven
+measurement}, robustly (\S\ref{sec:sign}). Nothing instrumental distinguishes them. Either the driven
+and undriven measurements probe different things on those four, or the Dykman--Krivoglaz model is not
+describing their lineshapes. This is unresolved and is the second-most important open question after
+the foldover disagreement.
+\item Run 1160, \#7's highest foldover drive, cannot be used: its trace is not a single Duffing branch
+(a null at $151.342$\,MHz splits it) and its amplitude axis is compressed $12\times$ by sensor
+saturation. Fitting the segment ending in the jump-down gives $K=24$--$35$\,Hz with $f_0$ missing the
+thermal value by ${>}100$\,kHz in either direction, so it has no valid extrapolation. It does show the
+size of the nonlinearity cleanly: the jump-down sits $586$\,kHz above $f_0$, ${\sim}1540$ linewidths,
+at $n_d\approx1.8\times10^{4}$.
+\item The ``rows used'' column of the results table counts rows passing (i)--(v); the mean is taken over
+the upper half of those by $n_d$, so the number of rows actually setting each $K$ is roughly half what
+that column shows. The two counts should be reported separately for every dataset, which currently
+requires re-running each one to regenerate its row file.
+\end{enumerate}
+
+\section{A higher-order thermal term\label{sec:higher}}
+[Hu, Eq.~11] gives $\omega\approx\omega_1+\kappa a^2+\eta a^4$: curvature in the frequency--energy
+relation beyond the leading Kerr shift. The lineshape of \S\ref{sec:kth} admits the same extension, the
+shell centres becoming $f(\varepsilon)=f_0+\eta_1\Gamma\varepsilon+\eta_2\Gamma\varepsilon^2$. Both
+coefficients are dimensionless, $\Gamma$ carrying the frequency units, so they give the shift in
+linewidths per unit of reduced thermal energy $\varepsilon=E/k_BT$. $\eta_1$ is the leading Kerr term
+--- the $\eta$ of \S\ref{sec:kth}, with $K_{\mathrm{th}}=\eta_1\Gamma\,hf_0/k_BT$ --- and $\eta_2$ is
+the new quadratic term, the lineshape analogue of the quartic backbone coefficient of [Hu]. Opposite
+signs make $f(\varepsilon)$ turn over; equal signs simply steepen it.
+
+Each undriven spectrum is refitted with this two-parameter form, $\Gamma$ pinned to the same satellite
+value used everywhere else, and compared against the one-parameter fit by the Akaike information
+criterion, $\mathrm{AIC}=n\ln(\mathrm{RSS}/n)+2k$ for $n$ fitted points and $k$ free parameters. Adding
+a parameter always lowers the residual sum of squares, so AIC charges $2$ per parameter for the extra
+freedom; $\Delta\mathrm{AIC}=\mathrm{AIC(1p)}-\mathrm{AIC(2p)}$ is quoted, positive favouring the
+two-parameter form, and ${>}10$ is conventionally decisive.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\# & dataset & $K_{\mathrm{th}}$ (1p) & $K_{\mathrm{th}}$ (2p, leading) & $\eta_1$ & $\eta_2$ & $\Delta$AIC\\
+\midrule
+1  & v2 951   & $1183$   & $255$   & $2.78$  & $9.81$  & $1747$\\
+4  & v4 152   & $-347$   & $-390$  & $-5.03$ & $0.29$  & $3062$\\
+6  & v5 66    & $1309$   & $315$   & $3.61$  & $20.82$ & $2617$\\
+7  & v8 1074  & $17.2$   & $24.1$  & $3.28$  & $-0.29$ & $64$\\
+10 & v11 2948 & $-74.0$  & $-88.2$ & $-2.72$ & $0.21$  & $227$\\
+\bottomrule
+\end{tabular}
+\normalsize
+\caption{\label{tab:higher}The higher-order thermal fit against the one-parameter form. $K$ in Hz; the one-parameter column
+reproduces the $K_{\mathrm{th}}$ of \S\ref{sec:results}.}
+\end{table}
+
+
+The extra term is decisive for every dataset ($\Delta\mathrm{AIC}\gg10$, least for \#7 at $64$), and the
+improvement is visible in the fits: the one-parameter form misses the sharp rising edge at $f_0$ and
+places the peak too high, both of which the second term corrects. The absolute size of
+$\Delta\mathrm{AIC}$ should not be over-read --- with $n\sim10^3$--$10^4$ bins these differences grow
+easily, and AIC assumes independent residuals whereas the one-parameter misfit is visibly systematic.
+
+It does not change the sign of $K_{\mathrm{th}}$ anywhere. The leading coefficient moves by up to a
+factor $4$ (\#1 and \#6 fall from ${\sim}1200$--$1300$ to ${\sim}300$\,Hz, closer to their driven
+$K$; \#10 moves further away) but every dataset keeps the sign it had, so the pattern of
+\S\ref{sec:sign} stands. $\eta_1$ and $\eta_2$ share a sign in seven of eight, giving a monotonic
+$f(\varepsilon)$ with upward curvature rather than the non-monotonic form of [Hu]; \#7 is the exception
+and also the weakest detection.
+
+\newcommand{\hifig}[1]{\begin{center}
+\includegraphics[width=\textwidth]{figs_short_v1/higher_#1.png}\end{center}}
+
+\hifig{1_v2_951}
+\hifig{4_v4_152}
+\hifig{6_v5_66}
+\hifig{7_v8_1074}
+\hifig{10_v11_2948}
+
+\end{document}
+
+

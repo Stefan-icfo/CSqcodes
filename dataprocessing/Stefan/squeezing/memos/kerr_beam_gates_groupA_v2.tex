@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{../beam_model/}{figs_short_v33/}}
+\usepackage{titlesec}
+\sloppy
+\emergencystretch=3em
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\newcommand{\dspage}[2]{\clearpage\begin{center}{\small #2}\\[3pt]
+\includegraphics[width=0.78\textwidth]{ridge_#1.png}\\[2pt]
+\includegraphics[width=\textwidth]{kerr_#1.png}\\[2pt]
+\includegraphics[width=\textwidth]{satpair_#1.png}\end{center}}
+\title{\vspace{-2em}Notes on the Kerr memo: stretching of a beam, the gates behind $K(f_0)$, and group A}
+\author{}
+\date{\vspace{-3em}16 November 2026, version 2}
+\begin{document}
+\maketitle
+
+\textbf{Summary.}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Beam instead of sine shape.} For the tensioned clamped tube ($L=0.8\,\mu$m, 138\,MHz) the stretching Kerr
+coefficient is $554/401/322$\,Hz for $d=1/1.5/2$\,nm, $1.19$--$1.38\times$ the sine formula. The mode shape can change $K$ by
+at most $1.55\times$ (tension-free clamped beam); hinged ends give the sine value exactly.
+\item \textbf{$K$ against $f_0$.} The gate voltages do not support one deflection curve: g2 at $-3.725$\,V and its mirror
+gate g4 at $-3.75$\,V pull equally, yet $f_0$ differs by 13\,MHz and $K$ by $10\times$. The points separate by polarisation
+line. With both polarisations in the beam model the stiffer one has $K_\parallel=K_g(1-5s)$ and the other $K_\perp\approx K_g(1-0.6s)$,
+with $s=1-(f_\perp/f_\parallel)^2$ the measured splitting. Where both lines were measured at the same gates, $s=0.11$--$0.24$,
+and the upper line's $K$ is zero within $\pm10$\,Hz at $s=0.19$--$0.21$, as predicted.
+\item \textbf{Group A was a calibration problem.} The satellite splitting against drive voltage is the same in all five
+ladders. The spread of $K$ came from the thermal references: \#4 was referenced to a spectrum taken with the probe tone on
+the other side of the mode, \#5 to one taken at half the probe amplitude, and \#3 has a mirrored frequency axis.
+\item \textbf{New in version 2: the fix is carried through the pipeline} (\texttt{kerr\_fit.py v33}; Sec.~3 and the
+dataset pages of Sec.~5; memo \texttt{kerr\_memo\_short\_v33}). With consistent references the four ladders taken with
+the probe below the mode give $K^+=1.06$--$1.90$\,kHz, a factor $1.8$ instead of $12$, and the one taken with the probe
+above gives $0.19$\,kHz. Both routes give hardening in all five ladders. The apparent higher-order term appears only with the
+probe below the mode.
+\item \textbf{What is not settled:} the factor $6$--$10$ between the two probe sidebands at the same gates. A mechanical
+$K$ cannot depend on the probe, so the absolute value in group A is uncertain by that factor.
+\item \textbf{g1 or a moved clamp} do not reach the group-A values without moving $f_0$ by tens of per cent.
+\end{itemize}
+Scripts and figures: folders \texttt{squeezing/beam\_model} and \texttt{squeezing/kerr\_v33}. Memo v32 is untouched;
+\texttt{kerr\_fit.py} has a new option \texttt{v33} and is unchanged without it.
+
+\section{Stretching Kerr coefficient of a beam}
+For a mode $w(x,t)=q(t)\,\phi(x)$ with $\rho_L\!\int\!\phi^2dx=1$, the stretching energy $(EA/8L)(\int w'^2dx)^2$ gives
+\[
+K=\frac{3\hbar\,EA\,I^2}{16\pi L\,\omega_0^2},\qquad I=\int_0^L\phi'^2\,dx\qquad\text{(Hz per phonon).}
+\]
+$\phi$ is the fundamental of $EI\,w''''-T\,w''=\rho_L\omega^2w$, solved by finite differences (400 nodes) with clamped or
+hinged ends; $T$ is set so that the mode sits at the measured $f_0$ (\texttt{beam\_kerr.py}). Constants as in memo v32.
+
+\begin{center}\small
+\begin{tabular}{cccccccc}\toprule
+$d$ (nm) & sine (Hz) & hinged beam & clamped beam & ratio & $T$ clamped (pN) & $f_2/f_1$ & $f_1(T{=}0)$ (MHz)\\\midrule
+1.0 & 466 & 466 & 554 & 1.19 & 93 & 2.06 & 42\\
+1.5 & 311 & 311 & 401 & 1.29 & 118 & 2.15 & 62\\
+2.0 & 233 & 233 & 322 & 1.38 & 123 & 2.28 & 83\\\bottomrule
+\end{tabular}\\[2pt]
+$L=0.8\,\mu$m, $f_0=138$\,MHz. At 140\,MHz the clamped values are 537/388/312\,Hz, as quoted in memo v32.
+\end{center}
+
+Limits (Fig.~\ref{fig:beam}a). With hinged ends the mode is a sine at any tension, so the sine formula is exact. Without
+tension and with clamped ends $I=12.30/\rho_LL^2$, which is $(12.30/\pi^2)^2=1.55\times$ the sine value at equal $L$ and
+$f_0$, and
+\[
+K_{\rm beam}=0.046\,\frac{\hbar}{\sigma L d^3}=2.4\,{\rm kHz}\times\frac{0.8\,\mu{\rm m}}{L}\Big(\frac{1.5\,{\rm nm}}{d}\Big)^3 ,
+\]
+independent of $E_{2D}$. A tension-free tube of $0.8\,\mu$m would however sit at 42--83\,MHz. To reach 138\,MHz without
+tension it would have to be $0.44/0.54/0.62\,\mu$m long, with $K=14.5/3.5/1.3$\,kHz.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{beam_model.png}
+{\small\caption{\small\label{fig:beam}(a) Beam against sine shape. (b) Kerr coefficient of the in-plane (solid) and out-of-plane
+(dashed) fundamental against the splitting $s$ produced by a static deflection, all modes kept; the pole for off-centre
+deflections is the 2:1 resonance with the second mode. (c) Deflection shapes; grey: assumed gate positions.}}
+\end{figure}
+
+\section{$K$ against $f_0$: what the gates say}
+Gate voltages of every point of memo Fig.~3 were read from the run metadata. The last column is the static force projected
+on the mode, $\sum V_i^2\,w_i\,\phi(x_i)$, relative to C. \emph{Assumed layout:} five gates under the segment at
+$x/L=0.1\ldots0.9$, g2 and g4 $0.18L$ wide, g1, g3, g5 $0.14L$; the real layout should replace it.
+
+\begin{center}\small
+\begin{tabular}{llcccc}\toprule
+point & g1, g2, g3, g4, g5 (V) & line & $f_0$ (MHz) & $K$ (Hz) & force\\\midrule
+F1 (v8 67) & $0.3,\,{-3.41},\,0.3,\,0.3,\,0.3$ & lower & 138.8 & 57 (foldover) & 0.84\\
+C (\#8, \#9, F2) & $0.3,\,{-3.725},\,0.3,\,0.3,\,0.3$ & lower & 141.8 & 73--79 (sat.), 19 (fold.) & 1.00\\
+B (\#7, F3, F4) & $1.0,\,0.3,\,{-4.7},\,0.3,\,0.3$ & upper & 151.2 & 14 (sat.), 7.6--20 (fold.) & 1.67\\
+v9 (F5--F7) & $0.8,\,0.3,\,0.3,\,{-3.75},\,0.3$ & upper & 155.2 & 1.6--2.4 (fold.) & 1.02\\
+D (\#10) & $0.4,\,2.977,\,0.4,\,0.4,\,0.4$ & lower & 136.8 & 98 (sat.) & 0.66\\
+A (\#1--\#6) & ${-1.88},\,{-3},\,0.6,\,0.6,\,0.6$ & lower & 138.0 & 188--1897 (sat.) & 0.74\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The single deflection curve does not fit the gates.} (i) C and v9 use mirror-image gates at equal voltage and
+therefore deflect the tube equally, but lie 13.4\,MHz apart with a $10\times$ different foldover $K$. (ii) B has the
+largest force, also with g3 a fifth narrower, but its $f_0$ lies between C and v9. (iii) The points order by line instead:
+lower line 19--98\,Hz, upper line 1.6--20\,Hz. The fitted $f_{00}=130.9$\,MHz corresponds to no measured frequency.
+
+\textbf{Two polarisations of a bowed beam.} A static deflection $w_s$ (built-in bow or gate pull) adds the stiffness
+$(EA/L)(\int w_s'\phi'dx)^2$ to the mode polarised in its plane only, and a cubic term. For a single mode shape
+\[
+\frac{K_\parallel}{K_g}=1-5s,\qquad \frac{K_\perp}{K_g}\simeq1-\tfrac59 s,\qquad s\equiv1-\Big(\frac{f_\perp}{f_\parallel}\Big)^2 ,
+\]
+with $K_g$ the stretching value of Sec.~1 at the mode's own frequency. This is (d) of memo v32 written with the splitting,
+$1-q=\tfrac32s$. With all modes kept (\texttt{beam\_gates.py}, Fig.~\ref{fig:beam}b) $K_\parallel$ crosses zero at $s=0.19$
+for a deflection under the centre gate and at $0.25$ under g2, and $K_\perp/K_g=0.70$--$0.93$ for $s=0.1$--$0.2$.
+
+\textbf{Comparison} (\texttt{pol\_lines.py}, Fig.~\ref{fig:pol}). The find\_mech ladders contain both lines at the same gate
+setting about thirty times (v11--v49). The splitting is $s=0.11$--$0.15$ for $|g_2|\le2.3$\,V
+($f_{\rm up}/f_{\rm low}=1.06$--$1.09$), $0.16$--$0.21$ for $|g_2|=2.4$--$2.9$\,V, and up to $0.24$ in a few other settings.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Ratio of the lines: predicted $K_{\rm up}/K_{\rm low}=0.25$--$0.45$ at $s=0.11$--$0.15$. Measured 0.19 (B/C satellites),
+0.39 (B/C foldover), 0.10 (v9/C), and 7--9\,Hz against 25--95\,Hz for the v39 $K_{\rm th}$ and the lower-line ladders.
+\item Zero: in v11 (27--28 Sep) the upper line has $K=+3.5$\,Hz ($-5$ to $+12$) at $g_2=2.68$\,V, $s=0.187$, and $-1.4$\,Hz
+($-3$ to $+2$) at $2.90$\,V, $s=0.205$, while the lower line at $3.00$\,V has 32--91\,Hz.
+\item Sign change: the upper line turns from hardening (153.6\,MHz) to softening (155.3\,MHz). With the lower line at
+136.6--136.9\,MHz there, interpolated from neighbouring settings, that is $s=0.21$--$0.23$.
+\end{itemize}
+So the correlation of $K$ with $f_0$ is real but the variable is the splitting, not $f_0/f_{00}$. The lower line carries the
+nearly unreduced stretching value. Its 25--98\,Hz is 0.06--0.3 of the rigid-clamp beam value, which supports the soft-clamp
+reading (a$'$) from this device itself. The splitting of $s\approx0.13$ without gate pull corresponds to a static bow of
+1.5\,nm (rigid clamps) to about 5\,nm.
+
+\emph{Caveats.} Which line is vertical is not decided here. For off-centre deflections the model has a 2:1 resonance of the
+in-plane fundamental with the second mode at $s\approx0.14$--$0.17$ for $d=1.5$\,nm, inside the measured range; near it $K_\parallel$
+takes either sign and the Kerr description fails. This is a candidate for the sign flips at fixed $f_0$ of Suppl.~Q. The second
+mode should lie at $2.06$--$2.28\,f_1$.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.93\linewidth]{pol_lines.png}
+{\small\caption{\small\label{fig:pol}(a) Model as Fig.~\ref{fig:beam}b; green ticks: measured splittings; grey: where the
+upper line changes sign. (b) Ratio of the two lines' $K$.}}
+\end{figure}
+
+\section{Group A}
+\textbf{Mechanical options, from the beam model.}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item g1 at $-1.88$\,V sits next to the clamp: it adds 6\,\% to the modal force of g2 at $-3$\,V and changes $K$ by $-1$ to
+$-15\,\%$.
+\item A clamp moved inward by $0.1/0.2/0.3\,L$ raises $K$ by $1.8/3.4/7.0\times$ if the tension is re-set to keep 138\,MHz.
+At the same tension it raises $f_0$ by 14/33/58\,\% and $K$ by only $1.3$--$2.5\times$. Group A's $f_0$ is within 1\,\% of D
+and F1.
+\item The mode shape alone gives at most $1.55\times$; a static deflection only lowers $K_\perp$.
+\item The next order of the stretching energy is smaller by $(x_{\rm zpf}/x_s)^2\sim10^{-5}$ per phonon, against
+$K_2/K_1=0.2$--$0.8$ per phonon in the higher-order thermal fits. Those are not properties of a smooth mechanical potential.
+\end{itemize}
+
+\textbf{What the data show} (\texttt{groupA\_check.py}, Fig.~\ref{fig:A}).
+
+\emph{(i) One nonlinear response.} $c\equiv u[(u-\delta\omega)^2+\Gamma^2]/V_{\rm drive}^2$ is the Duffing invariant,
+$K$ times the drive efficiency. It needs no thermal calibration and is insensitive to $\delta\omega$. It is
+$6.2$--$7.8$\,kHz$^3$/mV$^2$ in the five ladders, against a $12\times$ spread of $K$ in memo v32. The spread was therefore
+in $n_d=(P_{\rm tone}/A_{\rm th})(\bar n+\tfrac12)$.
+
+\emph{(ii) Probe settings}, from the run metadata and snapshots. In \#3 and in thermal run 117 the probe tone was
+\emph{above} the mode (osc0 $=139.235$\,MHz, osc1 $=137.985$\,MHz), in all other ladders below. The acquisition script builds
+the axis as osc1 $+$ offset, so with the probe above the spectrum is mirrored about $f_F$: in \#3 the strong satellite is the
+lower one in every row, in all other ladders the upper one. \#4 (probe below) used run 117 (probe above) as reference, and
+\#5 (probe $20$\,mV) used run 154 (probe $10$\,mV). In groups B--D ladder and reference agree (probe below, $20$\,mV).
+
+\emph{(iii) Thermal area.} The undriven line in each ladder's own six lowest drive rows against its reference run, same
+estimator (windowed sum, $\pm45$\,kHz), is in the column ``area'' below: only \#4 and \#5 disagree with their reference.
+Undriven runs 16 and 18 (probe below) against 27 and 117 (probe above), taken at the same gates within two hours, differ by the
+same factor, 2.9--3.4. For \#7--\#10 the ratio is $1.17$, $1.08$, $1.02$, $0.93$. The factor 0.20 quoted for \#7 in memo
+\S D comes from the aligned average: single rows of \#7 have the area and peak height of its thermal run.
+
+\emph{(iv) The fix} (\texttt{kerr\_fit.py v33}, all outputs in \texttt{kerr\_v33/}): \#3 and run 117 are mirrored back;
+\#4 and \#5 take line shape, $f_0$ and area from the mean of their own rows at $\le30\,\mu$V drive ($n_d\approx0.01$);
+group A at $50$\,mK as in v32; \#1, \#6 and B--D unchanged.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{clcccccccc}\toprule
+\# & probe: ladder / v32 reference & $c$ & area & width ref / rows & \multicolumn{2}{c}{$K^+$ (Hz)} & \multicolumn{2}{c}{$K_{\rm th}$ (Hz)} & $\eta_2$\\
+ & (side of mode, mV) & (kHz$^3$/mV$^2$) & rows/ref & (kHz) & v32 & v33 & v32 & v33 & v33\\\midrule
+1 & below 20 / below 20 & 7.6 & 1.01 & 15.5 / 15.7 & 1897 & 1897 & $+801$ & $+801$ & $10.9$\\
+3 & \textbf{above} 20 / above 20 & 7.8 & 1.00 & 3.4 / 3.5 & 164 & \textbf{188} & $-240$ & $\mathbf{+240}$ & $-0.5$\\
+4 & below 20 / \textbf{above} 20 & 6.4 & \textbf{2.58} & 3.4 / 14.4 & 321 & \textbf{1321} & $-237$ & $\mathbf{+797}$ & $10.5$\\
+5 & below 20 / below \textbf{10} & 6.2 & \textbf{2.92} & 16.7 / 14.4 & 401 & \textbf{1875} & $+895$ & $\mathbf{+807}$ & $12.4$\\
+6 & below 10 / below 10 & 6.9 & 1.05 & 16.7 / 16.6 & 1063 & 1063 & $+841$ & $+841$ & $7.5$\\\bottomrule
+\end{tabular}\\[2pt]
+Width: interval holding the central half of the line's weight. $K$ at 50\,mK. $\eta_2$: second-order term of the thermal fit.
+\end{center}
+
+Errors and cross-checks of the changed values (definitions as in memo v32):
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Row-to-row range: \#3 $188\pm49$, \#4 $1321\pm431$, \#5 $1875\pm264$\,Hz. From the uncertainty of $\delta\omega$:
+$+66/{-60}$, $+573/{-511}$, $+1130/{-980}$\,Hz.
+\item $\delta\omega$ is now $+0.49$ (\#3), $+3.97$ (\#4), $+3.88$\,kHz (\#5). With $\delta\omega$ fitted from the satellites
+alone: $239\pm65$, $707\pm139$, $1004\pm530$\,Hz (\#1: $1440$, \#6: $750$). So the probe-below ladders give
+$1.06$--$1.90$\,kHz with the thermal $f_0$ and $0.71$--$1.44$\,kHz without it.
+\item Softening root: rejected by its drive dependence on \#5 and \#6, disfavoured on \#4.
+\item The single-term thermal fit describes the probe-above line but not the probe-below ones (Sec.~5, panel ``thermal
+spectrum + Kerr fit''); on \#4 it sits at $\eta=15$, where the fit's limit is, and moves by $<1\,\%$ when the limit is raised.
+\end{itemize}
+
+\emph{(v) What remains} is a dependence on the probe sideband at fixed gates.
+\begin{center}\small
+\begin{tabular}{lcc}\toprule
+ & probe below (\#1, \#4, \#5, \#6) & probe above (\#3)\\\midrule
+satellite $K^+$ & $1.06$--$1.90$\,kHz & $0.19$\,kHz\\
+$K_{\rm th}$ & $797$--$841$\,Hz & $240$\,Hz\\
+second-order thermal term $\eta_2$ ($K_2$) & $7.5$--$12.4$ ($59$--$98$\,Hz$/n^2$) & $-0.5$ ($-3$\,Hz$/n^2$)\\
+width of the undriven line & $14.4$--$16.7$\,kHz & $3.4$\,kHz\\
+$P_{\rm tone}/A_{\rm th}$ at 1.98\,mV drive & $0.19$--$0.49$ & $2.07$\\
+predicted satellite distortion $|B_j|\alpha$ & $1.8$--$2.7$ & $0.33$\\\bottomrule
+\end{tabular}
+\end{center}
+In each setting satellites and line width agree on $K(\bar n+\tfrac12)$. Since (i) fixes $Kn_d$, it is $n_{\rm th}/n_d$
+that changes with the probe. The apparent higher-order nonlinearity follows the probe too: it is present in all four
+spectra taken with the probe below and absent with the probe above, at the same gates.
+
+\textbf{Reading.} The undriven line at 34\,mK depends on how it is probed, so the probe is not a passive readout there.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item If the mode is never colder than the cryostat and the undriven peak is thermal motion in the probe-above setting,
+every ladder is an upper bound and the lowest applies: $K_{\rm A}\le0.19$\,kHz at 50\,mK, $0.28$\,kHz at 34\,mK. That is
+2--4$\times$ C and D and below the rigid-clamp value. The probe-below ladders then imply a mode at $0.3$--$0.5$\,K.
+This agrees with the Lorentzian satellite cores, which $|B_j|\alpha=1.8$--$2.7$ would not allow, and with the Langevin
+forward model, which needed a 3--30$\times$ lower $(\bar n+\tfrac12)/n_d$.
+\item If instead the readout distorts the peak in both settings (correlated noise in the 1.25\,MHz chain), $K_{\rm A}$ lies
+somewhere in $0.19$--$1.9$\,kHz.
+\end{itemize}
+Against plain probe heating: memo \S B finds area$/V^2$ and the line width unchanged between 8.6 and 21\,mV with the probe
+below. The mechanism is open. Either way group A gives no evidence of a different mechanical state. B--D were taken at
+133--157\,mK with the probe below; a similar absolute heating would lower their $K$ by up to $2\times$.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{groupA_check.png}
+{\small\caption{\small\label{fig:A}Group A. (a) Satellite splitting against drive for the five ladders; dotted: Duffing law.
+(b) Undriven line at the same gates with the probe above (\#3, run 117) and below (\#4) the mode, axis as recorded.
+(c) $K^+$ in memo v32 and in v33.}}
+\end{figure}
+
+\section{Further remarks and next steps}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The quoted errors on group A are row scatter. The uncertainty of the absolute value is the factor $6$--$10$ between probe settings.
+\item ``50\,mK'' cannot hold for both probe settings. A thermalisation check (peak area against bath temperature) exists for
+CD11 but not for CD12; the v45/v46 temperature series could supply it.
+\item $\omega_j^3\propto V^2$ holds over a decade in all ladders; this is the robust result of group A.
+\item The mirrored axis is inferred from the oscillator settings, the acquisition script and the data (strong satellite,
+line shape); it should be confirmed by whoever took the data.
+\end{itemize}
+\textbf{Next.} (1) One measurement at group-A gates: thermal spectrum and a short ladder with the probe below and above the
+mode, at two probe amplitudes, at 34 and 150\,mK. (2) Look for both lines at the gates of B, C and v9, and for the second
+mode at 285--315\,MHz. (3) Device facts needed: gate positions and widths, gate distance, $L$, $d$, clamping. (4) Decide
+whether \texttt{v33} becomes the default of \texttt{kerr\_fit.py}.
+
+\section{Group A with consistent references: dataset pages}
+One page per ladder, in the layout of the short memo. \emph{Top:} heatmap of the drive ladder with the tracked satellites
+(cyan $-\omega_j$, green $+\omega_j$); the dashed line and the white ticks mark the rows used at the foot of the page.
+\emph{Middle:} tone power against drive; $K^+$ (blue) and $K^-$ (red) per row with their means; satellite width against the
+$\Gamma$ used; the sensor Coulomb peak with the sit position; the undriven spectrum with the single-term Kerr fit and with
+the two-term fit. \emph{Bottom:} satellite line shape, one row folded (left) and the upper satellite averaged over rows
+(right), each with a Lorentzian fitted to its core. All at 50\,mK.
+
+Things to see: (a) \#3 after mirroring looks like the others, with the strong satellite above the tone. (b) The undriven
+line is narrow and close to a single Kerr term on \#3, and broad with a sharp lower edge on \#1, \#4, \#5, \#6, where only
+the two-term fit follows it. (c) $K^+$ per row falls with drive on \#4 and \#5: their $\delta\omega$ from the thermal fit is
+larger than the satellites prefer. (d) The satellite cores are Lorentzian in all five.
+
+\dspage{1_v2_951}{\textbf{\#1} (v2 951--1025, 2 Aug): probe below the mode, 20\,mV; reference run 1185, same setting. Unchanged from v32. $K^+=1897$\,Hz, $K_{\rm th}=801$\,Hz.}
+\dspage{3_v4_29}{\textbf{\#3} (v4 29--115, 5--6 Aug): probe \textbf{above} the mode, 20\,mV; reference run 117, same setting; both mirrored back. $K^+=188$\,Hz (v32: 164), $K_{\rm th}=+240$\,Hz (v32: $-240$).}
+\dspage{4_v4_152}{\textbf{\#4} (v4 152--224, 6 Aug): probe below the mode, 20\,mV; reference: own rows at $\le30\,\mu$V (v32: run 117, probe above). $K^+=1321$\,Hz (v32: 321), $K_{\rm th}=+797$\,Hz (v32: $-237$).}
+\dspage{5_v5_4}{\textbf{\#5} (v5 4--64, 6 Aug): probe below the mode, 20\,mV; reference: own rows at $\le30\,\mu$V (v32: run 154, probe 10\,mV). $K^+=1875$\,Hz (v32: 401), $K_{\rm th}=807$\,Hz (v32: 895).}
+\dspage{6_v5_66}{\textbf{\#6} (v5 66--152, 6 Aug): probe below the mode, 10\,mV; reference run 154, same setting. Unchanged from v32. $K^+=1063$\,Hz, $K_{\rm th}=841$\,Hz.}
+\end{document}

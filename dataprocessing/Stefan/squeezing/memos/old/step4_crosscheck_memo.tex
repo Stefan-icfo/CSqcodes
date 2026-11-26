@@ -1,0 +1,63 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.5em}Two independent cross-checks of the Kerr nonlinearity: direct driven-response foldover and a second cooldown}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\textbf{Goal.} The main memo (\texttt{kerr\_memo.pdf}) extracts $K$ from satellite-sideband spectra on 9 drive sweeps in one device/cooldown family (databases v2, v4, v5, v8, v11). This note asks a different question: does completely independent data -- a different \emph{measurement technique}, and a different \emph{cooldown} (database v7) -- show a Kerr/Duffing nonlinearity of the same order of magnitude? The direct-response check (\S1) says a clean, qualitative yes. The second-cooldown Route-B check (\S2) is messier: after two calibration attempts it gives a same-sign, same-order-of-magnitude but not well-converged number, and the diagnostic plots point to a specific, identifiable reason why (a background reference with its own spectral structure) rather than a clean confirmation.
+
+\section{Direct driven-response foldover (\texttt{simple\_mech}, v7 runs 591--600)}
+Database v7 contains a separate family of runs named \texttt{..\_simple\_mech\_\_XXmV on gate@inst,...}, gate group $g_1=-1.7,g_2=-3.0,g_3\!=\!g_4\!=\!g_5=0.6,g_{cs}=0.964$ -- close to the main analysis's group A. Unlike the satellite-PSD method, this is a direct frequency-swept homodyne measurement of the coherently driven response itself (\texttt{I\_rf\_avg}, an averaged RF current) at fixed drive amplitude, no averaging over many repeated background-subtracted PSDs. Runs 591--595 are a broad ($130$--$460\,$MHz) survey to relocate the mode after a gate change; run 596 onward zoom in on the resonance ($136.4$--$137.0\,$MHz) at four drive amplitudes: 1, 5, 10, and 20\,mV on the gate.
+
+\begin{center}
+\includegraphics[width=\textwidth]{figs/simple_mech_v7_Irfavg.png}
+\end{center}
+\textbf{Figure 1.} \texttt{I\_rf\_avg} vs.\ frequency at 1, 5, 10, 20\,mV drive (runs 598, 599, 597, 596). Blue: raw; orange: 31-point moving average; red dashed: smoothed peak. At 10--20\,mV the lineshape develops the classic hardening-Duffing signature: a gradual rise on the low-frequency side and a sharp cliff on the high-frequency side (the amplitude jump at the fold). At 1--5\,mV the response is still close to a symmetric, undriven-like peak.
+
+This is qualitatively decisive on its own: it is an independent confirmation, via a completely different technique, that this resonator is a positive-$K$ (hardening) Duffing oscillator, matching the sign found for most of the main 9 datasets. Quantitatively: the smoothed peak/fold moves from $136.828$ to $136.860\,$MHz between 1 and 20\,mV, a shift of $\Delta f\approx32\,$kHz. A Lorentzian fit to the v7 thermal reference used in \S2 gives $\Gamma\approx3.3\,$kHz for this mode, so $\Delta f/\Gamma\approx10$ -- well past the bifurcation onset ($\Delta f=\sqrt3\,\Gamma\approx5.7\,$kHz for a Duffing oscillator), consistent with the pronounced foldover actually seen. Turning $\Delta f$ into an absolute $K$ needs a phonon-number calibration that this measurement chain (a homodyne current, not a background-subtracted PSD) does not carry on its own, so no number is quoted from this method alone.
+
+\section{A second cooldown: Route B on v7, same gate point as dataset 1}
+Database v7 turns out to also contain a full drive-amplitude PSD sweep in the \emph{same} format as the main analysis (\texttt{Spectrum\_..\_drive\_on\_left\_side\_XXu\_FIXED\_1D..}, runs 96--183, 10--3844\,$\mu$V) at $g_1=-1.87974$ -- matching dataset 1 (v2, run 951) to 4 significant figures. Two attempts:
+
+\textbf{Attempt 1} used the dedicated background/thermal reference runs from the same block (187/185). Stage 0 gave $K_{\mathrm{th}}=-3918\,$Hz -- same order of magnitude as the main 9 datasets ($\sim\!10^2$--$10^3\,$Hz). But Route B failed: every row's tone power came out \emph{negative}, i.e.\ $n_d<0$ -- unusable. This points to a background/floor mismatch between the dedicated background run and the drive-sweep block (they are not adjacent in run number/time), not a flaw in the pipeline itself (which runs cleanly on all 9 main datasets).
+
+\textbf{Attempt 2 (your suggestion)}: instead of the dedicated thermal run 185, use the lowest-drive spectrum \emph{within the same continuous block} (run 161, 100\,$\mu$V) as the thermal-amplitude source, background-subtracted with the same reference (run 187) as every other row, so it is treated exactly like all the other rows rather than compared raw. (A first version of this that also replaced the background itself with a single low-drive spectrum was tried and abandoned: it made every per-row fit dramatically slower/worse-conditioned, apparently because a single un-subtracted spectrum carries the full, non-flat filter/instrument response shape that a constant floor parameter cannot absorb -- confirming that the dedicated background run is doing real, necessary work.) Two of the runs in the drive ladder (118, 167) turned out to be empty/aborted acquisitions and were dropped.
+
+This version runs to completion and gives a \emph{positive} $n_d$ for most rows: $K=12060\pm1250\,$Hz, $K_{\mathrm{th}}=1286\,$Hz -- same sign this time, but $9\times$ apart in magnitude, worse agreement than any of the main 9 datasets. Figure 2's third panel shows why this number should not be trusted much: the background-subtracted run-161 lineshape used for calibration is not a clean thermal peak -- alongside the expected positive bump it has a large \emph{negative} dip (down to $-18\,$fW/Hz), something a genuine thermal-Kerr spectrum cannot produce. That means background run 187 itself carries some spectral structure or drift relative to this block, contaminating the calibration it feeds into. The fit still converges (Stage 0's model can bend enough to chase the shape) but the resulting $\eta=5.4$ and $K_{\mathrm{th}}$ are not a clean measurement. The middle panel underlines the same point: $K$ vs.\ drive should be flat (as it is in the main 9 datasets) but instead swings from $\sim\!1.2\times10^4\,$Hz at low drive up to $7.6\times10^5\,$Hz at the highest drive, and even the ``valid'' (resolved-sideband) rows never reach $n_d\gg\bar n$ ($n_d\le0.46$ vs.\ $\bar n=5.2$) -- the validity condition \S2 of the main memo requires is not met by any row here.
+
+\begin{center}
+\includegraphics[width=\textwidth]{figs/v7_altcal_diagnostic.png}
+\end{center}
+\textbf{Figure 2.} Left: heatmap of the 21 background-subtracted drive spectra with the ridge-tracked satellite positions overlaid. Middle: $K$ per row vs.\ drive -- not flat, unlike the main 9 datasets. Right: run 161 background-subtracted against run 187 (blue) with the Stage-0 Kerr fit used for calibration (orange) -- note the unphysical negative dip.
+
+\section{Putting the two techniques on the same axis}
+\S1 and \S2 so far are told as two separate stories with no direct, quantitative link between them. $K$ itself cannot be that link -- \S1's method has no phonon-number calibration at all, and \S2's $K$ depends on the compromised $\mathrm{Area}_{\mathrm{th}}$ calibration. But the underlying \emph{frequency pull} does not: \S1 measures a peak/fold shift directly, and \S2's $u\equiv(2\delta\omega+\sqrt{\delta\omega^2+3\omega_{\mathrm{sat}}^2})/3$ [H, Eq.~5 inverted] is the same physical quantity (leading-order spring shift), built only from $\omega_{\mathrm{sat}}$ and $\delta\omega$ -- \emph{not} from $\mathrm{Area}_{\mathrm{th}}$ -- so it is on firmer footing than $K$ even for this v7 data. Putting $u$ (\S2) and the observed shift (\S1) on the same drive axis, assuming ``mV on gate'' (\texttt{simple\_mech}) and the ``u''-suffixed $\mu$V labels (\texttt{Spectrum} sweep) are the same physical unit on the same channel (same device, same cooldown, unverified but the natural reading of both naming conventions):
+
+\begin{center}
+\includegraphics[width=0.75\textwidth]{figs/v7_u_vs_simplemech.png}
+\end{center}
+\textbf{Figure 3.} Blue circles: $u$ per row from \S2's satellite fits (drive $10$--$225\,\mu$V). Blue line: the Route-A calibration-free shape fit (\S4 of the main memo) extrapolated out to \texttt{simple\_mech}'s drive range. Red squares: \texttt{simple\_mech}'s observed peak shift relative to its 1\,mV point, at $5,10,20\,$mV ($=5000,10000,20000\,\mu$V on this axis).
+
+Two things stand out. First, the raw numbers are the same order of magnitude ($u\sim5$--$6\,$kHz over \S2's range; the observed shift is $2$--$32\,$kHz over \S1's range) even though the two drive ranges barely overlap -- not a precise match, but not inconsistent either. Second, and more informative: the Route-A extrapolation \emph{overshoots} \texttt{simple\_mech}'s actual $20\,$mV point by roughly an order of magnitude ($\sim\!300\,$kHz predicted vs.\ $32\,$kHz observed), and the raw $u(\mathrm{drive})$ points from \S2 are themselves not well-behaved: printing $\omega_{\mathrm{sat}}$ row by row shows it sitting at $\sim\!17$--$20\,$kHz for drives $10$--$30\,\mu$V, jumping to $\sim\!41$--$48\,$kHz for drives $\ge\!36\,\mu$V, and then staying essentially flat all the way to $3844\,\mu$V -- not the smooth, monotonically-growing backbone that all 9 main datasets show. This looks like the ridge tracker locking onto two different features at different drives rather than following one genuine, continuously-growing satellite, which is also why the \texttt{wsat} $>3\Gamma_{\mathrm{sat}}$ ``valid'' flag lands inconsistently between the two apparent branches (see the raw table in the analysis script) rather than cleanly separating low- from high-drive rows.
+
+So: this comparison does not, and should not, read as a quantitative point-by-point match. Combined with \S2's calibration problem, the honest statement is that \S2's satellite data for v7 is not clean enough -- independent of the $\mathrm{Area}_{\mathrm{th}}$ issue -- to make a precise comparison against \S1 meaningful. What can be said is the weaker, order-of-magnitude statement in \S4 below.
+
+\section{Bottom line}
+The direct driven-response foldover (\S1) is solid, independent, qualitative confirmation of a hardening Kerr nonlinearity in this device, via a completely different measurement technique, with an observed $\Delta f/\Gamma\sim10$ consistent with the pronounced bistable foldover actually seen -- no caveats needed there beyond the lack of an absolute calibration.
+
+The second-cooldown Route-B check (\S2) is not a clean confirmation. Both calibration choices tried give $K$ or $K_{\mathrm{th}}$ in the same broad $10^2$--$10^4\,$Hz range as the main 9 datasets, and attempt 2 at least agrees in sign -- but neither reaches the internal consistency (flat $K$ vs.\ drive, $n_d\gg\bar n$, a clean non-negative thermal lineshape) that all 9 main datasets show. The diagnostic plots point to a specific, checkable cause: this v7 drive block's available background/thermal references do not sit cleanly with the drive sweep itself, unlike the main analysis where background, thermal, and drive runs are matched. A genuinely clean v7 cross-check would need a background run acquired immediately before/after the drive sweep at this exact gate point, which was not available among the runs found.
+
+\end{document}

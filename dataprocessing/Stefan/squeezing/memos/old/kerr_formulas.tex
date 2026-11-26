@@ -1,0 +1,60 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.4cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array}
+\pagestyle{empty}
+\setlength{\parskip}{1pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{document}
+\begin{center}
+{\large\bfseries Key formulas of the Kerr-coefficient and autocorrelation analysis, CD12\_B5\_F4}\\[1pt]
+{\footnotesize [H] Huber \emph{et al.}, PRX \textbf{10}, 021066 (2020) and its SM;\enspace [G] Gieseler, Novotny,
+Quidant, Nat.\ Phys.\ \textbf{9}, 806 (2013);\enspace [Hu] Huang \emph{et al.}, Nat.\ Commun.\ \textbf{10}, 3930
+(2019);\enspace [LL] Landau \& Lifshitz, \emph{Mechanics}, \S29}
+\end{center}
+\vspace{-6pt}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}L{9.5cm}L{4.2cm}L{3.6cm}@{}}
+\toprule
+formula & used for & source\\
+\midrule
+$\ddot q+2\Gamma\dot q+\omega_0^2q+\gamma q^3=F\cos(\omega_Ft)+\xi(t)$ & model of the driven mode & [H] Eq.~(1)\\
+$\omega(A)=\omega_0+\dfrac{3\gamma}{8\omega_0}A^2$ & Duffing backbone & [LL] \S29\\
+$\omega_j=\sqrt{\omega^{(1)}\omega^{(2)}},\ \ \omega^{(1)}=\dfrac{3\gamma A^2}{8\omega_F}-\delta\omega,\ \ \omega^{(2)}=\dfrac{9\gamma A^2}{8\omega_F}-\delta\omega,\ \ \delta\omega=\omega_F-\omega_0$
+ & satellite offset about the driven state & [H] Eq.~(5)\\
+satellites at $\omega_F\pm\omega_j$, Lorentzian, HWHM $=\Gamma$ & satellite fit; $\Gamma_{\rm sat}=\Gamma$ & [H] Eq.~(11)\\
+$I_+/I_-=1/\tanh^2\varphi_j$ & satellite asymmetry / squeezing & [H] Eq.~(12)\\
+$K\equiv\dfrac{\partial f}{\partial n}=\dfrac{1}{2\pi}\dfrac{3\hbar\gamma}{4m\omega_0^2}$,\ \ $n_d=\dfrac{m\omega_0A^2}{2\hbar}$
+ & definition of $K$ (Hz/phonon) & from [LL] \S29 with $E=\frac12m\omega_0^2A^2=n_d\hbar\omega_0$\\
+$\omega_j^2=(u-\delta\omega)(3u-\delta\omega)\ \Rightarrow\ u=\tfrac13\big[2\delta\omega+\sqrt{\delta\omega^2+3\omega_j^2}\big]$,\ \ $K=u/n_d$
+ & Route A inversion (all in Hz) & [H] Eq.~(5) with $\frac{3\gamma A^2}{8\omega_F}\to 2\pi K n_d$\\
+$K^-=\dfrac{4\delta\omega}{3n_d}-K^+$ & softening root & second root of the above\\
+$n_d=\dfrac{P_{\rm tone}}{\mathrm{Area_{th}}}\big(\bar n+\tfrac12\big)$,\ \ $\bar n=\dfrac{1}{e^{hf_0/k_BT}-1}$
+ & phonon number, calibration-free & [H] undriven equipartition, $\langle x_{1,2}^2\rangle=k_BT/\omega_0^2$\\
+$S_{\rm NL}(\Omega)=\int_0^\infty\rho(E)S_L(\Omega,E)\,dE$,\ \ $\rho=Z^{-1}e^{-E/k_BT}$,
+$S_L=\dfrac{E}{\pi m\Omega_0^2}\dfrac{\Gamma_0}{(\Omega-\hat\Omega_0(E))^2+(\Gamma_0/2)^2}$,\ \ $\hat\Omega_0=\Omega_0+\dfrac{3\xi E}{4m\Omega_0}$
+ & thermal Kerr lineshape & [G] Eq.~(4) (Dykman--Krivoglaz)\\
+$S_{\rm NL}(f)\propto\int_0^\infty\varepsilon e^{-\varepsilon}L(f-f_0-\beta\varepsilon;\Gamma)\,d\varepsilon$,\ \ $\beta=\dfrac{1}{2\pi}\dfrac{3\xi k_BT}{4m\Omega_0}$,\ \ $\Gamma=\Gamma_0/4\pi$
+ & fitted form ($\varepsilon=E/k_BT$, Hz) & [G] Eq.~(4), reparameterised\\
+$K_{\rm th}=\beta\,\dfrac{hf_0}{k_BT}$,\ \ i.e.\ $\beta=K_{\rm th}(\bar n+\tfrac12)$ & $K$ from the undriven line & from [G] Eq.~(4)\\
+$\mathcal{R}=\dfrac{\Delta\Omega_{\rm NL}}{\Delta\Omega_{\rm L}}=\dfrac{K(\bar n+\frac12)}{2\Gamma}\gg1$ & validity of the static lineshape & [G] Eq.~(3)\\
+$\omega\approx\omega_1+\kappa a^2+\eta a^4\ \to\ f(\varepsilon)=f_0+\eta_1\Gamma\varepsilon+\eta_2\Gamma\varepsilon^2$,\ \
+$K_1=\Gamma\eta_1 r$,\ $K_2=\Gamma\eta_2r^2$,\ $r=\frac{hf_0}{k_BT}$ & higher-order thermal fit & [Hu] Eq.~(11)\\
+$B_j=\tfrac12(3\cosh^22\varphi_j-1)-\dfrac{\bar y_j^2e^{-2\varphi_j}}{S_j\nu_j}\big(\tfrac92\cosh4\varphi_j-3\sinh4\varphi_j+\tfrac32\big)$;
+satellites Lorentzian for $|B_j|\alpha\ll1$ & satellite lineshape & [H] SM Eq.~(S27)\\
+$\alpha=\dfrac{3\gamma k_BT}{8\omega_F^3\Gamma}\ (=\mathcal{R})$ & noise strength in $|B_j|\alpha$ & [H] SM Eq.~(S4)\\
+$\dot p=-\Gamma p+\omega^{(1)}q,\ \dot q=-\Gamma q-\omega^{(2)}p\ \Rightarrow\ \dfrac{v_\parallel}{v_\perp}=\dfrac{\omega^{(1)}}{\omega^{(2)}}$ ($\omega_j\gg\Gamma$)
+ & fluctuation ellipse (amplitude/phase) & linearised from [H] Eq.~(5); derived here\\
+\midrule
+$C_z(\tau)=\langle\delta z^*(t)\delta z(t+\tau)\rangle$, $z=x+iy$;\ Lorentzian HWHM $\Gamma\Leftrightarrow|C_z|\propto e^{-2\pi\Gamma\tau}$
+ & quadrature ACF, $\Gamma=1/2\pi\tau$ & Wiener--Khinchin (standard)\\
+$\langle E(t)E(t+\tau)\rangle=\langle E\rangle^2+|C|^2+|D|^2+2|z_0|^2\mathrm{Re}\,C+2\mathrm{Re}(z_0^{*2}D)$, $E=x^2+y^2$
+ & Gaussian reference for the energy ACF; $\Gamma_E=1/4\pi\tau_E$ & Isserlis/Siegert ($D=\langle\delta z\,\delta z\rangle$; standard)\\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\footnotesize
+Conventions: all frequencies and $K$ in ordinary Hz, $\Gamma$ a HWHM throughout ([G]'s $\Gamma_0$ is an angular FWHM).
+$A$ amplitude of the coherent response; $m=1$ in [H]'s mass-scaled units, and $m$ never needs to be known for $K$.
+\end{document}

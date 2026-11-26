@@ -1,0 +1,281 @@
+{
+  "run_id": 469,
+  "family": "quadrature_trace",
+  "experiment": "autocorrelation_short_csat_-1.30049",
+  "result_table_name": "results-595-1",
+  "parameters": "time_param,x,y,v_r,Phase,v_r_avg,code_time,time_since_burst_start",
+  "run_timestamp": 1742955122.7690685,
+  "start_local": "2025-03-26T03:12:02.769068+01:00",
+  "saved_data_present": true,
+  "max_result_id": 659280,
+  "snapshot_ch06_V": -1.30049,
+  "metadata": {
+    "probe_freq": 165144459.7432686,
+    "rlc_freq": 1250000.0000009947,
+    "center_freq": 166394459.7432632,
+    "filter_bw": 20000.0
+  },
+  "mechanical_demod_channel": 3,
+  "mechanical_demod": {
+    "adcselect": 0,
+    "order": 3,
+    "rate": 27465.8203125,
+    "oscselect": 2,
+    "sinc": 0,
+    "bypass": 0,
+    "timeconstant": 1.6228154890995938e-06,
+    "enable": 1,
+    "freq": 1250000.0000009947
+  },
+  "proxy_demod": null,
+  "oscillators": {
+    "0": 165144459.7432686,
+    "1": 166394459.7432632,
+    "2": 1250000.0000009947,
+    "3": 159999999.99999943,
+    "4": 1250000.0000009947,
+    "5": 11000.000002070465,
+    "6": 9999999.999995168,
+    "7": 9999999.999995168
+  },
+  "temperature_snapshot_mK": 49.497600000000006,
+  "version": 1,
+  "status": "analysed",
+  "flags": [
+    "Intended stationary/undriven source; source does not toggle drive and per-tone enable snapshot is unavailable. Hardware OFF is not independently verified."
+  ],
+  "saved_samples": 109880,
+  "saved_fs_Hz": 27470.011903511633,
+  "exact_time_grids_verified": true,
+  "saved_over_demod_rate": 1.0001526111714103,
+  "derived_demod_carrier_Hz": 1250000.0000009947,
+  "bursts": [
+    {
+      "first_index": 0,
+      "last_index": 27470,
+      "samples": 27470,
+      "start_saved_s": 2.0,
+      "coherent_mean_abs_V": 6.208352071254354e-07
+    },
+    {
+      "first_index": 27470,
+      "last_index": 54940,
+      "samples": 27470,
+      "start_saved_s": 3.0,
+      "coherent_mean_abs_V": 3.330919091310648e-07
+    },
+    {
+      "first_index": 54940,
+      "last_index": 82410,
+      "samples": 27470,
+      "start_saved_s": 4.0,
+      "coherent_mean_abs_V": 2.8219200073690333e-07
+    },
+    {
+      "first_index": 82410,
+      "last_index": 109880,
+      "samples": 27470,
+      "start_saved_s": 5.0,
+      "coherent_mean_abs_V": 8.437016982897387e-08
+    }
+  ],
+  "undriven_burst_indices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "drive_state_validated": false,
+  "state_evidence": "stationary autocorrelation source does not switch drive",
+  "PSD_peak_smoothed_Hz": -231.37583268338656,
+  "PSD_peak_over_floor": 4.696665044406109,
+  "asymmetric_PSD_fit": {
+    "area": 4.867301857560032e-10,
+    "f0_Hz": 799.3785691476762,
+    "beta_Hz": -813.8421506112687,
+    "gamma_HWHM_Hz": 546.6726008488902,
+    "centre_distribution_mean_Hz": -828.3057320748612,
+    "measured_band_fraction": 0.6907336114416074,
+    "model_area_in_measured_band": 3.362008990048885e-10,
+    "nominal_area_error": 1.3892261306079614e-11,
+    "nominal_gamma_error_Hz": 88.43392014749098,
+    "nominal_beta_error_Hz": 86.26957631696646,
+    "covariance_A_mu_gamma_beta": [
+      [
+        1.929949241963969e-22,
+        -7.380591506600037e-11,
+        5.656359930068174e-10,
+        -9.640002848978372e-12
+      ],
+      [
+        -7.380591506598386e-11,
+        8001.06131427551,
+        6167.212653479528,
+        7393.375364309482
+      ],
+      [
+        5.656359930068277e-10,
+        6167.212653479535,
+        7820.558232652811,
+        6401.962059581781
+      ],
+      [
+        -9.640002849008886e-12,
+        7393.3753643094815,
+        6401.962059581774,
+        7442.4397979089
+      ]
+    ],
+    "residual_sum_squares": 37.5803811319369,
+    "fit_points": 537,
+    "flags": [
+      "over10percent fitted area lies outside measured band; tail correction is model dependent"
+    ],
+    "interpretation": "Empirical/quasistatic energy-shell line shape; not proof of Duffing dynamics or intrinsic damping",
+    "error_note": "Shared background, compression, finite-band and calibration uncertainty require separate run/block bootstrap"
+  },
+  "field_exponential_fit": {
+    "resolved": true,
+    "gamma_equivalent_Hz": 881.2680914910823,
+    "tau_s": 0.00018059764631056754,
+    "amplitude": 0.1766257475514534,
+    "offset": 0.004193417364291516,
+    "residual_RMS": 0.0021752120201916055,
+    "fit_window_s": [
+      0.00015,
+      0.012
+    ],
+    "reason": "descriptive exponential; not proof of intrinsic damping"
+  },
+  "field_asymmetric_fit": {
+    "resolved": true,
+    "gamma_HWHM_Hz": 105.25579473639785,
+    "beta_Hz": -832.3483840030019,
+    "f0_Hz": 800.3473564608292,
+    "centre_distribution_mean_Hz": -864.3494115451746,
+    "amplitude": 0.15046774039152458,
+    "offset_real": -3.126140026609642e-05,
+    "offset_imag": -0.0006257186469682039,
+    "normalized_residual_RMS": 0.04730417142546089,
+    "reason": "Empirical asymmetric-PSD Fourier shape; component gamma not identified as intrinsic damping"
+  },
+  "energy_raw_zero_ratio": 2.068308523442112,
+  "energy_mean_V2": 1.5605497558878876e-09,
+  "raw_energy_connected_fit": {
+    "resolved": false,
+    "gamma_equivalent_Hz": 0.6692803346426969,
+    "tau_s": 0.11890005940250886,
+    "amplitude": 0.2394119182911131,
+    "offset": -0.16405707300503825,
+    "residual_RMS": 0.0038956765297477997,
+    "fit_window_s": [
+      0.00015,
+      0.012
+    ],
+    "reason": "descriptive exponential; not proof of intrinsic damping"
+  },
+  "band_energy_fits": [
+    {
+      "gaussian_sigma_Hz": 600.0,
+      "zero_ratio": 2.0910607214007713,
+      "mean_energy_V2": 1.803383022657634e-10,
+      "window_fits": [
+        {
+          "resolved": true,
+          "gamma_equivalent_Hz": 24.77996452925908,
+          "tau_s": 0.0032113634162787494,
+          "amplitude": 0.3837144310207863,
+          "offset": -0.018068120148460164,
+          "residual_RMS": 0.009173731663898224,
+          "fit_window_s": [
+            0.0007957747154594767,
+            0.008
+          ],
+          "reason": "descriptive exponential; not proof of intrinsic damping"
+        },
+        {
+          "resolved": true,
+          "gamma_equivalent_Hz": 28.645052177295618,
+          "tau_s": 0.0027780529444809896,
+          "amplitude": 0.3845386354108021,
+          "offset": -0.001076243115632208,
+          "residual_RMS": 0.009524509157555533,
+          "fit_window_s": [
+            0.0007957747154594767,
+            0.012
+          ],
+          "reason": "descriptive exponential; not proof of intrinsic damping"
+        },
+        {
+          "resolved": true,
+          "gamma_equivalent_Hz": 32.22580745899712,
+          "tau_s": 0.002469370911720335,
+          "amplitude": 0.3919595931194259,
+          "offset": 0.009975743900075738,
+          "residual_RMS": 0.012023310997807157,
+          "fit_window_s": [
+            0.0007957747154594767,
+            0.02
+          ],
+          "reason": "descriptive exponential; not proof of intrinsic damping"
+        }
+      ],
+      "baseline_from_burst_means": 1.0017658111954562
+    },
+    {
+      "gaussian_sigma_Hz": 1800.0,
+      "zero_ratio": 1.9592946970720408,
+      "mean_energy_V2": 4.3438316455360623e-10,
+      "window_fits": [
+        {
+          "resolved": true,
+          "gamma_equivalent_Hz": 16.13051141179407,
+          "tau_s": 0.004933350810425228,
+          "amplitude": 0.11990459952504173,
+          "offset": -0.005423329005789911,
+          "residual_RMS": 0.0065248342245524315,
+          "fit_window_s": [
+            0.00026525823848649226,
+            0.008
+          ],
+          "reason": "descriptive exponential; not proof of intrinsic damping"
+        },
+        {
+          "resolved": true,
+          "gamma_equivalent_Hz": 14.787737574306231,
+          "tau_s": 0.005381314832379358,
+          "amplitude": 0.12377246526126091,
+          "offset": -0.01052798272656659,
+          "residual_RMS": 0.006929506689727962,
+          "fit_window_s": [
+            0.00026525823848649226,
+            0.012
+          ],
+          "reason": "descriptive exponential; not proof of intrinsic damping"
+        },
+        {
+          "resolved": true,
+          "gamma_equivalent_Hz": 17.92675641827879,
+          "tau_s": 0.004439033458657781,
+          "amplitude": 0.11796753653725896,
+          "offset": -0.0010062782066521925,
+          "residual_RMS": 0.007192518352173327,
+          "fit_window_s": [
+            0.00026525823848649226,
+            0.02
+          ],
+          "reason": "descriptive exponential; not proof of intrinsic damping"
+        }
+      ],
+      "baseline_from_burst_means": 1.0016706539339655
+    }
+  ],
+  "processing_seconds": 2.26500000001397,
+  "PSD_parseval_ratio": 0.9850459219467504,
+  "classification_version": 1,
+  "state_class": "stationary low coherent mean; intended undriven",
+  "settled_coherent_to_fluctuation_power_ratio": 9.342728482369693e-05,
+  "T_for_plot_mK": 49.497600000000006,
+  "temperature_source": "Recorded Triton.MC point reading in snapshot",
+  "matched_map_run_ids_same_gate_within_20min": []
+}

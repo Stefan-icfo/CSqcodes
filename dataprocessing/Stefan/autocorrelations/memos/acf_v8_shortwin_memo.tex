@@ -1,0 +1,253 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\setlength{\parskip}{2pt}
+\pagestyle{empty}
+\graphicspath{{../}}
+\begin{document}
+
+\begin{center}
+{\large\bfseries Short windows on the driven blob, v8 27kk: the in-phase excess is slow}\\[2pt]
+{\small 2026-10-06 \quad\textbullet\quad \texttt{acf\_v8\_shortwin.py}, \texttt{acf\_v8\_shortwin\_acf.py}}
+\end{center}
+\vspace{-4pt}
+
+\noindent
+v8 runs 1858--1861 (ring-up/ring-down 27kk, 136\,mK), one ${\sim}800$\,ms driven and one undriven
+segment per run, 15\,kHz spur notched, variances in units of the undriven one. Each segment is cut
+into windows $W$; every window is referenced to its own mean and drive phase, so drifts slower than $W$
+drop out. The undriven segments get the same treatment.
+
+\vspace{2pt}
+\noindent\textbf{Result.} $v_\perp=1.000$ at every $W$: no quadrature goes below thermal. The
+asymmetry is an excess along the drive, $v_\parallel-1$, which \emph{shrinks} from $0.12$ (full
+segment) to $0.02$ at 1\,ms (Table~1, Fig.~1). The drive phase wanders by ${<}1^\circ$ for
+$W\ge20$\,ms. The excess's autocorrelation decays with $\tau=3.0$\,ms, against $0.41$\,ms for the mode's own
+thermal fluctuations, and it is twice their variance ($0.095$ against $0.047$; Fig.~2). That ACF
+reproduces the measured $v_\parallel(W)$. Its spectrum lies below ${\sim}300$\,Hz, with lines at 50 and
+300\,Hz and nothing above 1\,kHz.
+
+\vspace{2pt}
+\noindent\textbf{Why it shrinks.} Subtracting a window's mean removes fluctuations slower than ${\sim}W$,
+while 72\,\% of the denominator is white detection floor that windowing leaves untouched. The ratio
+therefore falls exactly as fast as the excess's own correlations are cut. Frequency noise hiding a
+squeezed blob would do the opposite: shorter windows would keep or raise the asymmetry, at the mode's
+time scale. Here the slow process \emph{is} the asymmetry. Candidates: slow drive-amplitude or
+transduction-gain noise (the mains lines point there), or critical slowing down near the
+bistability, whose soft direction is both slower and noisier. The latter would depend on drive and
+detuning; that is not tested.
+
+\begin{table}[h!]
+\centering\small
+\begin{tabular}{lcccccccc}
+\toprule
+$W$ & 1\,ms & 2\,ms & 5\,ms & 10\,ms & 20\,ms & 50\,ms & 100\,ms & full\\
+\midrule
+driven $v_\parallel$ & 1.012 & 1.034 & 1.061 & 1.077 & 1.098 & 1.111 & 1.113 & 1.122\\
+driven $v_\perp$ & 0.995 & 0.997 & 0.999 & 1.000 & 1.001 & 1.002 & 1.000 & 0.999\\
+driven $v_\parallel/v_\perp$ & 1.018 & 1.038 & 1.062 & 1.077 & 1.097 & 1.108 & 1.114 & 1.123\\
+undriven $v_\parallel/v_\perp$ & 0.993 & 1.003 & 1.002 & 1.002 & 1.003 & 1.001 & 1.001 & 0.997\\
+excess from ACF & 0.019 & 0.038 & 0.063 & 0.080 & 0.095 & 0.110 & -- & --\\
+\bottomrule
+\end{tabular}
+\caption{\small Window variances (units of the undriven variance). Last row: $v_\parallel-v_\perp$
+predicted from the excess autocorrelation of Fig.~2, compared with the measured difference.}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{acf_v8_shortwin.png}
+\caption{\small \textbf{Asymmetry against window length.} Left: $v_\parallel/v_\perp$ about each
+window's own drive phase, driven (red) and undriven control (blue). Middle: principal-axis ratio per
+window; the undriven one is the finite-window estimator bias, black the driven ratio divided by it.
+Right: major-axis angle to the drive.}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{acf_v8_shortwin_acf.png}
+\caption{\small \textbf{Time scale of the excess.} Left: autocorrelations of $\delta x_\parallel$ and
+$\delta x_\perp$ (driven) and of the undriven quadratures; the undriven decays with $\tau=0.41$\,ms.
+Right: the excess $C_\parallel-C_\perp$ with its exponential, $\tau=3.0$\,ms, against the undriven ACF
+scaled to the same amplitude. The bumps every 3.3\,ms (strongest at 10 and 20\,ms) are the 300 and
+50\,Hz lines.}
+\end{figure}
+
+\clearpage
+\begin{center}{\large\bfseries Band-limited: the satellite}\\[2pt]
+{\small \texttt{acf\_v8\_band.py}, \texttt{acf\_v8\_satband.py}; drive 37.5\,mV}\end{center}
+\vspace{-4pt}
+
+\noindent
+\textbf{Not near the drive.} Restricting $z$ to $\pm1$\,kHz around the drive frequency empties the
+driven $\perp$ quadrature of the mode entirely ($0.00\pm0.05$ of the thermal line). That is not
+squeezing, which cannot go below $\frac12$ of thermal: the fluctuations have left the band. They sit
+in a satellite at $+\omega_j=29.70$\,kHz, HWHM $303\pm14$\,Hz (mode: $418$\,Hz), holding half the
+thermal mode power. The $-$ side has only a narrow coherent line, $I_+/I_-\geq7.4$ ($2\sigma$; Fig.~3).
+The drive is strong, $\omega_j\approx70\,\Gamma$. \emph{Correction to p.~1:} the broadband
+$v_\perp=1.000$ is a cancellation (the $\perp$ deficit near the drive against extra noise at
+10--55\,kHz that includes the satellite), not evidence against squeezing.
+
+\vspace{2pt}
+\noindent\textbf{Squeezing in the satellite band.} With $z$ restricted to $|f|=\omega_j\pm0.6$--$1.2$\,kHz,
+the undriven floor subtracted per quadrature and axes referenced to the drive, the fluctuation
+ellipse about the driven state has $v_\parallel/v_\perp=\mathbf{1.24}$--$\mathbf{1.35}$ (runs
+1.07--1.53, Table~2), axes along the drive (correlation ${\le}0.01$). A single satellite gives a round
+blob. [H]'s $I_-/I_+=\tanh^2\varphi$ with ratio $e^{4\varphi}$ gives $\varphi=0.05$--$0.07$, which needs a
+$-$ satellite of only 0.3--0.6\,\% of the $+$ one, far below the spectral limit: consistent. $\perp$ is
+11--14\,\% below, $\parallel$ as much above, the level of a round blob. Duffing at $\delta\omega\approx0$
+(the undriven line sits at the drive) predicts the \emph{opposite} orientation,
+$v_\parallel/v_\perp=1/3$, with $I_-/I_+\approx7\,\%$ (p.~4).
+\emph{Caveats:} four runs with large scatter (${\sim}3\sigma$). The floor is 1.8--3.5$\times$ the
+signal in the band, and the driven floor near 30\,kHz is ${\sim}10\,\%$ above the undriven one
+(isotropic, so it pulls the ratio toward 1). Whether 29.7\,kHz moves with drive ($\omega_j\propto A^2$)
+needs other drive amplitudes. The coherent 15.0\,kHz line (fixed, instrumental) is notched.
+
+\begin{table}[h!]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+satellite band & $v_\parallel/v_\perp$ & runs & $\varphi$ & $I_-/I_+$ needed\\
+\midrule
+$\pm1.2$\,kHz, $-29.71$\,kHz line removed & $1.24\pm0.05$ & 1.09--1.33 & 0.053 & 0.28\,\%\\
+$\pm1.2$\,kHz, also $\pm30.0$\,kHz and spikes & $1.35\pm0.08$ & 1.09--1.53 & 0.075 & 0.56\,\%\\
+$\pm0.6$\,kHz, also $\pm30.0$\,kHz and spikes & $1.24\pm0.07$ & 1.07--1.46 & 0.054 & 0.29\,\%\\
+\bottomrule
+\end{tabular}
+\caption{\small Fluctuation ellipse in the satellite band, floor subtracted; errors are the run spread$/\sqrt4$.}
+\end{table}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{acf_v8_satband.png}
+\caption{\small \textbf{The satellite.} Left: complex spectrum of $z$ in the drive frame, undriven and
+driven (coherent response removed); the coherent 15.0\,kHz line is instrumental. Middle: driven $-$
+undriven around $\pm\omega_j$, the $-$ side mirrored, with the Lorentzian of the $+$ satellite. Right:
+$v_\parallel/v_\perp$ in the satellite band for the three cuts (grey: runs), against the Duffing value
+1/3 at $\delta\omega=0$.}
+\end{figure}
+
+\clearpage
+\begin{center}{\large\bfseries The ellipses and what they mean}\\[2pt]
+{\small \texttt{acf\_v8\_ellipse.py}}\end{center}
+\vspace{-4pt}
+
+\noindent
+\textbf{What a Duffing ellipse is.} In the frame rotating with the drive the driven state is a fixed
+point, and thermal kicks displace it. The Kerr term makes the restoring force anisotropic: an
+amplitude kick changes the frequency, which turns it into a phase excursion. The displacement
+therefore precesses about the fixed point at $\omega_j=\sqrt{\omega^{(1)}\omega^{(2)}}$, which is the
+satellite, on an ellipse. For $\omega_j\gg\Gamma$ its shape is that of the orbit, whatever drives the
+fluctuations: $v_\parallel/v_\perp=\omega^{(1)}/\omega^{(2)}$. On the high-amplitude branch
+$\omega^{(1)}<\omega^{(2)}$ always, so the amplitude quadrature is squeezed and the phase quadrature
+anti-squeezed. At $\delta\omega=0$ and $\omega_j=29.7$\,kHz the linearised model gives
+$v_\parallel=0.67$, $v_\perp=2.00$ of thermal (Fig.~4, green). The precession on an ellipse rather
+than a circle is also what feeds the counter-rotating $-\omega_j$ satellite.
+
+\vspace{2pt}
+\noindent\textbf{What is measured.} The ellipse is elongated along the \emph{amplitude} direction,
+$v_\parallel/v_\perp=1.24$, every run above 1 (1.10--1.31), and the principal axes are exactly
+amplitude and phase. That is the predicted ellipse turned by $90^\circ$. No detuning on the
+high-amplitude branch gives a ratio above 1 (Fig.~4 right). A ratio above 1 needs $\omega^{(1)},\omega^{(2)}<0$,
+i.e. the low-amplitude state with the drive more than $3Kn_d$ above the mode, which the undriven line
+sitting at the drive frequency rules out.
+
+\vspace{2pt}
+\noindent\textbf{Not a floor artefact.} The floor is 1.6--2.8$\times$ the signal in the band and
+the driven floor is ${\sim}10\,\%$ above the undriven one. Subtracting the driven segments' \emph{own}
+floor instead, measured in flanking bands as a full $2\times2$ covariance (so an anisotropic floor
+goes too; it is 1.02--1.03 along $\parallel$), gives $v_\parallel/v_\perp=1.12$--$1.22$, axes within
+$\pm9^\circ$ of the drive (\texttt{acf\_v8\_ellipse2.py}). The undriven segments return a residual of
+${\le}15\,\%$ of the driven signal.
+
+\vspace{2pt}
+\noindent\textbf{Interpretation, and the satellites of the Kerr datasets.} The Duffing dynamics are
+not in doubt: the satellite at $\omega_j$ is itself the Duffing signature (a linear mode driven on
+resonance has none), and in the Kerr datasets $\omega_j$ opens with drive and $\Gamma_{\rm sat}$
+matches the bare $\Gamma$. Those observables are frequencies and widths. They do not depend on how
+strongly the detector weighs the amplitude against the phase direction. The ellipse orientation is
+the one observable that does. A sensor responding to the coherent motion as $S(A)$ maps a phase
+excursion with its average gain $S(A)/A$ and an amplitude excursion with its differential gain
+$dS/dA$. The mechanical ellipse 1/3 then appears as $(g_\parallel/g_\perp)^2/3$, and the measured
+1.12--1.24 means $g_\parallel/g_\perp\approx1.8$--$1.9$, a convex $S(A)$ at this drive. The detected
+$-$ satellite drops correspondingly from ${\sim}7\,\%$ to ${\sim}0.2\,\%$ of the $+$ one, consistent
+with not seeing it. So the satellite band shows Duffing dynamics read out through a detector with
+unequal quadrature gains; it measures that gain ratio rather than the mechanical squeezing. The test
+is $S(A)$ itself ($V_{pk}$ against drive on the same ladder). The same gain ratio changes $I_+/I_-$,
+so it also bears on the satellite-intensity analysis of the Kerr memo.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{acf_v8_ellipse.png}
+\caption{\small \textbf{Ellipses in the satellite band} ($|f|=\omega_j\pm1.2$\,kHz). Left: as measured, the
+driven fluctuations (grey points, red $1\sigma$/$2\sigma$) against the undriven segments in the same band,
+which hold only floor (blue); units of the floor rms. Middle: floor-subtracted ellipses scaled to equal area,
+mean (red) and single runs (grey), against the Duffing ellipse at $\delta\omega=0$ (green) and a circle.
+Right: Duffing $v_\parallel/v_\perp$ on the high-amplitude branch against drive detuning at fixed
+$\omega_j=29.7$\,kHz, never above 1; measured in red.}
+\end{figure}
+
+\clearpage
+\begin{center}{\large\bfseries What squeezing would look like here}\end{center}
+\vspace{-4pt}
+
+\noindent
+\textbf{Notation.} About the driven state, write the displacement in the rotating frame as an
+amplitude deviation $p$ ($\parallel$) and a phase deviation $q$ ($\perp$). Linearised,
+$\dot p=-\Gamma p+\omega^{(1)}q$, $\dot q=-\Gamma q-\omega^{(2)}p$, with [H]'s
+$\omega^{(1)}=u-\delta\omega$, $\omega^{(2)}=3u-\delta\omega$, $u=Kn_d$. The superscripts label the two
+coupling rates: $\omega^{(1)}$ turns a phase deviation into an amplitude change, $\omega^{(2)}$ an amplitude
+deviation into a phase rotation (three times larger at $\delta\omega=0$, because an amplitude change
+also shifts the frequency through the Kerr term). Together they make the deviation circle the fixed
+point at $\omega_j=\sqrt{\omega^{(1)}\omega^{(2)}}$, the satellite offset; the subscript $j$ labels the
+stable state (two in the bistable range). For $\omega_j\gg\Gamma$ the orbit, and with it the stationary
+ellipse, has $v_\parallel/v_\perp=\omega^{(1)}/\omega^{(2)}$; with thermal noise
+$v_\parallel=\frac{\omega^{(1)}+\omega^{(2)}}{2\omega^{(2)}}$ and $v_\perp=\frac{\omega^{(1)}+\omega^{(2)}}{2\omega^{(1)}}$
+in units of the thermal variance.
+
+\vspace{2pt}
+\noindent\textbf{Expectation.} One quadrature goes below thermal and the other above, with the area
+growing, $v_\parallel v_\perp>1$: not minimum-uncertainty squeezing, but the amplitude quadrature
+quieter than thermal. The bound is $\frac12$, reached at the bifurcation. In time the fluctuations circle
+the driven state at $\omega_j$ along the ellipse. The ratio $(u-\delta\omega)/(3u-\delta\omega)$ is $1/3$ at
+$\delta\omega=0$ for any drive, deepens for drive above resonance and weakens toward 1 below it. Ellipse
+and satellite asymmetry predict each other through $\varphi$ ($e^{4\varphi}=v_\perp/v_\parallel$,
+$I_-/I_+=\tanh^2\varphi$): the cleanest internal check. A measurement must be phase-sensitive and in the
+satellite band, and calling a quadrature ``below thermal'' needs the detector's gains for the large
+coherent motion, which can differ from its small-signal gain.
+
+\vspace{2pt}
+\noindent\textbf{Where the data stand.} The undriven segments of the same traces, at the known bath
+temperature, give the thermal variance per quadrature through the detector's small-signal gain.
+In those units the driven satellite band (own floor subtracted, Lorentzian fraction outside the band
+corrected; \texttt{acf\_v8\_calib.py}) has $v_\parallel=0.43$ and $v_\perp=0.35$ (Table~3). Both lie
+below thermal, which a Duffing mode with thermal noise cannot do: $v_\parallel v_\perp\geq1$, here
+$1.33$. Either the driven state is read out with a smaller gain, or it is colder than the bath
+(effective ${\sim}0.34\times135\approx46$\,mK, e.g.\ damping added by the sensor's backaction). With
+the gain reading, the Duffing ellipse needs $g_\parallel\approx0.8$ and $g_\perp\approx0.4$ of the
+small-signal gain. Those two numbers are solved from the data, so they are fitted, not checked. The satellite is also ${\sim}25\,\%$
+narrower than $\Gamma$, unexplained. Measuring $S(A)$ on the same ladder fixes both gains independently
+and leaves the prediction with no free parameter: a mechanical ellipse near 1/3 would be the predicted
+squeezing behind a lopsided detector, one near 1 would mean none.
+
+\begin{table}[h!]
+\centering\small
+\begin{tabular}{lll}
+\toprule
+observable & Duffing, linear detector & measured\\
+\midrule
+amplitude quadrature $v_\parallel$ & $0.67\times$ thermal (squeezed) & $0.43\times$ thermal (runs 0.37--0.47)\\
+phase quadrature $v_\perp$ & $2.0\times$ thermal (anti-squeezed) & $0.35\times$ thermal (runs 0.29--0.41)\\
+$\sqrt{v_\parallel v_\perp}$ & $1.15$ (never ${<}1$) & $0.39$\\
+ellipse $v_\parallel/v_\perp$ & $1/3$, long axis along phase & 1.12--1.24, long axis along amplitude\\
+ellipse axes & amplitude and phase & within $\pm9^\circ$ of the drive\\
+satellite position & $\omega_j$, moving with drive & 29.7\,kHz (one drive only)\\
+satellite width & $\Gamma\approx420$\,Hz & $303\pm14$\,Hz\\
+$I_-/I_+$ & ${\approx}7\,\%$ & ${\le}13.5\,\%$ ($2\sigma$)\\
+total satellite power & $(v_\parallel+v_\perp)/2\approx1.33\times$ thermal & $0.50\times$ thermal\\
+\bottomrule
+\end{tabular}
+\caption{\small Prediction for this drive ($\delta\omega\approx0$, $\omega_j=29.7$\,kHz$\,\gg\Gamma$) against the data.}
+\end{table}
+
+\end{document}

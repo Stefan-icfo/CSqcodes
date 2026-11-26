@@ -1,0 +1,226 @@
+{
+  "source_temperature_csv": "C:\\Users\\sforstner\\Downloads\\MC_plate_minute_grid_2025-01-01_to_2025-01-05.csv",
+  "rows": 7200,
+  "valid_samples": 7199,
+  "status_counts": {
+    "ok": 7199,
+    "missing_log_sample": 1
+  },
+  "timestamp_timezone_discrepancies": [],
+  "utc_alignment": "Actual sample_timestamp_utc matches Barcelona/Paris and logger-local timestamps exactly; no fitted shift.",
+  "logger_timezone": "UTC+0 in this CSV",
+  "acquisition_display_timezone": "Europe/Paris, UTC+1 in January 2025",
+  "interpolation": "Linear between actual valid samples at most 90 seconds apart; no extrapolation.",
+  "grid_minute_step_counts_s": {
+    "60.0": 7199
+  },
+  "actual_sample_gap_min_s": 60.0,
+  "actual_sample_gap_max_s": 61.0,
+  "sample_offset_from_grid_minute_range_s": [
+    0.0,
+    59.0
+  ],
+  "first_valid_sample_utc": "2025-01-01T00:00:25+00:00",
+  "last_valid_sample_utc": "2025-01-05T23:59:07+00:00",
+  "first_valid_sample_local": "2025-01-01T01:00:25+01:00",
+  "last_valid_sample_local": "2025-01-06T00:59:07+01:00",
+  "invalid_rows": [
+    {
+      "csv_line": 5908,
+      "minute_local": "2025-01-05T03:26:00+01:00",
+      "status": "missing_log_sample"
+    }
+  ],
+  "gaps_longer_than_90s": [],
+  "temperature_range_mK": [
+    53.35139905983707,
+    184.63450673283154
+  ],
+  "settling_flags": "Plate-log variation only: range exceeds max(3 mK, 5% mean) during acquisition or preceding 20 minutes. This does not establish mode thermalization.",
+  "target_three_day_coverage": {
+    "run_start_utc_s": 1735772400.0,
+    "run_end_utc_s": 1736031600.0,
+    "reported_completion_utc_s": 1736031600.0,
+    "reported_completion_local": "2025-01-05T00:00:00+01:00",
+    "start_local": "2025-01-02T00:00:00+01:00",
+    "end_local": "2025-01-05T00:00:00+01:00",
+    "duration_s": 259200.0,
+    "valid_completion_timestamp": true,
+    "T_start_mK": 55.58165448688245,
+    "T_end_mK": 179.82554949188386,
+    "T_mean_mK": 114.78863925371172,
+    "T_covered_mean_mK": 114.78863925371172,
+    "T_min_mK": 53.35139905983707,
+    "T_max_mK": 184.63450673283154,
+    "T_range_mK": 131.28310767299448,
+    "T_end_minus_start_mK": 124.2438950050014,
+    "covered_seconds": 259200.0,
+    "log_coverage_fraction": 1.0,
+    "temperature_statistic": "time-weighted mean over acquisition",
+    "plate_varying_during_acquisition": true,
+    "preceding_20min_temperature_range_mK": 0.10016922203656264,
+    "plate_step_within_preceding_20min": false,
+    "plate_stable_during_acquisition": false,
+    "plate_stable_with_20min_lookback": false,
+    "variation_flag_threshold_mK": 5.739431962685586,
+    "flags": [
+      "plate_temperature_varies_during_acquisition"
+    ]
+  },
+  "approximate_plateaus": [
+    {
+      "date": "2025-01-02",
+      "approximate_step_mK": 55.0,
+      "start_local": "2025-01-02T00:00:33+01:00",
+      "end_local": "2025-01-02T11:22:37+01:00",
+      "samples": 683,
+      "duration_min": 682.0666666666667,
+      "T_median_mK": 54.113185155921265,
+      "T_min_mK": 53.35139905983707,
+      "T_max_mK": 55.60612867731198
+    },
+    {
+      "date": "2025-01-02",
+      "approximate_step_mK": 60.0,
+      "start_local": "2025-01-02T11:25:37+01:00",
+      "end_local": "2025-01-02T12:19:37+01:00",
+      "samples": 55,
+      "duration_min": 54.0,
+      "T_median_mK": 59.899239330801386,
+      "T_min_mK": 59.76591614688823,
+      "T_max_mK": 61.24942524190091
+    },
+    {
+      "date": "2025-01-02",
+      "approximate_step_mK": 60.0,
+      "start_local": "2025-01-02T12:21:37+01:00",
+      "end_local": "2025-01-02T12:42:37+01:00",
+      "samples": 22,
+      "duration_min": 21.0,
+      "T_median_mK": 59.92211416865662,
+      "T_min_mK": 59.79199591413845,
+      "T_max_mK": 60.76540139036756
+    },
+    {
+      "date": "2025-01-02",
+      "approximate_step_mK": 70.0,
+      "start_local": "2025-01-02T12:45:37+01:00",
+      "end_local": "2025-01-02T14:25:38+01:00",
+      "samples": 101,
+      "duration_min": 100.01666666666667,
+      "T_median_mK": 69.88167153206315,
+      "T_min_mK": 69.21782497308112,
+      "T_max_mK": 71.75291236779886
+    },
+    {
+      "date": "2025-01-02",
+      "approximate_step_mK": 80.0,
+      "start_local": "2025-01-02T14:26:38+01:00",
+      "end_local": "2025-01-02T23:59:41+01:00",
+      "samples": 574,
+      "duration_min": 573.05,
+      "T_median_mK": 79.94646145224647,
+      "T_min_mK": 79.13833860951037,
+      "T_max_mK": 81.06131832220332
+    },
+    {
+      "date": "2025-01-03",
+      "approximate_step_mK": 80.0,
+      "start_local": "2025-01-03T00:00:41+01:00",
+      "end_local": "2025-01-03T09:56:44+01:00",
+      "samples": 597,
+      "duration_min": 596.05,
+      "T_median_mK": 79.94738334116151,
+      "T_min_mK": 79.52442036004668,
+      "T_max_mK": 81.11367951154043
+    },
+    {
+      "date": "2025-01-03",
+      "approximate_step_mK": 90.0,
+      "start_local": "2025-01-03T10:02:44+01:00",
+      "end_local": "2025-01-03T12:05:45+01:00",
+      "samples": 124,
+      "duration_min": 123.01666666666667,
+      "T_median_mK": 89.96677766853998,
+      "T_min_mK": 89.43099595043057,
+      "T_max_mK": 92.51878255576354
+    },
+    {
+      "date": "2025-01-03",
+      "approximate_step_mK": 100.0,
+      "start_local": "2025-01-03T12:06:45+01:00",
+      "end_local": "2025-01-03T15:29:46+01:00",
+      "samples": 204,
+      "duration_min": 203.01666666666668,
+      "T_median_mK": 99.99399710232018,
+      "T_min_mK": 97.16522293737023,
+      "T_max_mK": 100.63463427278333
+    },
+    {
+      "date": "2025-01-03",
+      "approximate_step_mK": 120.0,
+      "start_local": "2025-01-03T15:31:46+01:00",
+      "end_local": "2025-01-03T19:45:48+01:00",
+      "samples": 255,
+      "duration_min": 254.03333333333333,
+      "T_median_mK": 119.99098669103633,
+      "T_min_mK": 117.72010633801597,
+      "T_max_mK": 121.07304077328077
+    },
+    {
+      "date": "2025-01-03",
+      "approximate_step_mK": 140.0,
+      "start_local": "2025-01-03T19:48:48+01:00",
+      "end_local": "2025-01-03T23:59:49+01:00",
+      "samples": 252,
+      "duration_min": 251.01666666666668,
+      "T_median_mK": 139.99570162967396,
+      "T_min_mK": 138.2476697237031,
+      "T_max_mK": 141.34963766617236
+    },
+    {
+      "date": "2025-01-04",
+      "approximate_step_mK": 140.0,
+      "start_local": "2025-01-04T00:00:49+01:00",
+      "end_local": "2025-01-04T01:07:50+01:00",
+      "samples": 68,
+      "duration_min": 67.01666666666667,
+      "T_median_mK": 139.99880132438136,
+      "T_min_mK": 137.75777799942352,
+      "T_max_mK": 140.24075267489638
+    },
+    {
+      "date": "2025-01-04",
+      "approximate_step_mK": 160.0,
+      "start_local": "2025-01-04T01:09:50+01:00",
+      "end_local": "2025-01-04T02:24:50+01:00",
+      "samples": 76,
+      "duration_min": 75.0,
+      "T_median_mK": 159.9618682633823,
+      "T_min_mK": 157.39762061872116,
+      "T_max_mK": 160.31300852563288
+    },
+    {
+      "date": "2025-01-04",
+      "approximate_step_mK": 180.0,
+      "start_local": "2025-01-04T02:25:50+01:00",
+      "end_local": "2025-01-04T11:45:54+01:00",
+      "samples": 561,
+      "duration_min": 560.0666666666667,
+      "T_median_mK": 179.97698715488588,
+      "T_min_mK": 176.49932527247398,
+      "T_max_mK": 181.51118225533554
+    },
+    {
+      "date": "2025-01-04",
+      "approximate_step_mK": 180.0,
+      "start_local": "2025-01-04T11:47:54+01:00",
+      "end_local": "2025-01-04T23:59:58+01:00",
+      "samples": 733,
+      "duration_min": 732.0666666666667,
+      "T_median_mK": 179.98738812045394,
+      "T_min_mK": 179.623643951188,
+      "T_max_mK": 182.33182617393808
+    }
+  ]
+}

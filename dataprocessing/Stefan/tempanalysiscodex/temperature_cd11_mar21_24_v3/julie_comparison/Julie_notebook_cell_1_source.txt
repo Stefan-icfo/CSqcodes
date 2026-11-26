@@ -1,0 +1,103 @@
+# thesis
+import scipy.constants as const
+
+temp_data       = {}
+frequency_array = None
+
+for run_id, temp in zip(run_ids, temperatures):
+    freq, psd = extract_1d(run_id,
+                           data_1d_name="avg_avg_psd_nodrive",
+                           setpoint_name="freq_param",
+                           plot=False)
+
+    if frequency_array is None:
+        frequency_array = freq
+    temp_data.setdefault(temp, []).append(psd)
+
+# ---- Integrate the thermomechanical peak per run -> "area" in W -------------
+area_by_temp = {}
+
+for temp in sorted(temp_data.keys()):
+    area_by_temp[temp] = []
+
+    for psd in temp_data[temp]:
+
+        noise_level = psd.min()
+
+        psd_minus_noise = (
+            psd + noise_level
+            - 2 * np.sqrt(psd) * np.sqrt(noise_level)
+        )
+
+        area = np.trapz(psd_minus_noise, frequency_array)   # W
+        area_by_temp[temp].append(area)
+
+temps      = []
+mean_areas = []
+std_areas  = []
+
+for temp in sorted(area_by_temp.keys()):
+    areas = np.array(area_by_temp[temp])
+    temps.append(temp)
+    mean_areas.append(areas.mean())
+    std_areas.append(areas.std())
+
+temps      = np.array(temps)        # mK
+mean_areas = np.array(mean_areas)   # W
+std_areas  = np.array(std_areas)    # W
+
+# ============================================================================
+# Equipartition calibration:  area [W]  ->  <x^2> [m^2]
+#
+# Same mode as in exportfromdatabase2d_spectra_230626.py:
+#   d = 2.1 nm, L = 860 nm, sin(pi x/L) shape  ->  M = M_NT / 2
+#   f0 = 121 MHz
+#
+# <x^2>(T) = k_B * T / (M * omega_0^2)
+# Slope-only fit (through origin):
+#   a = Sum(T * area) / Sum(T^2)       [W/K]
+#   C = (k_B / (M * omega_0^2)) / a    [m^2 / W]
+# Then <x^2>_meas = C * area.
+# ============================================================================
+M_C   = 12.011 * 1.66053907e-27
+A_hex = 5.2e-20
+d_nt  = 2.1e-9
+L_nt  = 860e-9
+M_eff = 0.5 * (2 * M_C) * (np.pi * d_nt * L_nt / A_hex)
+
+f0      = 121e6
+omega_0 = 2 * np.pi * f0
+
+T_K       = temps * 1e-3                                              # K
+slope_SI  = np.sum(T_K * mean_areas) / np.sum(T_K**2)                 # W/K, forced through origin
+calib     = const.k / (M_eff * omega_0**2 * slope_SI)                 # m^2 / W
+
+x2_meas = mean_areas * calib                                          # m^2
+x2_err  = std_areas  * calib                                          # m^2
+
+# Theory line: <x^2> = k_B T / (M omega^2)
+T_fine_mK = np.linspace(0, temps.max() * 1.05, 200)
+x2_theo   = const.k * (T_fine_mK * 1e-3) / (M_eff * omega_0**2)
+
+plt.figure(figsize=(6, 4))
+plt.errorbar(
+    temps,
+    x2_meas,
+    yerr=x2_err,
+    fmt="k.", markersize=6,
+    capsize=4, elinewidth=1.1, alpha=1,
+    label="Data (calibrated)",
+)
+plt.plot(T_fine_mK, x2_theo, "r-", linewidth=1.2,
+         label=fr"$k_B T / (M\,\omega_0^2)$,  $M$={M_eff:.2e} kg")
+plt.title("Temperature Dependence of Thermomechanical Motion")
+plt.xlabel("Bath temperature (mK)")
+plt.ylabel(r"$\langle x^2 \rangle$  (m$^2$)")
+#plt.legend()
+plt.show()
+
+print(f"Effective mass M:        {M_eff:.3e} kg")
+print(f"Mode frequency f0:       {f0:.3e} Hz")
+print(f"Slope dArea/dT:          {slope_SI:.3e} W/K  (through origin)")
+print(f"Calibration factor C:    {calib:.3e} m^2/W")
+print(f"<x^2> at 100 mK (theory):{const.k * 0.1 / (M_eff * omega_0**2):.3e} m^2")

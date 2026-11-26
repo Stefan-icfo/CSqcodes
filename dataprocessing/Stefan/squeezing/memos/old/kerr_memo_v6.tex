@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{./}}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\usepackage{titlesec}
+\sloppy
+\emergencystretch=3em
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.5em}Duffing/Kerr coefficient from driven satellites:\\
+three datasets with row-by-row verified fits}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\textbf{Scope.} Datasets \#1 (v2 951), \#5 (v5 4) and \#10 (v11 2948), whose satellite fits have been
+inspected row by row and accepted. The remaining datasets are held back: in every case examined the
+tracker was fitting features that are not satellites over part of the drive range, so their previously
+published $K$ values should not be relied on. Following Huber \emph{et al.}, Phys.\ Rev.\ X \textbf{10},
+021066 (2020) [H] and Ochs \emph{et al.}, Phys.\ Rev.\ B \textbf{104}, 155434 (2021) [O].
+
+\section{Method}
+Satellites at $\omega_F\pm\omega_{\mathrm{sat}}$ with [H, Eq.~5]
+$\omega_{\mathrm{sat}}^2=(u-\delta\omega)(3u-\delta\omega)$, $u\equiv3\gamma A^2/8\omega_F=Kn_d$,
+$\delta\omega\equiv\omega_F-\omega_0$, inverted as
+$u=\big[2\delta\omega+\sqrt{\delta\omega^2+3\omega_{\mathrm{sat}}^2}\big]/3$. The phonon number comes
+from equipartition against the dataset's own undriven thermal spectrum,
+$n_d=(P_{\mathrm{tone}}/\mathrm{Area}_{\mathrm{th}})(\bar n+\frac12)$, so $K=u/n_d$ needs no calibration
+constant.
+
+\subsection*{Which rows may be used}
+\textbf{(i) A satellite must be present.} Each row is tested for a significant peak in the tone- and
+thermal-subtracted residual before being fitted; rows without one are not reported. Previously they
+were fitted anyway and returned a spurious $\omega_{\mathrm{sat}}$ from the mode envelope. Where only
+one sideband exists --- the common case here --- a one-sided fit is used and $K$ taken from it.
+
+\textbf{(ii) Resolved and unpinned}, $\omega_{\mathrm{sat}}>3\Gamma_{\mathrm{sat}}$, with rows whose
+$\Gamma_{\mathrm{sat}}$ has converged onto \emph{either} fit bound excluded (the upper bound was not
+previously checked).
+
+\textbf{(iii) $u>0$.} $u=Kn_d$ must be positive for a hardening spring, and inverting [H, Eq.~5] gives
+$u\le0$ whenever $\omega_{\mathrm{sat}}\le|\delta\omega|$ with $\delta\omega<0$. Such a row has no
+solution consistent with the model and is not a measurement of a negative $K$. Applied to all datasets;
+inert where $\delta\omega>0$.
+
+\textbf{(iv) Conditioning (\#10 only).} $du/d\omega_{\mathrm{sat}}=\omega_{\mathrm{sat}}/
+\sqrt{\delta\omega^2+3\omega_{\mathrm{sat}}^2}$, so for $\omega_{\mathrm{sat}}\ll|\delta\omega|$ the
+recovered $u$ is set by the detuning rather than by the satellites. Rows with
+$\omega_{\mathrm{sat}}<3|\delta\omega|$ are dropped for \#10. \textbf{The factor 3 is a judgement, not
+a result from [H] or [O]}, and \S\ref{sec:unc} carries its effect as a systematic. Tried on \#1 it
+changes nothing (all 14 rows pass out to $f=3$), and it is not applied to \#5 (\S\ref{sec:open}).
+
+\textbf{(v) Noise-line lock-on.} A satellite fit that latches onto a fixed spurious line returns the
+same $\omega_{\mathrm{sat}}$ at several different drives while the real backbone moves. In \#10 four
+consecutive rows sat at $\omega_{\mathrm{sat}}=14.99$--$15.00$\,kHz while the drive nearly doubled.
+Being consecutive, they defeat any smooth-curve outlier test --- the fitted curve simply bends to
+follow them --- so they are detected by the repetition itself and removed.
+
+\section{$\Gamma$}
+[H, Eq.~11] identifies the satellite HWHM with the undriven $\Gamma$. The thermal-lineshape fit
+returns a larger value on \#1 and \#5, so for those the thermal spectrum is refitted with $\Gamma$
+pinned to the satellite value ($f_0$, $\beta$, area, floor free) and the tracking repeated.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & $\Gamma$ thermal fit & $\Gamma$ used & source\\
+\midrule
+\#1  & $2.400$\,kHz & $0.470$\,kHz & median of the fitted satellite widths\\
+\#5  & $3.042$\,kHz & $0.450$\,kHz & read off the $\Gamma_{\mathrm{sat}}$ asymptote\\
+\#10 & $0.775$\,kHz & $0.775$\,kHz & thermal fit (satellites agree)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For \#1 the constrained fit is \emph{better} despite one parameter fewer (RSS $3027\to2335$, $-23$\,\%),
+which argues the $2.4$\,kHz was a poor fit rather than the satellites being anomalously narrow.
+
+\textbf{Two caveats.} The median estimator used for \#1 is biased: $\Gamma_{\mathrm{sat}}$ falls
+monotonically with drive and only flattens at the top, so a median over all rows is pulled up by the
+low-drive rows. \#5 uses the asymptote instead, which is the right estimator, and \#1 should be moved
+to it. Also, on \#5 the asymptote is quoted here as $450$\,Hz on the experimenter's reading of the
+figure; the present author reads the last few points nearer $250$--$300$\,Hz. Since
+$\mathrm{Area}_{\mathrm{th}}$ and hence $K$ scale with this choice, it is worth settling.
+
+\section{Results}
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\# & dataset & $T$ (mK) & $f_0$ (MHz) & $\delta\omega$ (kHz) & $\Gamma$ (kHz) & $K$ (Hz) & $K_{\mathrm{th}}$ (Hz)\\
+\midrule
+1  & v2 951   & $33.9$  & $137.976226$ & $+0.784$ & $0.470$ & $2796\pm200$ & $1183$\\
+5  & v5 4     & $34.2$  & $137.982401$ & $+2.599$ & $0.450$ & $585\pm47$   & $1309$\\
+10 & v11 2948 & $156.6$ & $136.782027$ & $-4.022$ & $0.775$ & $91.0\pm4.6$ & $-74$\\
+\bottomrule
+\end{tabular}
+\normalsize
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\# & drive window & rows fitted & rows entering $K$\\
+\midrule
+1  & $250$--$6000\,\mu$V & 18 of 38 & 14\\
+5  & $\ge316\,\mu$V      & 11 of 30 & 7\\
+10 & $\ge500\,\mu$V      & 18 of 41 & 14 resolved $\to$ 11 physical $\to$ \textbf{4}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\#1 and \#5 agree with $K_{\mathrm{th}}$ in sign; \#10 does not, as in earlier versions.
+
+\section{Uncertainties\label{sec:unc}}
+The quoted errors are \emph{not} a full error budget. For \#1 and \#5 they are the row-to-row scatter
+of the accepted rows combined with the fridge-temperature range; for \#10 they additionally carry the
+sensitivity to the conditioning threshold of (iv). None of them contains the calibration systematics
+(the thermal fit's area, $P_{\mathrm{tone}}$, the $\Gamma$ choice).
+
+The threshold sensitivity is the dominant term for \#10 and is worth showing in full, because the
+naive scatter badly understates it:
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$f$ in $\omega_{\mathrm{sat}}>f|\delta\omega|$ & rows & $K$ (Hz) & scatter (Hz)\\
+\midrule
+0 (no cut) & 11 & $55.1$ & $29.8$\\
+1 & 11 & $55.1$ & $29.8$\\
+2 & 5  & $83.4$ & $11.9$\\
+\textbf{3 (used)} & \textbf{4} & \textbf{89.2} & \textbf{2.7}\\
+4 & 4  & $89.2$ & $2.7$\\
+5 & 2  & $91.0$ & $1.6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Note the scatter shrinks monotonically as the cut tightens, from $29.8$ to $1.6$\,Hz: that is a
+measure of how successfully rows were selected for flatness, not of how well $K$ is determined. The
+quoted $\pm4.6$\,Hz takes the systematic as half the spread over $f=2\ldots5$; taken over the whole
+table it would be $\pm18$\,Hz. The narrower reading is used because $f<2$ is where the inversion is
+demonstrably ill-conditioned, but that is a choice.
+
+\section{Open items\label{sec:open}}
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \textbf{(iv) is not applied to \#5.} Its $\omega_{\mathrm{sat}}\approx|\delta\omega|$, so
+essentially all of its rows lie where $u$ is set by the detuning. Applying $f=3$ there would likely
+leave no usable rows. $585\pm47$\,Hz should be read with that in mind.
+\item \textbf{\#1's $\Gamma$ estimator} should be changed from the median to the asymptote, as \#5 now
+uses.
+\item \textbf{Drive windows are hand-set} from inspection of the heatmaps, not derived. They are
+recorded in \texttt{DATASETS} in \texttt{kerr\_fit.py} so they are visible rather than implicit.
+\item \textbf{$K_{\mathrm{th}}$ and the calibration share one fit}: $\mathrm{Area}_{\mathrm{th}}$ (which
+sets $n_d$, hence $K$) and $\beta$ (which gives $K_{\mathrm{th}}$) are parameters of the same thermal
+lineshape fit, so the two routes are not independent and a mis-modelled lineshape moves both together.
+\item \textbf{The higher-order thermal term} (the $\varepsilon^2$ extension and its AIC comparison) has
+not been recomputed against the corrected $\Gamma$ and is omitted rather than carried over stale.
+\end{enumerate}
+
+\clearpage
+\section{Figures}
+Heatmap with tracked satellites, then the six-panel diagnostics. In the $K$-vs-drive panel filled
+points are used for $K$; grey open circles fail condition (iv).
+
+\begin{center}
+\includegraphics[width=0.84\textwidth]{figs_v6/ridge_1_v2_951.png}\\[2pt]
+\includegraphics[width=\textwidth]{figs_v6/kerr_1_v2_951.png}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.84\textwidth]{figs_v6/ridge_5_v5_4.png}\\[2pt]
+\includegraphics[width=\textwidth]{figs_v6/kerr_5_v5_4.png}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.84\textwidth]{figs_v6/ridge_10_v11_2948.png}\\[2pt]
+\includegraphics[width=\textwidth]{figs_v6/kerr_10_v11_2948.png}
+\end{center}
+
+\end{document}

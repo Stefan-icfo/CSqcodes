@@ -1,0 +1,146 @@
+@@@OLD
+\large v34 --- working assumption, to keep or discard later:\\
+@@@NEW
+\large v35 --- working assumption, to keep or discard later:\\
+@@@END
+@@@OLD
+inspected row by row. \textbf{v34 evaluates all of them at an assumed mode temperature of $200$\,mK, with one thermal
+calibration per gate group (box below); every $K$ in Part~II carries this assumption.}
+
+\medskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Changed in v34 (17 November 2026) --- a working assumption, named in the title so that it can be kept or
+@@@NEW
+inspected row by row. \textbf{v34 and v35 evaluate all of them at an assumed mode temperature of $200$\,mK, with one thermal
+calibration per gate group (boxes below); every $K$ in Part~II carries this assumption.}
+
+\medskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Changed in v35 (19 November 2026).} (1) Every satellite heatmap has the drive phonon number $n_d$ on its $y$-axis,
+on the v34 calibration, with the drive at the instrument on the right-hand axis (dataset pages, Fig.~\ref{fig:kf0sat_data}).
+(2) New \S\ref{sec:ndrive}: phonons per drive volt across the gate groups. The force per volt agrees between B and D but
+not within a factor 2 elsewhere: group A (on \#1's calibration) lies $3\times$ below, C $5\times$ above. With one force per
+volt everywhere, the references of B, D and \#3 imply mode temperatures of $60$--$220$\,mK, those of group A's probe-below
+ladders $0.4$--$0.8$\,K, and those of C an impossible $14$--$40$\,mK. (3) New \S\ref{sec:readout}: the foldover traces show a
+linear readout over the whole range the satellite ladders use, so readout nonlinearity does not explain the satellite
+areas. The v34 assumptions and all $K$ values are unchanged.}}
+
+\medskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Changed in v34 (17 November 2026) --- a working assumption, named in the title so that it can be kept or
+@@@END
+@@@OLD
+\section{The linewidth $\Gamma$\label{sec:gamma}}
+@@@NEW
+\section{Phonons per drive volt across the gate groups\label{sec:ndrive}}
+Every satellite heatmap now carries the drive phonon number $n_d$ on its $y$-axis, on the calibration of v34 (mode at
+$200$\,mK, one calibration per gate group), with the drive at the instrument on the right-hand axis. $n_d$ is the pipeline's
+tone power converted with the thermal reference, $n_d=(P_{\rm tone}/\mathrm{Area_{th}})(\bar n+\frac12)$, wherever the tone
+stands out: in every row with fitted satellites, and in the rows next to them where the tone exceeds ten times the floor
+that the lowest three rows show at the drive frequency (a residual of $0.5$--$2$\,pW that does not grow with drive). Below
+that, $n_d$ follows from the ladder's own drive coupling on the low-amplitude branch of the Duffing response,
+$n_d[(Kn_d-\delta\omega)^2+\Gamma^2]=\alpha V^2$; those rows lie below the dotted line on each heatmap, and $n_d$ ranges
+without any row (a jump onto the upper branch, or a mismatch between the two estimates) are left grey. Script:
+\texttt{kerr\_v35/v35\_nd.py}; per-row values in \texttt{kerr\_v35/nd\_rows.csv}.
+
+At equal drive the phonon number itself need not agree between ladders: it depends on how far the drive sits from the
+shifted resonance and on $\Gamma$ (Fig.~\ref{fig:ndrive}a; at $10$\,mV from ${\approx}15$ phonons in group A to ${\approx}700$
+in B, whose line is $3\times$ narrower). What should agree is the force per volt, the drive coupling
+$\alpha=n_d[(u-\delta\omega)^2+\Gamma^2]/V^2$ of \S\ref{sec:onecal}, which depends on neither temperature, linewidth nor
+detuning, only on the gates through the capacitive drive and on the drive line at the mode frequency
+(Fig.~\ref{fig:ndrive}b, Table~\ref{tab:ndrive}).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllrrrl@{}}
+\toprule
+grp & ladders & $g_1$, $g_2$, $g_3$ (V) & $f_0$ (MHz) & $\alpha$ & $\alpha$/median & reference at the median $\alpha$ (mK)\\
+\midrule
+A & \#1, \#3--\#6 & $-1.88$, $-3.00$, $0.6$ & $138.0$ & $16.6$ & $0.31$ & \#1 $650$, \#4 $570$, \#5 $830$, \#6 $410$; \#3 $63$ (cryo.\ $34$)\\
+B & \#7 & $1.0$, $0.3$, $-4.7$ & $151.2$ & $49.7$ & $0.92$ & $220$ (cryo.\ $133$)\\
+C & \#8, \#9 & $0.3$, $-3.725$, $0.3$ & $141.8$ & $268$ & $4.9$ & \#8 $14$, \#9 $40$ (cryo.\ $137$)\\
+D & \#10 & $0.4$, $2.977$, $0.4$ & $136.8$ & $58.8$ & $1.08$ & $185$ (cryo.\ $157$)\\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:ndrive}Drive coupling $\alpha$ (phonons\,kHz$^2$/mV$^2$; median over the rows that set $K^+$) on the v34
+calibration, against the median of the four groups, $54$. Last column: the temperature at which each ladder's own thermal
+reference gives that median $\alpha$ (classically $\alpha\propto T$), i.e.\ the mode temperature that reference would have had if
+the force per volt were the same everywhere.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs_short_v35/nd_vs_drive.png}
+\caption{\label{fig:ndrive}(a) Drive phonon number against drive, all ladders, v34 calibration; points: rows where the tone is
+measured, lines: all rows. (b) Drive coupling of the rows with fitted satellites; band: factor 2 about the median of the four
+gate groups.}
+\end{figure}
+
+By the criterion that the force per volt varies with the gates by at most a factor 2, B and D agree ($\alpha=50$ and $59$),
+group A on \#1's calibration lies $3\times$ below them and group C $5\times$ above. Read the other way round, with $\alpha$ the same
+everywhere, each thermal reference implies the temperature the mode had while it was recorded (last column of
+Table~\ref{tab:ndrive}). B and D then need $185$--$220$\,mK, a little above their cryostat ($133$--$157$\,mK), and \#3's
+reference (probe above the mode) $63$\,mK, just above $34$\,mK: all three plausible. The probe-below references of group A
+would need $0.4$--$0.8$\,K, and C's $14$--$40$\,mK, below its $137$\,mK cryostat, which no thermal mode can be. Under this
+criterion group A's probe-below references are hot, as \S\ref{sec:onecal} allowed on \#3's calibration, and in C either the
+references miss most of the thermal motion or the drive couples $5\times$ more strongly at its gates than elsewhere. If $\alpha$
+were the same everywhere (the median, $54$), $K^+=c/\alpha$ would be $114$--$144$\,Hz in group A, $8.8$\,Hz in B, $260$ and
+$720$\,Hz in C (\#9, \#8) and $83$\,Hz in D. Two things can legitimately move $\alpha$ between groups: the DC voltage on the gate
+that carries the drive (not identified here), and the drive line's transfer at $137$--$151$\,MHz.
+
+\section{Readout linearity from the foldover traces\label{sec:readout}}
+In B--D both satellites carry more area than [H] predicts from the thermal reference, the weak one $5$--$18\times$, the strong
+one $1.4$--$3\times$ (\texttt{kerr\_v34/sat\_abs.py}). A nonlinear readout would mix the strong satellite into the weak one's
+position, so it is tested here. On the backbone of a foldover sweep the frequency pull $f_{pk}-f_0=Kn$ measures the squared
+amplitude without any readout, so $V_{pk}/\sqrt{f_{pk}-f_0}$ is the readout gain: constant while the charge sensor responds
+linearly, falling once it compresses. The foldover ladders at the satellite ladders' gates and probe ($20$\,mV) give
+(Fig.~\ref{fig:readout}; \texttt{kerr\_v35/fold\_readout.py} on the traces of \texttt{foldover\_fit.py}):
+\begin{itemize}\itemsep0pt
+\item D (48 traces, sensor gate $0.6$\,mV from the ladder's): gain $0.83$--$1.06$ up to a pull of $107$\,kHz, four times the
+$27$\,kHz the satellites of \#10 reach.
+\item B (sensor gate within $50\,\mu$V): $0.91$--$1.03$ up to $66$\,kHz, six times \#7's $11$\,kHz; compressed to $0.5$ only at
+$590$\,kHz.
+\item C (sensor gate $0.15$\,mV off): no monotonic trend ($0.8$--$1.5$) up to $140$\,kHz, beyond \#8's and \#9's $79$\,kHz.
+\item A: five traces, all at pulls of $30$--$240$\,kHz, above the satellites' $\le8$\,kHz: undetermined.
+\end{itemize}
+Within each satellite ladder the drive coupling stays flat with drive (log slope of $\alpha$ against $V$ between $-0.16$ and
+$+0.34$, where a compressing readout would make it fall at the top). The satellite ladders therefore stay in the linear
+readout regime, and readout nonlinearity does not explain the excess of the weak satellite.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figs_short_v35/fold_readout.png}
+\caption{\label{fig:readout}Readout gain $V_{pk}/\sqrt{f_{pk}-f_0}$ of the foldover traces against the backbone pull, relative to
+the lowest $40\,\%$ of the pulls; dotted: $20\,\%$ compression. Grey: the pull $u$ of the satellite rows that set $K^+$ at the
+same gates.}
+\end{figure}
+
+\section{The linewidth $\Gamma$\label{sec:gamma}}
+@@@END
+@@@OLD
+\newcommand{\kp}[3][0.49]{\begin{minipage}[t]{#1\textwidth}\centering\IfFileExists{figs_short_v33/#2}{\includegraphics[width=\textwidth]{figs_short_v33/#2}}{\includegraphics[width=\textwidth]{figs_short_v23/#2}}\\[-2pt]{\footnotesize #3}\end{minipage}}
+@@@NEW
+\newcommand{\kp}[3][0.49]{\begin{minipage}[t]{#1\textwidth}\centering\IfFileExists{figs_short_v35/#2}{\includegraphics[width=\textwidth]{figs_short_v35/#2}}{\IfFileExists{figs_short_v33/#2}{\includegraphics[width=\textwidth]{figs_short_v33/#2}}{\includegraphics[width=\textwidth]{figs_short_v23/#2}}}\\[-2pt]{\footnotesize #3}\end{minipage}}
+@@@END
+@@@OLD
+satellites; $K^+$ at $200$\,mK on one calibration per gate group (v34).}
+@@@NEW
+satellites; $K^+$ at $200$\,mK on one calibration per gate group (v34); $y$-axis: drive phonon number $n_d$ (v35,
+\S\ref{sec:ndrive}).}
+@@@END
+@@@OLD
+dashed line the single row of the left-hand one. Then six panels
+@@@NEW
+dashed line the single row of the left-hand one. Since v35 the heatmap's $y$-axis is the drive phonon number $n_d$
+(\S\ref{sec:ndrive}), with the drive at the instrument on the right-hand axis; rows below the dotted line take $n_d$ from the
+drive coupling, and grey bands are $n_d$ ranges without a row. Then six panels
+@@@END
+@@@OLD
+\newcommand{\vimg}[2]{\IfFileExists{figs_short_v34/#2}{\includegraphics[width=#1]{figs_short_v34/#2}}{%
+@@@NEW
+\newcommand{\vimg}[2]{\IfFileExists{figs_short_v35/#2}{\includegraphics[width=#1]{figs_short_v35/#2}}{%
+\IfFileExists{figs_short_v34/#2}{\includegraphics[width=#1]{figs_short_v34/#2}}{%
+@@@END
+@@@OLD
+\IfFileExists{figs_short_v23/#2}{\includegraphics[width=#1]{figs_short_v23/#2}}{}}}}
+@@@NEW
+\IfFileExists{figs_short_v23/#2}{\includegraphics[width=#1]{figs_short_v23/#2}}{}}}}}
+@@@END

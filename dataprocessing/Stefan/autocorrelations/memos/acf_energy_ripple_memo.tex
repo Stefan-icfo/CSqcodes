@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2cm]{geometry}\usepackage{amsmath,amssymb,graphicx,hyperref,booktabs}
+\graphicspath{{../}}
+\title{The 1.7 kHz ripple in the energy autocorrelation}
+\author{}\date{30 November 2026}
+\begin{document}\maketitle\vspace{-1.2cm}
+
+\section*{1. The problem}
+The energy ACF $\langle E(t)E(t+\tau)\rangle/\langle E\rangle^2$, $E=x^2+y^2$, of v3 380--385 (34\,mK, \texttt{acf\_energy\_raw.py})
+carries an undamped oscillation at $1716.6$\,Hz (period $0.583$\,ms) of amplitude $\pm0.05$, the same in $x^2$, $y^2$ and $E$,
+out to any lag. It is not a tone and not the mode:
+\begin{itemize}
+\item Demod 4 delivers $109863.28/64=1716.6$\,Sa/s. The trace is stored at 110\,kSa/s (220\,kSa/s for run 380), so 63 of every
+64 points are filled in between true samples.
+\item The PSD of $x+iy$ has nulls at every multiple of 1716.6\,Hz, with image lobes between them (Fig.~\ref{fig:psd}, left):
+the transfer function of samples at 1716.6\,Sa/s that are interpolated.
+\item The variance of $z$ depends on the phase of the sample clock (Fig.~\ref{fig:psd}, right): $1.48\times$ the mean at the true sample,
+$0.75\times$ midway. A filled-in point is roughly an average of two neighbours $0.58$\,ms apart, which are mostly
+uncorrelated, so its variance is smaller.
+\end{itemize}
+Because $\langle E\rangle$ itself is periodic in the clock, $\langle E(t)E(t+\tau)\rangle$ contains $\cos(2\pi\cdot1716.6\,\mathrm{Hz}\,\tau)$
+that never decays. Also, everything in the ACF between $0$ and $0.58$\,ms is set by how the points were filled in, not by the mode.
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{acf_energy_ripple_psd.png}
+\caption{v3 381--385. Left: PSD of $x+iy$, red lines at multiples of 1716.6\,Hz. Right: $\langle|\delta z|^2\rangle$ against the
+phase of the 1716.6\,Hz sample clock, per burst.}\label{fig:psd}\end{figure}
+
+\section*{2. Option 1: divide out the clock-phase variance (v3 380--385)}
+Per burst, $\delta z$ is divided by $\sqrt{p(\phi)}$, with $p(\phi)$ the variance profile of Fig.~\ref{fig:psd}; then the ACF
+and its Gaussian (Isserlis) prediction are formed as before (\texttt{acf\_energy\_ripple.py}).
+\begin{center}\begin{tabular}{lccc}\toprule
+ & $g(0)$ & residual beyond 1.5\,ms (rms) & exp fit $\Gamma_E=1/4\pi\tau_E$ \\\midrule
+as stored & 2.105 & 0.033 & 303\,Hz \\
+variance divided out & 2.005 & 0.003 & 271\,Hz \\
+true samples only & 2.003 & 0.004 & --- \\\bottomrule\end{tabular}\end{center}
+The ripple is gone (Fig.~\ref{fig:acf}), and $g(0)$ moves to the thermal value 2. The corrected ACF follows the Gaussian
+prediction from the field ACF at all lags, apart from a bump of $+0.03$ near $0.5$\,ms; it is not exponential (flat top, then
+a steeper fall), so the exp fit is only indicative. \textbf{Caveat:} this cleans the plot but adds no information. Below
+$0.58$\,ms the curve is still made of filled-in points, and the true samples (orange) show nothing but $g(0)=2$ and $g=1$ from
+the first lag on.
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{acf_energy_ripple_acf.png}
+\caption{v3 380--385. Left: energy ACF as stored (grey), with the clock-phase variance divided out (blue), its Gaussian
+prediction (dotted), and the true samples only (orange). Right: data minus Gaussian prediction.}\label{fig:acf}\end{figure}
+
+\subsection*{Why the corrected ACF is not exponential}
+\begin{figure}[h]\centering\includegraphics[width=0.55\textwidth]{acf_energy_clean.png}
+\caption{v3 380--385, energy ACF with the clock-phase variance divided out (the blue curve of Fig.~\ref{fig:acf}).}\label{fig:clean}\end{figure}
+\textbf{Not the lock-in filter.} The snapshot gives demod 4 a time constant of 162\,ns (3rd order), a bandwidth of
+$\sim$1\,MHz, which does nothing on ms scales. Any filter slow enough to shape the curve would also correlate neighbouring
+true samples, and it does not: the field correlation between true samples is $|\rho_k|\approx0.035$ for every $k\geq1$,
+which is the estimator floor.
+
+\textbf{The interpolation sets the shape.} Take a Gaussian field sampled every $\Delta=0.583$\,ms with correlation
+$\rho_k$, linearly interpolated, variance divided out per clock phase. Then $g_E(\tau)=1+\langle c(t,t+\tau)^2\rangle_t$, where
+$c$ is the overlap of the two triangular interpolation weights. For uncorrelated true samples ($\rho_k=0$, $k\ge1$), this
+has a flat top (zero slope at $\tau=0$), falls through 1.5 near $0.3$\,ms, and reaches 1 exactly at $2\Delta=1.17$\,ms, with
+no free parameter. This matches the data to rms $0.002$ over 0--3\,ms (Fig.~\ref{fig:shape}, green). An exponential
+field with $\tau_q=0.37$\,ms ($\Gamma=427$\,Hz, $\rho_1=0.21$), interpolated the same way, does not (red; rms $0.039$,
+too slow by up to $0.12$ at 0.5\,ms).
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{acf_energy_shape.png}
+\caption{Left: corrected v3 energy ACF (blue) and the model of a linearly interpolated Gaussian field, for uncorrelated true
+samples (green), the measured true-sample correlations (black), and an exponential field with $\tau_q=0.37$\,ms (red).
+Grey lines: multiples of $\Delta$. Right: data minus model. Script \texttt{acf\_energy\_shape.py}.}\label{fig:shape}\end{figure}
+
+\section*{3. Option 2: data recorded at a higher true rate}
+\begin{itemize}
+\item \textbf{v23 55--155} (175\,mK, 7 gate steps $\times$ 5 runs, \texttt{acf\_v23.py}): demod 3 runs at 109863\,Sa/s, the
+stored rate, so every point is a true sample (9\,$\mu$s). The line is at $-0.6$ to $-1.0$\,kHz with
+$\Gamma=600$--$950$\,Hz. Band-limited around the line ($-0.9\pm3$\,kHz), the energy ACF falls from 2 to
+$\approx1$ within $\approx0.2$\,ms exactly as the Gaussian prediction does, with no ripple (Fig.~\ref{fig:v23}, left). The
+mode is only half of the band-limited power ($\beta\approx0.5$), so part of this fast fall is the filtered background. From
+$\approx0.1$\,ms on, the data rise above the prediction, to $+0.035$ by 0.4\,ms in steps 1 and 7, $+0.013$ in step 5 and
+$+0.005$ in step 3 (right): the onset of the slow excess, $\tau_E\approx2.2$\,ms ($\Gamma_E\approx36$\,Hz), found before in
+steps 1 and 7 (\texttt{acf\_v23.py}). Step 4 has no line.
+\item \textbf{v8 1808--1811} (137\,mK, demod at osc0): demod 4 at 13.7\,kSa/s, stored at 110\,kSa/s, so again filled in
+($8\times$). The true spacing, 73\,$\mu$s, is about the energy decay time of this broad line ($\Gamma\approx4$\,kHz),
+so the short-time shape is not resolved here either.
+\end{itemize}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{acf_v23_short.png}
+\caption{v23, steps 1, 3, 5, 7 (5 runs each), $z$ band-limited to $-0.9\pm3$\,kHz before squaring. Left: energy ACF (dots)
+and Gaussian prediction (dotted). Right: data minus prediction. Script \texttt{acf\_v23\_short.py}.}\label{fig:v23}\end{figure}
+
+\section*{4. Summary}
+The ripple is an artefact of the sample rate: demod 4 records at 1716.6\,Sa/s and the trace is filled in between. Dividing out
+the clock-phase variance removes it; the cleaned v3 ACF follows the Gaussian prediction. The v3 data cannot show the energy
+decay below $0.58$\,ms. Of the existing data, only v23 (true 110\,kSa/s) resolves it: there the fast decay follows the Gaussian
+prediction, and a small slow excess (up to 3.5\%) builds up over the first 0.4\,ms. A v3-like measurement with demod 4 at $\gtrsim20$\,kSa/s would settle it
+at the v3 working point.
+\end{document}

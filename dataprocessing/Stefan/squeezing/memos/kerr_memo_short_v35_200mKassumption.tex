@@ -52,8 +52,8 @@ inspected row by row. \textbf{v34 and v35 evaluate all of them at an assumed mod
 calibration per gate group (boxes below); every $K$ in Part~II carries this assumption.}
 
 \medskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
-\textbf{Changed in v35 (19 November 2026).} (1) Every satellite heatmap has the drive phonon number $n_d$ on its $y$-axis,
-on the v34 calibration, with the drive at the instrument on the right-hand axis (dataset pages, Fig.~\ref{fig:kf0sat_data}).
+\textbf{Changed in v35 (19 November 2026).} (1) Every satellite heatmap shows the drive phonon number $n_d$ on its right-hand axis,
+on the v34 calibration, against the drive at the instrument on the log $y$-axis (dataset pages, Fig.~\ref{fig:kf0sat_data}).
 (2) New \S\ref{sec:ndrive}: phonons per drive volt across the gate groups. The force per volt agrees between B and D but
 not within a factor 2 elsewhere: group A (on \#1's calibration) lies $3\times$ below, C $5\times$ above. With one force per
 volt everywhere, the references of B, D and \#3 imply mode temperatures of $60$--$220$\,mK, those of group A's probe-below
@@ -575,8 +575,8 @@ $0.17$ for group A at $34$\,mK, $0.67$--$0.70$ for \texttt{v8} at $133$--$139$\,
 satellite values quoted there from v33 ($50$\,mK) take $\times0.25$ and the factors $\alpha_i/\alpha_1$ above.
 
 \section{Phonons per drive volt across the gate groups\label{sec:ndrive}}
-Every satellite heatmap now carries the drive phonon number $n_d$ on its $y$-axis, on the calibration of v34 (mode at
-$200$\,mK, one calibration per gate group), with the drive at the instrument on the right-hand axis. $n_d$ is the pipeline's
+Every satellite heatmap now carries the drive phonon number $n_d$ on its right-hand axis, on the calibration of v34 (mode at
+$200$\,mK, one calibration per gate group), against the drive at the instrument on the log $y$-axis; $n_d$ is not a power of the drive (about $V^2$ below the satellites, $V^{2/3}$ among them), so its ticks are unevenly spaced. $n_d$ is the pipeline's
 tone power converted with the thermal reference, $n_d=(P_{\rm tone}/\mathrm{Area_{th}})(\bar n+\frac12)$, wherever the tone
 stands out: in every row with fitted satellites, and in the rows next to them where the tone exceeds ten times the floor
 that the lowest three rows show at the drive frequency (a residual of $0.5$--$2$\,pW that does not grow with drive). Below
@@ -1208,9 +1208,9 @@ Per dataset, one page. At the top, the heatmap with tracked satellites (cyan $-\
 green $+\omega_j$) and its colour scale in fW/Hz, the bar's arrow marking where the scale saturates
 at the $99.5$th percentile so that the drive tone does not flatten everything else; the dashed white
 band marks the drive rows averaged in the right-hand panel at the foot of the page, and the
-dashed line the single row of the left-hand one. Since v35 the heatmap's $y$-axis is the drive phonon number $n_d$
-(\S\ref{sec:ndrive}), with the drive at the instrument on the right-hand axis; rows below the dotted line take $n_d$ from the
-drive coupling, and grey bands are $n_d$ ranges without a row. Then six panels
+dashed line the single row of the left-hand one. Since v35 the heatmap carries the drive phonon number $n_d$ on its right-hand axis
+(\S\ref{sec:ndrive}), the $y$-axis being the drive at the instrument; rows below the dotted line take $n_d$ from the
+drive coupling, and grey bands are drive ranges without a row. Then six panels
 --- $P_{\mathrm{tone}}$ vs drive; $K$ per row --- filled = used, grey open = excluded because the error
 on $K$ there is large ($\omega_j<3|\delta\omega|$, \S\ref{sec:unc}), red $\times$ = no solution
 ($\omega_j<|\delta\omega|$) --- with the mean, and the softening root $K^-$ where $K_{\mathrm{th}}$

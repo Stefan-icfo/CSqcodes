@@ -4,7 +4,7 @@ thermal calibration per gate group; workspace kerr_v34/).  n_d = P_tone/Area_th 
 is measured: above 10x the noise and 10x the floor the lowest three rows show at the drive frequency (a residual that does not
 grow with drive), and above 3x the thermal power in its own window.  Other rows: the Duffing steady state with the
 ladder's own drive coupling, n[(Kn - dw)^2 + G^2] = alpha V^2, low-amplitude branch.  Writes nd_rows.csv, ridge_<label>.png
-(heatmap on an n_d axis, drive at the instrument on the right) and nd_vs_drive.png; prints the drive coupling per ladder."""
+(heatmap on a drive axis, n_d on the right) and nd_vs_drive.png; prints the drive coupling per ladder."""
 import os, sys, re, json, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -73,8 +73,8 @@ for d in K.DATASETS:
         rows_out.append(dict(label=lab, group=grp, drive_mV=drives[k] / 1e3, P_tone_fW=P[k], sigma_fW=sg[k], measured=bool(ok[k]),
                              n_d=nd[k], u_kHz=u[k], alpha=alpha[k], in_K_mean=bool(inK[k])))
 
-    # heatmap on an n_d axis: rows sorted by n_d, frequency block-averaged to ~1200 columns as kerr_fit.plot_ridge
-    o = np.argsort(nd); ly = np.log10(nd[o])
+    # heatmap on a log drive axis, n_d on the right: frequency block-averaged to ~1200 columns as kerr_fit.plot_ridge
+    Vm = drives / 1e3; o = np.argsort(Vm); ly = np.log10(Vm[o])
     z = raw[o] * 1e15; kk = max(1, z.shape[1] // 1200); n = z.shape[1] // kk * kk
     z = z[:, :n].reshape(z.shape[0], -1, kk).mean(2); xc = ((x - fF) * 1e3)[:n].reshape(-1, kk).mean(1)
     xe = np.r_[xc[0] - (xc[1] - xc[0]) / 2, (xc[1:] + xc[:-1]) / 2, xc[-1] + (xc[-1] - xc[-2]) / 2]
@@ -92,7 +92,7 @@ for d in K.DATASETS:
     ax.set_yscale("log"); ax.yaxis.set_major_formatter(fmt); ax.yaxis.set_minor_formatter(NullFormatter())
     fig.colorbar(im, ax=ax, pad=0.09, extend="max").set_label("PSD (fW/Hz)")
     j = {round(v): k for k, v in enumerate(drives)}
-    fr = rr[rr.wsat_kHz > 0]; y = np.array([nd[j[round(v)]] for v in fr.drive_uV])
+    fr = rr[rr.wsat_kHz > 0]; y = fr.drive_uV.values / 1e3
     lo, hi, one = (fr.I_minus_fW > 0).values, (fr.I_plus_fW > 0).values, (fr.n_sidebands == 1).values
     ax.plot(-fr.wsat_kHz[lo], y[lo], ".", ms=5, color="cyan", label=r"fitted $-\omega_j$")
     ax.plot(fr.wsat_kHz[hi], y[hi], ".", ms=5, color="lime", label=r"fitted $+\omega_j$")
@@ -100,19 +100,21 @@ for d in K.DATASETS:
         ax.plot(np.where(fr.I_plus_fW > 0, fr.wsat_kHz, -fr.wsat_kHz)[one], y[one], "o", ms=9, mfc="none", mec="white", mew=.8, label="one-sided fit")
     st = STACK.get(lab) or {}
     for i, dv in enumerate(sorted(st.get("band") or [])):
-        ax.plot([xe[0], xe[0] + 0.05 * (xe[-1] - xe[0])], [nd[j[round(dv)]]] * 2, "-", color="w", lw=2, alpha=0.9,
+        ax.plot([xe[0], xe[0] + 0.05 * (xe[-1] - xe[0])], [dv / 1e3] * 2, "-", color="w", lw=2, alpha=0.9,
                 label="rows averaged, right panel (%d)" % len(st["band"]) if not i else None)
     if st.get("row"):
-        ax.axhline(nd[j[round(st["row"])]], color="w", lw=1.1, alpha=0.9, ls="--", label="single row, left panel (%.0f uV)" % st["row"])
+        ax.axhline(st["row"] / 1e3, color="w", lw=1.1, alpha=0.9, ls="--", label="single row, left panel (%.0f uV)" % st["row"])
     if first > 0:
-        ax.axhline(np.sqrt(nd[first - 1] * nd[first]), color="0.8", lw=1, ls=":", label="below: tone not resolved, $n_d$ from the drive coupling")
-    ax.set(xlabel="f - fF (kHz)", ylabel="drive phonon number $n_d$", ylim=(10 ** e[0], 10 ** e[-1]),
+        ax.axhline(np.sqrt(Vm[first - 1] * Vm[first]), color="0.8", lw=1, ls=":", label="below: tone not resolved, $n_d$ from the drive coupling")
+    ax.set(xlabel="f - fF (kHz)", ylabel="drive at the instrument (mV)", ylim=(10 ** e[0], 10 ** e[-1]),
            title="%s  heatmap + tracked satellites  (%d of %d rows fitted)\n$n_d$ at 200 mK assumed (cryostat %.0f mK), %s" % (
                lab, len(rr), len(drives), Tc, "group A on #1's calibration" if grp == "A" else "group C on #9's calibration" if grp == "C" else "own reference"))
     ax.legend(loc="lower right", fontsize=9, framealpha=.6)
     a2 = ax.twinx(); a2.set_yscale("log"); a2.set_ylim(ax.get_ylim()); a2.yaxis.set_minor_formatter(NullFormatter())
-    tk = sorted({int(np.argmin(abs(np.log(drives / 1e3 / t)))) for t in (0.05, 0.1, 0.3, 1, 3, 10, 30, 70) if drives.min() / 1e3 <= t * 1.3 and t <= drives.max() / 1e3 * 1.3})
-    a2.set_yticks([nd[t] for t in tk]); a2.set_yticklabels(["%.2g" % (drives[t] / 1e3) for t in tk]); a2.set_ylabel("drive at the instrument (mV)")
+    ln = np.log10(np.maximum.accumulate(nd[o]))                    # n_d(V), monotonic in V
+    tk = [t for d in range(-4, 4) for t in (10.0 ** d, 3 * 10.0 ** d) if nd.min() <= t <= nd.max()]
+    a2.set_yticks(10 ** np.interp(np.log10(tk), ln, ly)); a2.set_yticklabels(["%g" % t for t in tk])
+    a2.set_ylabel("drive phonon number $n_d$ (from the drive at that row)")
     fig.tight_layout(); fig.savefig(os.path.join(W, "ridge_%s.png" % lab.replace(" ", "_")), dpi=140); plt.close(fig)
 pd.DataFrame(rows_out).to_csv(os.path.join(W, "nd_rows.csv"), index=False)
 

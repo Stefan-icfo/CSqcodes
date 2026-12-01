@@ -45,6 +45,17 @@ if V32:
 T200 = not V32 and (os.environ.get("KERR_T200") == "1" or "t200" in sys.argv)
 if T200:
     HERE = os.path.join(SQ, "kerr_v34"); FIGS, ROWS = HERE, os.path.join(HERE, "rowdata")
+# "dk" (argument, or env KERR_DK=1): undriven line with the full Dykman-Krivoglaz shape (valid at any R; formula memo of
+# 26 Nov 2026, Eqs. 1.5/1.7, as dk_compare.py) instead of the quasistatic superposition [G Eq. 4].  With t200: kerr_v36/.
+DK = os.environ.get("KERR_DK") == "1" or "dk" in sys.argv
+_DKFLAG = [DK]                                   # what the thermal line shape currently uses (run_all toggles it)
+if DK and T200:
+    HERE = os.path.join(SQ, "kerr_v36"); FIGS, ROWS = HERE, os.path.join(HERE, "rowdata")
+# "dkover" (with t200, not dk): v34 unchanged, plus the DK fit (same Gamma setting, eta <= 40) drawn on the thermal panel.
+# Reads and writes kerr_v37/ (cal_groups.json, higher_params.json copied from kerr_v34/).
+DKOVER = T200 and not DK and "dkover" in sys.argv
+if DKOVER:
+    HERE = os.path.join(SQ, "kerr_v37"); FIGS, ROWS = HERE, os.path.join(HERE, "rowdata")
 
 # (label, db, bg, drive ids, thermal run, gate group)
 # opts: {"method": "legacy"|"detect", ...}.  legacy = the original tracker; detect = detection-gated
@@ -201,7 +212,22 @@ def _lor(d, g, A):
     return A * g * g / (g * g + d * d)
 
 
+_DS, _NS = 0.01, 2 ** 15                         # DK kernel grid in s = Gamma t; z = (f - f0)/Gamma up to +-314
+_S = np.arange(_NS) * _DS; _WS = np.ones(_NS); _WS[0] = 0.5
+_ZG = np.fft.fftshift(np.fft.fftfreq(_NS, _DS)) * 2 * np.pi
+
+
+def _dk_shape(z, alpha):
+    """Re int_0^inf R(s) e^{izs} ds / pi, R = 4e^{(1-2a)s}/[(1+b)+(1-b)e^{-2as}]^2, a = sqrt(1+4i alpha), b = (1+2i alpha)/a:
+    the formula memo's Eq. (1.7) (complex conjugate, same real part); area 1 in z, alpha = eta/2 = K(nbar+1/2)/2Gamma"""
+    a = np.sqrt(1 + 4j * alpha); b = (1 + 2j * alpha) / a
+    g = 4 * np.exp((1 - 2 * a) * _S) / ((1 + b) + (1 - b) * np.exp(-2 * a * _S)) ** 2
+    return np.interp(z, _ZG, np.fft.fftshift((_NS * np.fft.ifft(g * _WS)).real) * _DS / np.pi)
+
+
 def _kerr_scaled(df_kHz, df0, G_kHz, eta, A_fWkHz, floor_fW):
+    if _DKFLAG[0]:
+        return floor_fW + A_fWkHz * _dk_shape((df_kHz - df0) / G_kHz, eta / 2) / G_kHz
     beta_kHz = eta * G_kHz
     d = df_kHz[:, None] - (df0 + beta_kHz * _EPS_GRID)[None, :]
     lor = (G_kHz / np.pi) / (d * d + G_kHz * G_kHz)
@@ -299,7 +325,7 @@ def fit_thermal_kerr_cached(tag, freq_MHz, psd_WHz, **kw):
     settings -- never on the drive window or the validity cuts.  Keyed on the spectrum itself so a
     stale cache cannot survive a change of thermal run."""
     freq_MHz, psd_WHz = th_bin(tag, freq_MHz, psd_WHz)
-    key ="%s_%s_%s" % (tag, hashlib.md5(psd_WHz.tobytes()).hexdigest()[:12],
+    key ="%s%s_%s_%s" % (tag, "_dk" if _DKFLAG[0] else "", hashlib.md5(psd_WHz.tobytes()).hexdigest()[:12],
                         "_".join("%s=%s" % kv for kv in sorted(kw.items())))
     f = os.path.join(CACHE, "th_%s.pkl" % key)
     if os.path.exists(f):
@@ -953,6 +979,8 @@ def run_all(only=None, no_gamma_sub=False):
       T_mid = 0.5 * (T_lo + T_hi)
       rT = T_mid / max(T_mid, T_MIN); T_mid = max(T_mid, T_MIN)   # mode-temperature floor ("t50")
 
+      _DKFLAG[0] = False                            # dk: satellite tracking on the quasistatic fit, as v34
+      gfix = None
       th = fit_thermal_kerr_cached(label, x_th, y_th, **FKW)
       f0_MHz, Gamma_kHz = th["f0"] / 1e6, th["Gamma"] / 1e3
       nbar = 1.0 / (np.expm1(h * th["f0"] / (kB * T_mid)))
@@ -994,6 +1022,7 @@ def run_all(only=None, no_gamma_sub=False):
       if opts.get("gamma_fix_kHz"):
           print("  Gamma: thermal fit %.3f kHz -> fixed at %.3f kHz (Gamma_sat asymptote)"
                 % (Gamma_kHz, opts["gamma_fix_kHz"]))
+          gfix = opts["gamma_fix_kHz"]
           th = fit_thermal_kerr_cached(label, x_th, y_th, G_fix_kHz=opts["gamma_fix_kHz"], **FKW)
           f0_MHz, Gamma_kHz = th["f0"] / 1e6, th["Gamma"] / 1e3
           K_th_hz = th["beta"] * h * th["f0"] / (kB * T_mid)
@@ -1019,6 +1048,7 @@ def run_all(only=None, no_gamma_sub=False):
                   G_sat_kHz = float(np.median(good))
               print("  Gamma: thermal fit %.3f kHz -> satellites %.3f kHz; refitting thermal with it fixed"
                     % (Gamma_kHz, G_sat_kHz))
+              gfix = G_sat_kHz
               th = fit_thermal_kerr_cached(label, x_th, y_th, G_fix_kHz=G_sat_kHz, **FKW)
               f0_MHz, Gamma_kHz = th["f0"] / 1e6, th["Gamma"] / 1e3
               K_th_hz = th["beta"] * h * th["f0"] / (kB * T_mid)
@@ -1039,6 +1069,13 @@ def run_all(only=None, no_gamma_sub=False):
                                  drive_min_uV=opts.get("drive_min_uV"), drive_max_uV=opts.get("drive_max_uV"),
                                  excl_kHz=opts.get("excl_kHz"),
                                  pick_by=opts.get("pick_by", "proximity"), pick_tol=opts.get("pick_tol", 0.4))
+      if DK:                                       # tracking above on the quasistatic fit; f0, Gamma, beta, area now DK
+          Gamma_trk, _DKFLAG[0] = Gamma_kHz, True
+          th = fit_thermal_kerr_cached(label, x_th, y_th, eta_max=40.0, seeds=(-10, -5, -2.5, -1.5, -0.8, -0.3, 0.0, 0.3, 0.8, 1.5, 2.5, 5, 10, 20, 30), **({"G_fix_kHz": gfix} if gfix else {}), **FKW)
+          f0_MHz, Gamma_kHz = th["f0"] / 1e6, th["Gamma"] / 1e3
+          nbar = 1.0 / (np.expm1(h * th["f0"] / (kB * T_mid)))
+          K_th_hz = th["beta"] * h * th["f0"] / (kB * T_mid)
+          delta_omega_kHz = (fF_MHz - f0_MHz) * 1e3
       plot_ridge(label, x, spec_raw, drives, fF_MHz, rows)
       plot_row_fits(label, x, spec, drives, fF_MHz, gtone_kHz, rows)
       mid_off_kHz = symmetry_check(x, spec, drives, fF_MHz, gtone_kHz, Gamma_kHz)
@@ -1075,8 +1112,9 @@ def run_all(only=None, no_gamma_sub=False):
       # Gsat pinned at its own lower bound (ridge_track: Gamma_bare_kHz*0.1) means the optimizer wanted
       # an even narrower width and got stopped by the wall - not a real fit, and it inflates K since a
       # too-small Gsat masquerades as a well-resolved satellite. Exclude these rows outright.
-      gs_hi_bound = Gamma_kHz * 20 + gtone_kHz * 20
-      pinned = (Gsat < Gamma_kHz * 0.15) | (Gsat > 0.98 * gs_hi_bound)
+      G_trk = Gamma_trk if DK else Gamma_kHz      # dk: the pinning cut stays on the tracking Gamma (same rows)
+      gs_hi_bound = G_trk * 20 + gtone_kHz * 20
+      pinned = (Gsat < G_trk * 0.15) | (Gsat > 0.98 * gs_hi_bound)
       smooth_ok = np.ones_like(wsat, bool)
       if opts.get("wsat_smooth_mad"):
           lw, ld = np.log(np.clip(wsat, 1e-9, None)), np.log(drv)
@@ -1262,11 +1300,24 @@ def run_all(only=None, no_gamma_sub=False):
       ff = np.linspace(xf.min(), xf.max(), 4000)
       c1 = _kerr_scaled(ff + df0_k, *th["popt_scaled"])
       axs[1, 1].plot(xf, y_th * 1e15, ".", ms=2)
-      axs[1, 1].plot(ff, c1, "-")
+      axs[1, 1].plot(ff, c1, "-", label="quasistatic")
       axs[1, 1].set_title("thermal spectrum + Kerr fit"); axs[1, 1].set_xlabel("f - f0 (kHz)"); axs[1, 1].set_ylabel("fW/Hz")
       # Gamma alongside K_th here only: it is the width this lineshape was fitted with, so it belongs
       # with the one-parameter result.  The higher-order panel uses the same Gamma and does not repeat it.
-      _stamp(axs[1, 1], "K_th = %s Hz\n$\\Gamma$ = %.0f Hz" % (_kfmt(K_th_hz), Gamma_kHz * 1e3))
+      if DKOVER:                                   # same spectrum, window, weights and Gamma setting; f - f0 of the quasistatic fit
+          _DKFLAG[0] = True
+          td = fit_thermal_kerr_cached(label, x_th, y_th, eta_max=40.0, seeds=(-10, -5, -2.5, -1.5, -0.8, -0.3, 0.0, 0.3, 0.8,
+                                       1.5, 2.5, 5, 10, 20, 30), **({"G_fix_kHz": gfix} if gfix else {}), **FKW)
+          Kd = td["beta"] * h * td["f0"] / (kB * T_mid) * s_cal
+          axs[1, 1].plot(ff, _kerr_scaled(ff + df0_k + (th["pivot"] - td["pivot"]) / 1e3, *td["popt_scaled"]), "-", color="C3",
+                         label="Dykman-Krivoglaz: $K_{th}$ = %s Hz" % _kfmt(Kd))
+          _DKFLAG[0] = False
+          axs[1, 1].get_lines()[1].set_label("quasistatic: $K_{th}$ = %s Hz" % _kfmt(K_th_hz))
+          axs[1, 1].legend(fontsize=9.5, loc="upper left" if Kd > 0 else "upper right", framealpha=0.85)   # on the floor side
+          axs[1, 1].set_title("thermal spectrum + Kerr fit, $\\Gamma$ = %.0f Hz%s" % (
+              Gamma_kHz * 1e3, " (fixed)" if gfix else " (QS), %.0f Hz (DK)" % td["Gamma"]), fontsize=11)
+      else:
+          _stamp(axs[1, 1], "K_th = %s Hz\n$\\Gamma$ = %.0f Hz" % (_kfmt(K_th_hz), Gamma_kHz * 1e3))
 
       # same spectrum with the higher-order shell centres f(eps) = f0 + G(eta1 eps + eta2 eps^2)
       hp = _higher_params().get(label)
@@ -1304,7 +1355,7 @@ def run_all(only=None, no_gamma_sub=False):
           if m.sum() > 5:
               yv = (y_th * 1e15)[m]
               pad = 0.08 * (yv.max() - yv.min() + 1e-12)
-              a.set_ylim(yv.min() - pad, yv.max() + pad)
+              a.set_ylim(yv.min() - pad, yv.max() + pad * (4.5 if DKOVER and a is axs[1, 1] else 1))   # dkover: room for the legend
 
       gtxt = ""
       if os.path.exists(cbf):
@@ -1343,5 +1394,5 @@ if __name__ == "__main__":
         args = [a for a in args if a != "floor0"]
     if "t50" in args and V32:
         T_MIN, FIGS = 0.05, os.path.join(SQ, "kerr_50mK"); ROWS = os.path.join(FIGS, "rowdata")
-    args = [a for a in args if a not in ("nogamma", "t50", "v32", "v33", "t200")]
+    args = [a for a in args if a not in ("nogamma", "t50", "v32", "v33", "t200", "dk", "dkover")]
     run_all(args or None, no_gamma_sub=ng)

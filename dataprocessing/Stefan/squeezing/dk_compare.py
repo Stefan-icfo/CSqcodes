@@ -111,7 +111,7 @@ def plot():
     ax[0].set_ylabel("V_ch06 (mV)")
     h_, l_ = ax[0].get_legend_handles_labels()
     fig.legend(h_, l_, loc="upper center", ncol=2, fontsize=9)
-    fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig(os.path.join(HERE, "memos", "figs_short_v23", "dk_compare_v39.png"), dpi=130)
+    fig.tight_layout(rect=(0, 0, 1, 0.93)); fig.savefig(os.path.join(HERE, "memos", "figs", "figs_short_v23", "dk_compare_v39.png"), dpi=130)
     for t, _ in SER:
         R = res[t]["rows"]; q = lambda k: np.array([r[k] for r in R])
         print("%s n %d  K QS %.2f DK %.2f ratio %.2f | G QS %.0f DK %.0f | R QS %.2f DK %.2f | rss DK/QS %.3f" % (

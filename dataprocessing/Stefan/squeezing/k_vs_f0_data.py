@@ -10,7 +10,7 @@ from kerr_fit import fit_thermal_kerr_cached, _kerr_scaled
 from thermal_forced import SEEDS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "memos", "figs_short_v23")
+OUT = os.path.join(HERE, "memos", "figs", "figs_short_v23")
 FOLD = {"H v8 67": ("F1", "v8 67"), "G v8 1297": ("F2", "C v8 1297"), "F v8 460": ("F3", "B v8 460"), "B v8 1160": ("F4", "B v8 1160"),
         "E v9 83": ("F5", "v9 83"), "D v9 376": ("F6", "v9 376"), "C v9 758": ("F7", "v9 758")}
 SMOOTH = {"F v8 460": 21}                             # thermal reference rolling-averaged (bins) before its Kerr fit

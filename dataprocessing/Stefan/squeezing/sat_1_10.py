@@ -132,7 +132,7 @@ TEX = r"""\documentclass[10pt]{article}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
 \makeatletter\newcommand{\captionof}[1]{\def\@captype{#1}\caption}\makeatother
 \setlength{\abovecaptionskip}{2pt}
-\newcommand{\fig}[3][\textwidth]{\par\begin{center}\small\includegraphics[width=#1]{figs_satsw/#2}\captionof{figure}{#3}\end{center}}
+\newcommand{\fig}[3][\textwidth]{\par\begin{center}\small\includegraphics[width=#1]{figs/figs_satsw/#2}\captionof{figure}{#3}\end{center}}
 \pagestyle{plain}
 \begin{document}
 {\Large\textbf{Strong and weak satellite: \#1 against \#10}}\\[3pt]

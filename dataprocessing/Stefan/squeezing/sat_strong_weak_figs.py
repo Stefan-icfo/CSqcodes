@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import sat_strong_weak as S
 
 HERE = S.HERE
-FD = os.path.join(HERE, "memos", "figs_satsw")
+FD = os.path.join(HERE, "memos", "figs", "figs_satsw")
 os.makedirs(FD, exist_ok=True)
 STRONG, WEAK, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#8c8c8c", "#e3e3e0"
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": "#9a9a96", "axes.linewidth": 0.7, "axes.grid": True,

@@ -1,0 +1,117 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 (v2 951): a Lorentzian for each sideband}\\[3pt]
+comparison with the one-$K$ fit; what a 200\,mK reference changes\\[2pt]
+{\small 4 December 2026}\end{center}\vspace{-1em}
+
+\section*{Question}
+The one-$K$ fit (\texttt{sideband\_1\_oneK.pdf}) describes the 14 slices of \#1 reasonably well, but only with mode temperatures of
+0--5\,mK. Here every sideband is fitted with a plain Lorentzian, no skew and hence no temperature, to see what the one-$K$ fit adds.
+Second, would an undriven reference at 200\,mK instead of 60\,mK make the temperatures sensible?
+
+\section*{The fit}
+Each sideband: $N_0+P\,s(x)+A\,L(x;x_0,\Gamma)$, a Lorentzian on the flat background with the step of the earlier memos; position $x_0$, area
+$A$, $N_0$ and $P$ free per sideband; one $\Gamma$ for all slices and both sidebands, the one with the smallest total misfit:
+$\Gamma=340$\,Hz. Same windows, 70\,Hz bins and weights as before. Misfit: sum of the squared weighted residuals of both windows, relative to
+the previous fits (\texttt{sideband\_1\_local\_oneG}: DK line, skew free per sideband, $\Gamma=190$\,Hz).
+
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{sb1L_rows.png}\vspace{-6pt}
+\caption{\label{fig:rows}Every slice, upper and lower sideband: data (grey), previous fits (black), Lorentzian with one $\Gamma$ (red), one-$K$
+fit (blue dashed); $x$ outward from the tone (kHz), $y$ divided by the black peak. Red and blue dashed lie on top of each other.}
+\end{figure}
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}c|cc|cc|c@{}}\toprule
+ & \multicolumn{2}{c|}{one $\Gamma=340$\,Hz} & \multicolumn{2}{c|}{Lorentzian, free width} & Lorentzian, one $\Gamma$,\\
+drive (mV) & Lorentzian & one-$K$ fit & misfit & width strong / weak (Hz) & no step\\\midrule
+0.55 & 1.01 & 0.99 & 0.96 & 360 / 410 & 9.2 \\
+0.66 & 0.95 & 0.92 & 0.92 & 360 / 320 & 16.0 \\
+0.80 & 1.36 & 1.35 & 1.22 & 310 / 270 & 16.9 \\
+0.95 & 1.14 & 1.09 & 1.04 & 390 / 310 & 11.3 \\
+1.15 & 1.42 & 1.32 & 1.21 & 400 / 320 & 12.7 \\
+1.37 & 1.60 & 1.60 & 1.33 & 330 / 230 & 14.2 \\
+1.65 & 1.16 & 1.15 & 1.12 & 350 / 290 & 12.0 \\
+1.98 & 1.05 & 1.05 & 1.03 & 350 / 310 & 10.3 \\
+2.37 & 1.56 & 1.50 & 1.46 & 370 / 400 & 10.7 \\
+2.85 & 2.09 & 2.08 & 1.54 & 380 / 240 & 14.3 \\
+3.42 & 1.56 & 1.54 & 1.25 & 340 / 710 & 6.6 \\
+4.10 & 1.64 & 1.64 & 1.56 & 350 / 300 & 12.3 \\
+4.92 & 1.41 & 1.41 & 1.34 & 340 / 300 & 14.2 \\
+5.91 & 1.33 & 1.33 & 1.23 & 340 / 290 & 15.6 \\\midrule
+all & \textbf{1.40} & \textbf{1.38} & \textbf{1.24} & & \textbf{11.7}\\\bottomrule
+\end{tabular}
+\caption{\label{tab:fits}Misfit relative to the previous fits, per slice. Lorentzian and one-$K$ fit with the same one $\Gamma$; Lorentzian with
+a free width per sideband (widths listed); Lorentzian with one $\Gamma$ on a flat background (no step; best $\Gamma=660$\,Hz).}
+\end{table}
+
+\section*{Lorentzian against the one-$K$ fit}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{They are the same fit.} The Lorentzian needs the same width as the one-$K$ fit, 340\,Hz, and its misfit is $1.40\times$ that of the
+previous fits against $1.38\times$ for the one-$K$ fit (Table~\ref{tab:fits}); the curves coincide (Fig.~\ref{fig:rows}). The one-$K$ skew,
+$|a_j|\le0.17$, lowers the misfit by 1.4\,\% in total and by at most 7\,\% in a slice (1.15\,mV).
+\item \textbf{So the one-$K$ temperature is not measured.} A Lorentzian is the one-$K$ line at zero temperature; the fit only says how much inward
+skew the data tolerate, and that is almost none. The 0--5\,mK are this tolerance, not a temperature seen in the line.
+\item \textbf{The cost of no skew} is the outward flank of the strong sideband: the previous fits (outward skew, 190\,Hz) are $1.4\times$ better.
+With a free width per sideband the Lorentzian gets to $1.24\times$ (widths 310--400\,Hz strong, 230--410\,Hz weak; 710\,Hz in one weak sideband).
+\item \textbf{The step is essential:} on a flat background a Lorentzian is $11.7\times$ worse and needs 660\,Hz.
+\end{itemize}
+
+\section*{A 200\,mK reference?}
+The reference temperature does not enter any fit. It only converts what the fits find into temperatures, through $K=Q/(\bar n_{\rm ref}+\tfrac12)$
+with $Q=12.8$\,kHz from the sideband frequencies: $K=1.41$\,kHz for 60\,mK, $0.42$\,kHz for 200\,mK (as in memo v34 with 200\,mK: group A
+0.37--0.49\,kHz). Two temperatures per slice can be read off (Table~\ref{tab:T}):
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}c|cc|ccc@{}}\toprule
+ & \multicolumn{2}{c|}{from the one-$K$ skew: $T_j$ (mK)} & \multicolumn{3}{c}{from the sideband areas}\\
+drive (mV) & reference 60\,mK & reference 200\,mK & $\theta_j$ & $T_j$ (mK), ref.\ 60\,mK & $T_j$ (mK), ref.\ 200\,mK\\\midrule
+0.55 & 4.8 & 10.3 & 0.11 & 6 & 22 \\
+0.66 & 3.9 & 7.7 & 0.13 & 7 & 26 \\
+0.80 & 1.8 & 2.5 & 0.16 & 9 & 31 \\
+0.95 & 4.9 & 10.7 & 0.17 & 10 & 33 \\
+1.15 & 5.2 & 11.5 & 0.21 & 12 & 41 \\
+1.37 & $<2.8$ & $<4.9$ & 0.21 & 12 & 42 \\
+1.65 & 1.8 & 2.5 & 0.23 & 14 & 46 \\
+1.98 & 3.1 & 5.6 & 0.24 & 14 & 49 \\
+2.37 & 5.1 & 11.2 & 0.28 & 17 & 56 \\
+2.85 & 3.0 & 5.3 & 0.33 & 20 & 67 \\
+3.42 & 4.4 & 9.3 & 0.42 & 25 & 84 \\
+4.10 & 2.5 & 4.1 & 0.37 & 22 & 75 \\
+4.92 & $<2.9$ & $<5.0$ & 0.39 & 23 & 77 \\
+5.91 & $<2.9$ & $<5.0$ & 0.36 & 22 & 73 \\\bottomrule
+\end{tabular}
+\caption{\label{tab:T}Mode temperature of each slice for the two reference temperatures. Skew: from $a_j$ of the one-$K$ fit. Areas:
+$\theta_j=(A_++A_-)/(c^2A_{\rm th})=(\bar n_j+\tfrac12)/(\bar n_{\rm ref}+\tfrac12)$ from the areas of the previous fits.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{From the skew: still far too cold.} With 200\,mK the slices come out at 0--12\,mK instead of 0--5\,mK, at most 6\,\% of the
+reference (9\,\% with 60\,mK). The ratio cannot change: the frequencies fix $K(\bar n_{\rm ref}+\tfrac12)$, the skew fixes $K\bar n_j$, and a
+slice as warm as the reference needs $a\approx-3.7$ whatever the reference is. Holding every slice at the reference temperature makes the fit
+$10\times$ worse with either reference; at the fridge temperature $6.8\times$ (60\,mK) or $5.7\times$ (200\,mK).
+\item \textbf{From the areas: sensible only with 200\,mK.} The driven sidebands hold $\theta_j=0.11$--$0.42$ of the weight the reference implies.
+With a 60\,mK reference that is 6--25\,mK, below the 34\,mK fridge; with 200\,mK it is 22--84\,mK: near the fridge at the lowest drives and
+rising with drive, as heating by the drive would give. A reference hotter than the fridge would not be surprising: the group-A references,
+measured with the probe below the mode, are anomalous anyway (App.\ B of \texttt{sideband\_1\_local\_oneG}).
+\item \textbf{But areas and skew disagree with either reference.} The skew the area temperatures require, $a=-0.36$ to $-1.5$ (200\,mK), makes
+the fit $15.6\times$ worse ($14.2\times$ with 60\,mK).
+\end{itemize}
+
+\section*{Conclusion}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item A Lorentzian with one width on the step fits as well as the one-$K$ fit ($1.40$ vs $1.38\times$ the previous fits): the one-$K$ fit is a
+Lorentzian, and its low temperatures only say that the line has no inward Kerr skew.
+\item A 200\,mK reference does not change that: the skew temperatures stay at a few per cent of the reference. It does make the sideband areas
+give sensible temperatures, 22--84\,mK, rising with drive. The line shape of \#1 carries no information on that temperature.
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:\\
+\texttt{sb1\_lor.py}: Lorentzian fits, comparison and the 60/200\,mK numbers (\texttt{sb1L\_rows.png}, \texttt{sb1L.json}); reads
+\texttt{sb1g\_local.json} and \texttt{sb1k.json} (\texttt{sb1\_k1.py})\\
+Companion memos: \texttt{memos\textbackslash sideband\_A\textbackslash sideband\_1\_oneK.pdf}, \texttt{sideband\_1\_local\_oneG.pdf}.}
+\end{document}

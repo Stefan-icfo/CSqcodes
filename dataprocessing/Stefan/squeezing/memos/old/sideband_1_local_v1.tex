@@ -1,0 +1,160 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 (v2 951): each sideband fitted on its own}\\[3pt]
+Dykman--Krivoglaz line on a flat background, with and without a step\\[2pt]
+{\small 2 December 2026}\end{center}\vspace{-1em}
+
+\section*{What is fitted}
+\textbf{Data.} Dataset \#1 (v2 runs 951--1025, group A, fridge 34\,mK): the 14 drive rows (0.55--5.9\,mV) in which the main-text
+tracker found both sidebands; background run subtracted; 70\,Hz bins.
+
+\textbf{Coordinate.} $x=s\,(f-f_F)-\omega_{j0}$ in kHz, with $f_F$ the drive frequency, $s=+1$ for the upper and $-1$ for the lower
+sideband, and $\omega_{j0}$ the row's tracked sideband splitting. So $x=0$ is the sideband and $x>0$ points \emph{away from the tone}
+for both sidebands. Each sideband is fitted on its own in the window $|x|<W$, $W=\min(0.6\,\omega_{j0},\,1.8\,{\rm kHz})$, which stays
+clear of the tone and of the other sideband. Nothing else is masked.
+
+\textbf{Model.}
+\[
+S(x)=N_0+P\,s(x)+A\,L_D(x;\,x_0,\Gamma,a),\qquad s(x)=\tfrac12+\tfrac1\pi\arctan\frac{x-x_0}{\Gamma}.
+\]
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item $L_D$: the Dykman--Krivoglaz line of the formula memo (Eq.~1.5), unit area; $A$ is the sideband area (fW). For $a=0$ it is a
+Lorentzian centred at $x_0$ with half width $\Gamma$. For $a\ne0$ it gets a one-sided exponential tail, \emph{outward} ($x>0$) for $a>0$
+and towards the tone for $a<0$; the peak moves towards the tail and the line widens (at $a=0.5$: peak at $x_0+1.7\Gamma$, HWHM $1.5\Gamma$).
+\item $N_0$: flat background (fW/Hz).
+\item Step $P\,s(x)$: the only background shape used besides $N_0$. $s$ goes from 0 on the inner side to 1 on the outer side, rising
+across the line (centred at $x_0$, width $\Gamma$). $P$ is the outer minus the inner background level (fW/Hz); $P=0$ is a flat background.
+\emph{Why this shape:} $s$ is the running integral of a Lorentzian with the line's own centre and width,
+$s(x)=\int_{-\infty}^{x}\frac{\Gamma/\pi}{\Gamma^2+(x'-x_0)^2}\,dx'$, i.e.\ a sharp edge in the spectrum broadened by the damping width
+$\Gamma$, as every spectral component is. The picture behind it: the spectrum is filled beyond the sideband and nearly empty between
+the tone and the sideband (see Results), so it has an edge at the sideband.
+Tying its centre and width to the line leaves the step a single free parameter, $P$, so it cannot take over the line shape.
+\emph{Caveats:} the shape is a choice, not derived from a model of where and how sharp the edge really is; and the arctan approaches its
+limits only like $1/x$ ($s=0.94$ at $5\Gamma$ from the centre), so it reaches into the flanks. A sharper or shifted edge would leave a
+different remainder for the skew $a$.
+\end{itemize}
+Four fits per sideband: Lorentzian ($a=0$) or DK ($a$ free), each with $P=0$ (``flat'') or $P$ free (``step''). Weights $\propto$ the
+local level (the noise of an averaged spectrum scales with its level). The skew $a$ is found by a scan: at each $a$ (grid $0.05$) all
+other parameters are refitted; quoted are the best $a$ and the range where $\chi^2\le\chi^2_{\min}(1+1/{\rm dof})$, i.e.\ one standard
+deviation with errors scaled to the fit residuals.
+
+\textbf{Average} (Fig.~\ref{fig:avg}): the 11 rows with the full $1.8$\,kHz window, each shifted by the centre of its Lorentzian + step
+fit and divided by its peak height, then averaged and fitted the same way. The averaged curve is oversampled, so no error is quoted
+for it; the errors are in Table~\ref{tab:rows}.
+
+\textbf{What Eq.~(2.1) expects.} In this coordinate both sidebands carry the \emph{same} skew $a_j=B_jc_jK\bar n_T(\omega_0/\omega_F)^2/2\Gamma$.
+With $R\approx17$--$20$ here, $B_j\approx-0.14<0$, so for a hardening mode ($K>0$) both sidebands lean towards the tone ($a<0$) by the
+same amount.
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb1_avg.png}\vspace{-6pt}
+\caption{\label{fig:avg}Average of 11 rows, normalised to the peak height, $x$ outward from the tone. Upper (strong) sideband: on a
+flat background neither the Lorentzian (blue) nor the DK line (orange) fits; with the step both fit, the Lorentzian (green) to
+within $7\,\%$ of the peak (rms $2.3\,\%$), the DK line (red, $a=+0.60$) to within $3\,\%$ (rms $1.0\,\%$) ($\chi^2$: $1$, $0.39$,
+$0.029$, $0.006$). Dash-dotted: the background of the DK + step fit, $N_0+P\,s(x)$, i.e.\ the shape of the step: an arctan
+rising from $N_0$ inside to $N_0+P$ outside over a width $\Gamma$, centred at $x_0$ (for $a=0$ the line centre; for the skewed
+line the zero-shift edge, here $\approx2\Gamma\approx0.4$\,kHz inside the peak). Lower (weak) sideband: all four curves nearly
+coincide, and its step is almost flat.}
+\end{figure}
+
+\section*{Results}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}cc|ccc|cc@{}}\toprule
+ & & \multicolumn{3}{c|}{upper (strong) sideband, DK + step} & \multicolumn{2}{c}{lower (weak) sideband: $a$}\\
+drive (mV) & $\omega_{j0}$ (kHz) & $\Gamma$ (Hz) & $a$ {\scriptsize[range]} & $P$ (fW/Hz) & flat & step\\\midrule
+0.55 & 2.4 & 224 & $+0.50$ {\scriptsize[+0.35, +0.55]} & 6.4 & $-0.50$ {\scriptsize[-0.50, -0.45]} & $+0.35$ {\scriptsize[+0.20, +0.45]} \\
+0.66 & 2.7 & 283 & $+0.30$ {\scriptsize[+0.20, +0.40]} & 7.4 & $-1.35$ {\scriptsize[-1.35, -1.35]} & $-0.20$ {\scriptsize[-0.45, +0.45]} \\
+0.80 & 2.9 & 184 & $+0.60$ {\scriptsize[+0.55, +0.65]} & 6.5 & $-0.80$ {\scriptsize[-1.35, -0.30]} & $+1.05$ {\scriptsize[+0.70, +1.20]} \\
+0.95 & 3.4 & 237 & $+0.55$ {\scriptsize[+0.45, +0.65]} & 7.0 & $-1.10$ {\scriptsize[-1.50, -0.65]} & $+0.30$ {\scriptsize[-0.40, +0.70]} \\
+1.15 & 3.8 & 207 & $+0.70$ {\scriptsize[+0.65, +0.80]} & 5.7 & $-0.45$ {\scriptsize[-0.65, +0.05]} & $+0.00$ {\scriptsize[-0.30, +0.35]} \\
+1.37 & 4.2 & 162 & $+0.80$ {\scriptsize[+0.70, +0.85]} & 6.4 & $+0.30$ {\scriptsize[-0.35, +0.50]} & $+0.60$ {\scriptsize[+0.40, +0.90]} \\
+1.65 & 4.8 & 227 & $+0.50$ {\scriptsize[+0.45, +0.55]} & 6.9 & $-0.70$ {\scriptsize[-1.05, -0.45]} & $-0.70$ {\scriptsize[-1.10, -0.40]} \\
+1.98 & 5.4 & 231 & $+0.50$ {\scriptsize[+0.35, +0.60]} & 7.3 & $+0.55$ {\scriptsize[+0.30, +0.80]} & $+0.25$ {\scriptsize[-0.30, +0.60]} \\
+2.37 & 6.1 & 189 & $+0.75$ {\scriptsize[+0.65, +0.80]} & 6.5 & $+0.55$ {\scriptsize[+0.35, +0.85]} & $+1.30$ {\scriptsize[+0.95, +1.70]} \\
+2.85 & 6.9 & 186 & $+0.80$ {\scriptsize[+0.75, +0.85]} & 6.4 & $+1.55$ {\scriptsize[+1.20, +2.10]} & $+0.85$ {\scriptsize[+0.65, +1.10]} \\
+3.42 & 7.7 & 135 & $+1.05$ {\scriptsize[+1.00, +1.15]} & 8.2 & $-0.25$ {\scriptsize[-0.35, -0.15]} & $-0.40$ {\scriptsize[-0.50, -0.15]} \\
+4.10 & 8.7 & 184 & $+0.75$ {\scriptsize[+0.70, +0.80]} & 5.6 & $+0.45$ {\scriptsize[+0.20, +0.65]} & $+0.95$ {\scriptsize[+0.65, +1.35]} \\
+4.92 & 9.8 & 201 & $+0.60$ {\scriptsize[+0.55, +0.65]} & 6.2 & $+0.45$ {\scriptsize[+0.30, +0.60]} & $+0.45$ {\scriptsize[+0.30, +0.65]} \\
+5.91 & 11.0 & 234 & $+0.45$ {\scriptsize[+0.40, +0.55]} & 7.6 & $-0.70$ {\scriptsize[-0.80, -0.60]} & $-0.85$ {\scriptsize[-1.05, -0.70]} \\
+\bottomrule\end{tabular}
+\caption{\label{tab:rows}Per row. $\Gamma$ is the DK width parameter (the visible half width is $\approx1.5\Gamma$ at $a\approx0.6$).
+Ranges from the $\chi^2$ scan; a range of zero width means the minimum is sharper than the $0.05$ grid.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Upper (strong) sideband.} The background is higher outside the line than inside: $P=5.6$--$8.2$\,fW/Hz in every row
+($N_0=1.4$--$2.8$\,fW/Hz inside). Without the step, the DK skew tries to absorb this ($a=+0.45$ to $+1.9$) and still fits poorly. With the
+step the line is close to Lorentzian: the Lorentzian misses the average by at most $7\,\%$ of the peak (rms $2.3\,\%$, a wiggle
+across the flanks). That remainder is a small outward skew: $a=+0.30$ to $+1.05$ per row, mean $+0.63\pm0.05$ (row scatter $0.19$),
+no trend with drive, ranges excluding $0$ in every row; DK + step reduces the deviation to $3\,\%$ (rms $1.0\,\%$).
+\item \textbf{The step moves with the sideband.} The undriven line (reference run 1185) has a Kerr tail above the tone, falling from
+$\approx8$\,fW/Hz at $f_F+3$\,kHz to $\approx5$\,fW/Hz at $f_F+10$\,kHz, and $\approx1$\,fW/Hz below the tone. In the driven rows the level
+between the tone and the strong sideband has dropped to $1.4$--$2.8$\,fW/Hz, while the level just \emph{outside} it stays at
+$N_0+P=8.3$--$9.2$\,fW/Hz as the sideband moves out from $2.4$ to $11$\,kHz, i.e.\ increasingly above the undriven level at the same
+frequencies ($8.7$ against $5.3$\,fW/Hz at 4.9\,mV). The shoulder therefore travels with the sideband (as in the heatmap of the main
+text, where the bright region beyond the strong satellite bends outward with it); it belongs to the driven state, not to the static
+undriven tail.
+\item \textbf{A candidate explanation, tested below and ruled out:} large fluctuations of the driven state. Small excursions circle
+it at $\omega_j$ (the core); larger ones feel the hardening Kerr nonlinearity and circle faster, which would put weight just outside
+the sideband and move it with the sideband.
+\item \textbf{Lower (weak) sideband.} Its background is almost flat ($P=-0.7$ to $+0.3$\,fW/Hz). The skew scatters to both sides from
+row to row ($-1.35$ to $+1.55$ flat, $-0.85$ to $+1.30$ with the step; means $-0.14\pm0.21$ and $+0.28\pm0.17$); the scatter is much
+larger than each row's range, so there is no consistent skew. The average is fitted as well by the Lorentzian as by the DK line.
+\end{itemize}
+
+\section*{Langevin check: can the Duffing oscillator's own fluctuations make the shoulder?}
+The driven Duffing oscillator with thermal noise is simulated in the frame rotating at $f_F$ (\texttt{sat\_langevin.py}; stochastic
+equations of motion, many trajectories, spectrum of the fluctuations). Inputs per row: the Kerr shift $u$ from $\omega_j$, the bare
+detuning $\delta\omega=f_F-f_0=+0.78$\,kHz of the undriven line, and $\Gamma=0.35$\,kHz (the measured core width). The one free
+quantity is the fluctuation level, $(\bar n+\tfrac12)/n_d$: thermal occupation over drive phonon number, scanned from $0.03$ to $3$.
+Data and simulation are both divided by the strong sideband's peak, so no calibration enters (Fig.~\ref{fig:lang}).
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & core HWHM (kHz) & weak/strong peak & level outside & level inside\\\midrule
+data (3 rows) & 0.35--0.39 & 0.08--0.10 & \textbf{0.20--0.29} & 0.08--0.10\\
+$(\bar n+\tfrac12)/n_d=0.03$--$0.1$ & 0.33--0.37 & 0.07--0.12 & 0.06--0.08 & 0.09--0.11\\
+$0.3$ & 0.39--0.46 & 0.05--0.07 & 0.10--0.13 & 0.12--0.16\\
+$1$ & 1.2 & 0.02--0.05 & 0.54--0.61 & 0.33--0.39\\\bottomrule
+\end{tabular}
+\caption{Levels relative to the strong sideband's peak, averaged over 1.0--1.6\,kHz outside and inside it.}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item At small fluctuations ($0.03$--$0.1$) the simulation reproduces the core: its position (within $0.1$\,kHz), its width, the
+weak/strong ratio and the level inside. It has \emph{no} shoulder: $0.06$--$0.08$ outside against $0.20$--$0.29$ measured.
+\item A shoulder appears only from $\approx0.3$ on, and then together with a broader core, a raised inside and a weaker weak sideband,
+none of which the data show. At $1$ the satellites are $3\times$ too broad (as found in \texttt{satellite\_strong\_weak}).
+\item So the shoulder is not the Duffing oscillator's own fluctuations. The core says the fluctuations are small,
+$(\bar n+\tfrac12)/n_d\lesssim0.1$; the shoulder needs something the single-mode Duffing model does not contain. It is specific to group A
+(B--D have none), whose undriven references are also anomalous (probe below the mode).
+\end{itemize}
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb1_langevin.png}\vspace{-6pt}
+\caption{\label{fig:lang}Three rows of \#1: data (grey) and Langevin spectra at five fluctuation levels (colours). Top: whole spectrum,
+log scale, tone region removed. Bottom: strong sideband, linear, $x$ from its peak. Script \texttt{sideband\_dk/sb1\_langevin.py}.}
+\end{figure}
+
+\section*{Conclusion}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The visible asymmetry of the strong sideband is almost all the background step. On top of it the line is close to Lorentzian,
+with a small outward skew ($a\approx+0.6$, a few per cent of the peak) that appears in every row. Whether that remainder is a real
+skew or a step shape slightly different from the one assumed (centred on the line, width $\Gamma$) cannot be separated here.
+\item The weak sideband shows no consistent skew.
+\item A Langevin simulation of the driven Duffing oscillator reproduces the core (width, position, weak/strong ratio) at small
+fluctuations, $(\bar n+\tfrac12)/n_d\lesssim0.1$, but not the shoulder; the shoulder's origin is open.
+\item Neither matches Eq.~(2.1), which gives both sidebands the same skew, leaning \emph{towards} the tone for a hardening mode.
+\end{itemize}
+
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{sb1_rows.png}\vspace{-6pt}
+\caption{\label{fig:rows}Every row, upper and lower sideband side by side: data (grey), DK + step (red), DK on a flat background
+(orange dashed); $x$ outward from the tone (kHz), $y$ divided by the fitted peak height. Titles: drive, $a$ of DK + step with its
+range, $P$.}
+\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:
+\texttt{sb1\_local.py} (fits and figures \texttt{sb1\_avg.png}, \texttt{sb1\_rows.png}; numbers in \texttt{sb1\_local.json};
+\texttt{python sb1\_local.py plot} redraws from the saved fits).}
+\end{document}

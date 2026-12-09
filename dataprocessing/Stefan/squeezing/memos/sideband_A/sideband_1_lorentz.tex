@@ -1,0 +1,120 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 (v2 951): a Lorentzian for each sideband, without the step}\\[3pt]
+comparison with the one-$K$ fit and the free DK fit; what a 200\,mK reference changes\\[2pt]
+{\small 4 December 2026}\end{center}\vspace{-1em}
+
+\section*{Question}
+The first version of this memo (\texttt{memos\textbackslash old\textbackslash sideband\_1\_lorentz\_step.pdf}) fitted each sideband with a
+Lorentzian on the step. Here the step is dropped: does a plain Lorentzian on a flat background fit some of the slices? Compared with the
+one-$K$ fit without the step (\texttt{sideband\_1\_oneK.pdf}) and with the orange dashed fits of \texttt{sideband\_1\_local} (DK line on a
+flat background, skew and width free per sideband). Second, as before: would a 200\,mK reference make the temperatures sensible?
+
+\section*{The fit}
+Each sideband: $N_0+A\,L(x;x_0,\Gamma)$, a Lorentzian on a flat background, no step; position $x_0$, area $A$ and $N_0$ free per sideband;
+one $\Gamma$ for all slices and both sidebands, the one with the smallest total misfit: $\Gamma=660$\,Hz (340\,Hz with the step). Also with
+the width free per sideband. Same windows, 70\,Hz bins and weights as before. Misfit: sum of the squared weighted residuals, relative to the
+previous fits (\texttt{sideband\_1\_local\_oneG}: with the step, skew free per sideband, $\Gamma=190$\,Hz), for each sideband alone or both.
+
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{sb1LF_rows.png}\vspace{-6pt}
+\caption{\label{fig:rows}Every slice, upper (strong) and lower (weak) sideband: data (grey), previous fits with the step (black), orange
+dashed fits (no step, skew and width free), Lorentzian with one $\Gamma$ (red) and one-$K$ fit (blue dashed), both without the step; $x$
+outward from the tone (kHz), $y$ divided by the black peak. Titles: misfit relative to black for that sideband. Red and blue dashed lie on
+top of each other.}
+\end{figure}
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}c|cc|cc|cc@{}}\toprule
+ & \multicolumn{2}{c|}{one $\Gamma$, both sidebands} & \multicolumn{2}{c|}{Lorentzian, free width} & \multicolumn{2}{c}{orange dashed (skew, width free)}\\
+ & & & \multicolumn{4}{c}{strong / weak sideband}\\
+drive (mV) & Lorentzian & one-$K$ fit & misfit & width (Hz) & misfit & $\Gamma$ (Hz)\\\midrule
+0.55 & 9.2 & 9.2 & 30.4 / 1.9 & 1410 / 800 & 24.9 / 1.6 & 330 / 460 \\
+0.66 & 16.0 & 16.0 & 26.1 / 3.1 & 1660 / 420 & 24.2 / 1.9 & 430 / 160 \\
+0.80 & 16.9 & 16.9 & 47.8 / 2.0 & 1460 / 280 & 40.3 / 2.0 & 400 / 150 \\
+0.95 & 11.3 & 11.3 & 25.6 / 1.4 & 1660 / 340 & 23.9 / 1.3 & 400 / 130 \\
+1.15 & 12.7 & 12.7 & 27.7 / 1.0 & 1150 / 330 & 18.7 / 1.0 & 300 / 230 \\
+1.37 & 14.2 & 14.3 & 27.9 / 1.1 & 1230 / 230 & 21.7 / 1.1 & 380 / 190 \\
+1.65 & 12.0 & 12.0 & 41.4 / 1.1 & 1130 / 290 & 28.7 / 1.0 & 330 / 160 \\
+1.98 & 10.3 & 10.3 & 17.2 / 1.1 & 1340 / 310 & 13.1 / 1.0 & 350 / 190 \\
+2.37 & 10.7 & 10.7 & 25.5 / 1.3 & 900 / 400 & 13.9 / 1.2 & 250 / 230 \\
+2.85 & 14.3 & 14.3 & 34.8 / 2.0 & 800 / 240 & 14.9 / 1.3 & 200 / 70 \\
+3.42 & 6.6 & 6.6 & 30.6 / 1.1 & 900 / 1190 & 16.8 / 1.1 & 260 / 890 \\
+4.10 & 12.3 & 12.2 & 40.4 / 1.2 & 520 / 290 & 11.6 / 1.2 & 110 / 200 \\
+4.92 & 14.2 & 14.0 & 26.7 / 1.1 & 480 / 300 & 8.3 / 1.0 & 120 / 200 \\
+5.91 & 15.6 & 15.4 & 25.3 / 1.3 & 510 / 290 & 9.2 / 1.0 & 110 / 150 \\\midrule
+all & \textbf{11.7} & \textbf{11.7} & \textbf{28.7 / 1.4} & & \textbf{18.0 / 1.2} & \\\bottomrule
+\end{tabular}
+\caption{\label{tab:fits}Misfit relative to the previous fits (with the step), per slice, all without the step. Lorentzian ($\Gamma=660$\,Hz)
+and one-$K$ fit ($\Gamma=640$\,Hz) with one width for all; per sideband: Lorentzian with its own width, and the orange dashed fits. With
+the step the Lorentzian had $1.40$ (all).}
+\end{table}
+
+\section*{Results}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Lorentzian and one-$K$ fit are again the same fit} ($11.7\times$ both; the curves coincide in Fig.~\ref{fig:rows}).
+\item \textbf{No slice fits as well as with the step:} one width $6.6$--$17\times$ ($11.7\times$; $1.40\times$ with the step); free width per
+sideband $6.0$--$14\times$ ($10.0\times$); orange dashed $3.6$--$12\times$ ($6.5\times$).
+\item \textbf{The strong sideband needs the step.} Without it every line is $8\times$ or more worse in every slice: Lorentzian $17$--$48\times$
+even with its own width, which grows to 0.5--1.7\,kHz to take up the outward shoulder; orange dashed $8$--$40\times$.
+\item \textbf{The weak sideband does not.} A Lorentzian with its own width gives $1.4\times$ ($1.0$--$1.3\times$ in 9 of 14 slices; widths
+230--420\,Hz, except 800 and 1190\,Hz at 0.55 and 3.42\,mV); one width for all weak sidebands, 320\,Hz, gives $1.7\times$; the orange
+dashed fits $1.2\times$. Only with the one width of 660\,Hz, set by the strong sideband, is the weak sideband poor ($2.7\times$).
+\end{itemize}
+
+\section*{A 200\,mK reference?}
+The reference temperature enters no fit. It converts the results into temperatures through $K=Q/(\bar n_{\rm ref}+\tfrac12)$, with $Q=12.8$\,kHz
+from the sideband frequencies: $K=1.41$\,kHz for 60\,mK, $0.42$\,kHz for 200\,mK. Two temperatures per slice (Table~\ref{tab:T}):
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}c|cc|ccc@{}}\toprule
+ & \multicolumn{2}{c|}{from the one-$K$ skew: $T_j$ (mK)} & \multicolumn{3}{c}{from the sideband areas}\\
+drive (mV) & reference 60\,mK & reference 200\,mK & $\theta_j$ & $T_j$ (mK), ref.\ 60\,mK & $T_j$ (mK), ref.\ 200\,mK\\\midrule
+0.55 & 3.8 & 7.6 & 0.21 & 12 & 41 \\
+0.66 & 4.0 & 8.1 & 0.24 & 14 & 48 \\
+0.80 & 3.7 & 7.2 & 0.26 & 15 & 52 \\
+0.95 & 5.3 & 11.7 & 0.28 & 17 & 57 \\
+1.15 & 3.1 & 5.6 & 0.32 & 19 & 63 \\
+1.37 & 4.1 & 8.3 & 0.32 & 19 & 65 \\
+1.65 & 2.4 & 3.9 & 0.36 & 21 & 71 \\
+1.98 & 2.1 & 3.2 & 0.37 & 22 & 74 \\
+2.37 & 1.7 & 2.5 & 0.42 & 25 & 84 \\
+2.85 & 1.7 & 2.5 & 0.47 & 28 & 95 \\
+3.42 & 6.7 & 16.1 & 0.57 & 34 & 114 \\
+4.10 & 2.1 & 3.3 & 0.52 & 31 & 103 \\
+4.92 & $<4.3$ & $<9.0$ & 0.53 & 32 & 106 \\
+5.91 & 2.1 & 3.3 & 0.50 & 30 & 100 \\\bottomrule
+\end{tabular}
+\caption{\label{tab:T}Mode temperature of each slice for the two reference temperatures, without the step. Skew: from $a_j$ of the one-$K$
+fit (every range reaches zero). Areas: $\theta_j=(A_++A_-)/(c^2A_{\rm th})=(\bar n_j+\tfrac12)/(\bar n_{\rm ref}+\tfrac12)$ from the areas
+of the one-$K$ fit.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{From the skew: still far too cold}, 0--7\,mK (60\,mK) or 0--16\,mK (200\,mK), at most 11\,\% or 8\,\% of the reference; every
+range reaches zero (upper ends $\le8$ or $\le20$\,mK). As with the step. The ratio is fixed by the fits: the frequencies set $K(\bar n_{\rm ref}+\tfrac12)$, the skew $K\bar n_j$.
+\item \textbf{From the areas: sensible only with 200\,mK.} Without the step the lines also carry the shoulder, so the areas are larger,
+$\theta_j=0.21$--$0.57$ (0.11--0.42 with the step). With 60\,mK that is 12--34\,mK, at or below the 34\,mK fridge; with 200\,mK 41--114\,mK,
+above the fridge in every slice and rising with drive. The strong sideband, which holds most of the area, is poorly fitted here, so these
+areas are less certain than with the step.
+\item \textbf{Areas and skew still disagree.} The skew the area temperatures need, $a=-0.3$ to $-1.1$, makes the fit $26\times$ worse with
+either reference (against $11.7\times$ with the temperature free).
+\end{itemize}
+
+\section*{Conclusion}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Without the step a Lorentzian fails like the one-$K$ fit ($11.7\times$, the same curves). The failure is the strong sideband ($\ge17\times$
+even with its own width); the weak sideband fits without the step with its own width ($1.4\times$) or one width of 320\,Hz ($1.7\times$).
+\item The 200\,mK answer is the same as with the step: skew temperatures of at most 11\,\% of the reference, area temperatures that make sense
+only with the 200\,mK reference (41--114\,mK).
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:\\
+\texttt{sb1\_lor.py flat}: Lorentzian fits, comparison and the 60/200\,mK numbers (\texttt{sb1LF\_rows.png}, \texttt{sb1LF.json});\\\hspace*{1em}reads
+\texttt{sb1g\_local.json}, \texttt{sb1kF.json} (\texttt{sb1\_k1.py flat}) and \texttt{sb1\_local.json}\\
+Version with the step: \texttt{memos\textbackslash old\textbackslash sideband\_1\_lorentz\_step.pdf} (\texttt{sb1\_lor.py} without \texttt{flat})}
+\end{document}

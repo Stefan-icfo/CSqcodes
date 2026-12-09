@@ -1,0 +1,104 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Group A, \#1: frequency noise and the sideband shape --- where we stand}\\[3pt]
+summary to pick the topic up later; details and figures in \texttt{slices\_vs\_bursts.pdf} and \texttt{sideband\_1\_local.pdf} (App.~B)\\[2pt]
+{\small 9 December 2026}\end{center}\vspace{-1em}
+
+\section*{1. Question}
+Can fluctuations of the mode frequency $f_0$ explain (a) the shape of the driven sidebands of \#1 (outward shoulder of the strong sideband,
+$R$ below Duffing, core skew) and (b) why neighbouring slices of a ladder differ while the bursts within a slice agree? Which time scales are
+excluded, which are left?
+
+\section*{2. Data and names}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{\$1} = dataset \#1 (v2, 1D runs 951--1025 odd, bursts in 950--1024 even): 38 drives 10\,$\mu$V--8.5\,mV, one slice per
+drive = mean of 140 bursts ($\approx0.7$\,s apart), 97\,s of data, a new slice every 102.5\,s (5-s gaps), 65\,min in total; 2 Aug 2025 16:29.
+\item \textbf{\$2, \$3} = repeat ladder (v2 1033--1183, rep1 / rep2 back to back per drive, 700 bursts = 9\,min each), same gates and drives,
+started 20\,min after \$1; the 0.55--5.91\,mV part is $\approx8$\,h after \$1. Not ``\#2'' of the old memos (that is v2 1375, other sensor gate).
+\item Bursts are stored only in v2 (v5 burst tables empty, v4 compacted): \#3--\#6 have slices only. Fridge 34\,mK throughout.
+\item Thermal reference: undriven run 1185 (3 Aug 07:47), background 1187. Each ladder's own 10--30\,$\mu$V rows give the same area within
+3--6\,\% ($\theta$, $K$ change by that much only). 3.42\,mV is excluded everywhere (user rule).
+\end{itemize}
+
+\section*{3. What $f_0$ noise does to a strongly driven Duffing mode}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The sidebands sit at $f_{\rm drive}\pm\omega_j$; the drive is fixed. At strong drive ($\omega_j\propto V^{0.64-0.70}$, $u\propto F^{2/3}$)
+$\omega_j$ is first-order blind to $f_0$: $d\omega_j/df_0=0.02$--0.08. $R$ and the tone react: $d\ln R/df_0\approx-0.17$ to $-0.6$ per kHz,
+$d\ln n_d/df_0\approx0.1$--0.42 per kHz.
+\item Hence any $f_0$ change slower than the mode's response ($\approx1/(\pi\Gamma)\approx1$--1.5\,ms) is followed adiabatically: it moves
+the sidebands by $\ll$ their width (200--350\,Hz) and only changes $R$ and the tone power. It cannot make the shoulder or the skew.
+(Argument, valid to first order; swings of several kHz or branch switching would break it.)
+\item Conversely, a change of the tone at nearly fixed $\omega_j$ can always be read as a jump of $\delta\omega$ at constant drive force; this
+is not a test at strong drive. $R$ is the independent test; at low drive, where the constant-force line in the $(\omega_j, n_d)$ plane is
+tilted, the force is also a test.
+\end{itemize}
+
+\section*{4. Time scale by time scale}
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright}p{2.3cm}>{\raggedright}p{8.1cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}\toprule
+time scale & evidence & conclusion\\\midrule
+hours & \$1 vs \$2/\$3: $\delta\omega_{\rm tone}$ $-0.10$ vs $-0.70$/$-0.47$\,kHz (rows $\ge1.15$\,mV); undriven line at 10--30\,$\mu$V moved up;
+$n_d$ $-9$ to $-48\,\%$, $\omega_j$ +0--11\,\%; with each ladder's own $\delta\omega$ the same $K$ (2.23/2.22/2.36\,kHz) &
+$f_0$ drifts by $\approx0.5$--0.8\,kHz over hours. $K$ from the tone needs the ladder's own $\delta\omega$. $\theta$ robust (within $-4$ to $+1\,\%$).\tabularnewline
+minutes (\$2/\$3 only) & telegraph steps within one 7-s block, dwell minutes; 6/13 nine-min runs switch in each of \$2, \$3 (9--12\,\% of
+97-s pieces), $\approx1$ step per 11--12\,min; per drive two clusters in $(\omega_j,n_d)$, 9--19 block-noise units apart, each 1.5--2.8 noise
+wide; cluster centres at $\delta\omega\approx-0.5..-1.0$ and $-1.4..-1.95$\,kHz at every switching drive; equal force within 8--23\,\% ($F^2$)
+at 0.55--0.80\,mV; core-$R$ follows the Duffing prediction at 4.10\,mV ($+0.85$) but not at $\le0.8$\,mV ($-0.3$..$-0.7$), pooled $-0.21$;
+4.10\,mV: step + 5-min creep &
+Leading reading: $f_0$ hops between two values $\approx0.9$\,kHz apart (plus slow wander within each). Alternative not excluded: the quiet
+fraction of App.~B switching. Shape features (outer flank, shoulder) are the same in both forms.\tabularnewline
+97\,s, between \$1 slices & no switch inside any \$1 slice (0/13); neighbours differ ($\chi^2$/dof 3.5--17 in shape numbers, e.g.\ $R$ $-18\,\%$ at
+2.85\,mV with the tone within 2.5\,\%); every \$1 slice at $\delta\omega=-0.07$..$+0.23$\,kHz (flat) &
+Not switching (would need switches in the 5-s gaps; \$1 never in a second $f_0$ state) and not $f_0$ ($\le0.15$\,kHz $\Rightarrow$ $R$ $\le4\,\%$).
+\textbf{Open}: what makes the \$1 slices differ.\tabularnewline
+0.7--97\,s (bursts) & bursts scatter as noise; tone and $R$ per 7-s block = noise at 12/14 drives; tone vs strong sideband anticorrelated
+($-0.1$..$-0.43$, $f_0$ would give $+$) & slow $f_0$ $\le0.1$--0.2\,kHz in \$1.\tabularnewline
+1\,ms--0.7\,s & not measured (averaged within a burst) & cannot shape the sidebands (adiabatic, Sec.~3), whatever its size up to $\sim$kHz.\tabularnewline
+10\,$\mu$s--0.4\,ms & quiet-fraction fast-jitter model (\texttt{sideband\_1\_local}, App.~B): undriven line = $f_0$ distribution, mode quiet a
+fraction $q$ = 0.16--0.33 (rising with drive); shoulder in absolute fW/Hz within 10--20\,\% at 0.55--5.9\,mV &
+\textbf{Not excluded --- the only model that reproduces the \#1 shape.} $\ge10\,\mu$s (no motional narrowing of the undriven line),
+$\le0.4$\,ms (fast variant fits better at $\ge4$\,mV). Never tested directly.\tabularnewline\bottomrule
+\end{tabular}}
+
+\section*{5. Conclusions}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Slow $f_0$ fluctuations (anything slower than $\approx1$\,ms) cannot produce the sideband shape; in \#1 they are also small
+($\le0.1$--0.2\,kHz from 0.7\,s to an hour).
+\item Excluded earlier as well: a static/slow $f_0$ distribution (predicts a shoulder 3--4$\times$ too strong; aligned bursts keep the
+shoulder), the Duffing's own thermal fluctuations (Langevin: core right, no shoulder).
+\item The shape needs something faster than $\approx1$\,ms; the fast-jitter quiet-fraction model (10\,$\mu$s--0.4\,ms) works for \#1 and
+is the working hypothesis. Its open points: lower-side pedestal and structure near the tone unexplained; not applicable to \#3 (probe above,
+no shoulder, undriven line not of the jitter form).
+\item In the repeat ladder (\$2/\$3) $f_0$ hops on minute scales between two values $\approx0.9$\,kHz apart and drifts over hours; this
+moves the tone, $R$ and the tone-based $K$ (5--20\,\% per slice), not $\theta$ (1--3\,\%), and not the shape.
+\item The slice-to-slice differences within \$1 are \emph{not} explained by switching or $f_0$. The first ``Why'' bullet of
+\texttt{slices\_vs\_bursts} (``the next slice can hold the other form'') holds for \$2/\$3 only, not for \$1 (still to be corrected there).
+\end{enumerate}
+
+\section*{6. How to pick it up}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{\$1 slice differences}: drive-specific (non-smooth but reproducible in drive) or temporal? Compare 97-s segments of \$2/\$3 that
+sit in the same form at neighbouring drives (cluster labels per block: \texttt{rep\_clusters.py}, blocks: \texttt{rep\_blocks.npz}).
+\item \textbf{Switching = $f_0$ or quiet fraction?} Fit the quiet-fraction model (\texttt{sb1\_qjitter.py}) to the two forms of a switching
+run separately (block-sorted spectra, as in \texttt{burst\_switch.py}): does $q$ change, or only $\delta\omega$? Low-drive $R$ test with a
+lower window threshold.
+\item \textbf{Fast jitter directly}: needs time-resolved data on 10\,$\mu$s--1\,ms (raw demodulated traces / autocorrelation), not
+0.7-s bursts. Prediction: the undriven line is a distribution sampled in $\lesssim0.4$\,ms, with quiet intervals.
+\item \textbf{Measurement}: long runs ($\ge30$\,min) at a few fixed drives with bursts stored, for dwell times against drive; ideally with
+an undriven reference before and after.
+\item Gotchas: never quote $K$ from sideband-shape fits; 3.42\,mV excluded; v2 \texttt{time\_param} is nominal (bursts are $\approx0.7$\,s
+in \$1, 0.77\,s in \$2/\$3); \$1 points of \texttt{rep\_ladder} reproduce \texttt{win\_1.json} exactly (check before changing definitions).
+\end{itemize}
+
+{\small\textbf{Files} (\texttt{squeezing\textbackslash sideband\_dk}): \texttt{burst\_view.py}, \texttt{burst\_tone.py}, \texttt{burst\_step.py}
+(bursts of \$1); \texttt{burst\_slices.py}, \texttt{burst\_rep.py}, \texttt{slice\_shapes.py}, \texttt{burst\_slices\_plot.py} (slice vs
+burst statistics); \texttt{rep\_ladder.py} (maps, $R$, $\theta$, $n_d$, $K$ of \$1--\$3), \texttt{rep\_blocks.py}, \texttt{rep\_f0.py},
+\texttt{rep\_clusters.py}, \texttt{rep\_forms.py}, \texttt{rep\_switch\_map.py}, \texttt{rep\_switch\_count.py}, \texttt{burst\_switch.py}
+(switching), \texttt{own\_cal.py} (thermal reference); \texttt{sb1\_qjitter.py}, \texttt{sb1\_jitter.py}, \texttt{sb1\_langevin.py}
+(models of App.~B). Memos (\texttt{memos\textbackslash sideband\_A}): \texttt{slices\_vs\_bursts.pdf}, \texttt{sideband\_1\_local.pdf},
+\texttt{sideband\_1\_win.pdf}.}
+\end{document}

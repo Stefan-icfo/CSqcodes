@@ -1,0 +1,107 @@
+﻿\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 (v2 951): one $K$ and one $\Gamma$ for all slices}\\[3pt]
+the skew of Eq.~(2.1) with the $K$ of the sideband frequencies; mode temperature free in every slice\\[2pt]
+{\small 4 December 2026}\end{center}\vspace{-1em}
+
+\section*{Question}
+The previous memos (\texttt{sideband\_1\_local\_oneG.pdf}) fit each sideband of \#1 with its own skew $a$; the strong sideband leans
+\emph{away} from the tone ($a\approx+0.68$). Here the skew is no longer free: it must be the Kerr skew of Eq.~(2.1) of the formula memo,
+with one $K$ (the $K$ of the sideband frequencies) and one $\Gamma$ for all slices. The mode temperature is left free in every slice.
+What temperature does each slice need, and how much worse is the fit? Same 14 slices (0.55--5.9\,mV, group A, fridge 34\,mK), windows,
+70\,Hz bins and weights as before.
+
+\section*{The fit}
+\textbf{$K$ from the sideband frequencies.} The drive pulls the mode by $u_j=Kn_{d,j}$, with the drive phonon number
+$n_{d,j}=t_j(\bar n_{\rm ref}+\tfrac12)$ from the tone area over the undriven line's area, $t_j=P_{{\rm tone},j}/A_{\rm th}$. So $u_j=Q\,t_j$ with
+$Q=K(\bar n_{\rm ref}+\tfrac12)$. One $Q$ and one detuning $\delta\omega$ are fitted to all 14 splittings,
+$\omega_j^2=(u_j-\delta\omega)(3u_j-\delta\omega)$: $Q=12.8$\,kHz, $\delta\omega=+0.19$\,kHz, rms $0.39$\,kHz (Fig.~\ref{fig:sum}, left).
+With the undriven reference at 60\,mK (the group-A mode temperature) this is $K=1.41$\,kHz, the main-text value. The same fit gives each
+slice's Duffing ratio $R_j=12.2$--$13.5$, hence $B_j$ and $c_j=(R_j+1)/(R_j-1)$ of Eq.~(2.1).
+
+\textbf{Line shape.} Each sideband is the DK line of the earlier memos on a flat background with the step, $N_0+P\,s(x)+A\,L_D(x;x_0,\Gamma,a)$,
+in the outward coordinate $x$. The skew is now the one of Eq.~(2.1),
+\[
+a_j=\frac{B_j\,c_j\,K\,\bar n_j\,(\omega_0/\omega_F)^2}{2\Gamma},
+\]
+the same for both sidebands of a slice. $K$ is fixed and positive (hardening) and $B_j<0$, so $a_j\le0$: both sidebands lean
+\emph{towards} the tone, by an amount set by the slice's thermal occupation $\bar n_j$.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Free per slice:} the mode temperature $T_j$ (through $\bar n_j$, i.e.\ $a_j$); for each sideband its position $x_0$, area $A$,
+background $N_0$ and step $P$.
+\item \textbf{One value for all slices:} $\Gamma=340$\,Hz, the width with the smallest total misfit. \textbf{Fixed:} $K$.
+\item \textbf{Mode temperature:} $T_j=\hbar\omega_0/\{k_B\ln(1+1/\bar n_j)\}$ with $\bar n_j=2\Gamma a_j(\omega_F/\omega_0)^2/(B_jc_jK)$. Range: where
+the misfit is within $1/{\rm dof}$ of its minimum, as for $a$ in the earlier memos; an upper limit where the best skew is zero.
+\item \textbf{Comparison:} the previous fits of \texttt{sideband\_1\_local\_oneG} ($\Gamma=190$\,Hz, each sideband its own skew of either
+sign). Misfit: sum of the squared weighted residuals of both windows, relative to the previous fits.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb1k_summary.png}\vspace{-6pt}
+\caption{\label{fig:sum}Left: tracked splittings and the one-$K$ Duffing fit. Middle: mode temperature of each slice from the fit, with its
+range; solid line: fridge; dashed: the reference temperature that sets $K$. Right: misfit relative to the previous fits, with the
+temperature free (red) and with every slice held at the fridge temperature (orange).}
+\end{figure}
+
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{sb1k_rows.png}\vspace{-6pt}
+\caption{\label{fig:rows}Every slice, upper and lower sideband: data (grey), previous fits (black), one-$K$ fit (red); $x$ outward from the tone
+(kHz), $y$ divided by the black peak. Titles: the slice's mode temperature (upper panel), its skew and misfit relative to the previous
+fit (lower panel).}
+\end{figure}
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}ccccccc@{}}\toprule
+ & \multicolumn{2}{c}{$\omega_j$ (kHz)} & skew & mode temperature & \multicolumn{2}{c}{misfit / previous fits}\\
+drive (mV) & meas. & one $K$ & $a_j$ {\scriptsize[range]} & $T_j$ (mK) {\scriptsize[range]} & $T_j$ free & $T_j=34$\,mK\\\midrule
+0.55 & 2.4 & 2.8 & $-0.14$ {\scriptsize[-0.19, -0.07]} & 4.8 {\scriptsize[3.5, 5.6]} & 0.99 & 3.0 \\
+0.66 & 2.7 & 3.0 & $-0.10$ {\scriptsize[-0.14, -0.01]} & 3.9 {\scriptsize[1.7, 4.7]} & 0.92 & 3.9 \\
+0.80 & 2.9 & 3.4 & $-0.01$ {\scriptsize[-0.04, 0]} & 1.8 {\scriptsize[0, 2.7]} & 1.35 & 5.6 \\
+0.95 & 3.4 & 3.5 & $-0.15$ {\scriptsize[-0.20, -0.11]} & 4.9 {\scriptsize[4.2, 5.7]} & 1.09 & 3.1 \\
+1.15 & 3.8 & 3.9 & $-0.17$ {\scriptsize[-0.20, -0.14]} & 5.2 {\scriptsize[4.7, 5.7]} & 1.32 & 5.8 \\
+1.37 & 4.2 & 4.0 & 0 {\scriptsize[-0.04, 0]} & $<2.8$ & 1.60 & 7.3 \\
+1.65 & 4.8 & 4.5 & $-0.01$ {\scriptsize[-0.10, 0]} & 1.8 {\scriptsize[0, 3.9]} & 1.15 & 5.2 \\
+1.98 & 5.4 & 5.1 & $-0.06$ {\scriptsize[-0.12, 0]} & 3.1 {\scriptsize[0, 4.3]} & 1.05 & 4.7 \\
+2.37 & 6.1 & 5.8 & $-0.15$ {\scriptsize[-0.18, -0.11]} & 5.1 {\scriptsize[4.2, 5.6]} & 1.50 & 6.6 \\
+2.85 & 6.9 & 6.8 & $-0.05$ {\scriptsize[-0.10, 0]} & 3.0 {\scriptsize[0, 4.1]} & 2.08 & 10.1 \\
+3.42 & 7.7 & 6.7 & $-0.12$ {\scriptsize[-0.18, -0.01]} & 4.4 {\scriptsize[1.5, 5.5]} & 1.54 & 5.9 \\
+4.10 & 8.7 & 8.9 & $-0.03$ {\scriptsize[-0.09, 0]} & 2.5 {\scriptsize[0, 3.9]} & 1.64 & 10.5 \\
+4.92 & 9.8 & 10.1 & 0 {\scriptsize[-0.04, 0]} & $<2.9$ & 1.41 & 14.8 \\
+5.91 & 11.0 & 11.3 & 0 {\scriptsize[-0.04, 0]} & $<2.9$ & 1.33 & 11.7 \\\midrule
+all & & & & & \textbf{1.38} & \textbf{6.8}\\\bottomrule
+\end{tabular}
+\caption{\label{tab:T}Per slice: splitting (tracked and from one $K$), skew, mode temperature (reference at 60\,mK) and misfit relative to
+the previous fits, with the temperature free and with every slice held at the fridge temperature.}
+\end{table}
+
+\section*{Result}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Mode temperature of each slice: 0--5\,mK} (Table~\ref{tab:T}, Fig.~\ref{fig:sum} middle), with no trend with drive. In three
+slices the best skew is zero and only an upper limit ($<2.9$\,mK) is left; in five more the range reaches zero. This is far below the
+34\,mK fridge and the 60\,mK reference that sets $K$. A colder reference would give a larger $K$ and still lower temperatures.
+\item \textbf{Why so cold.} The data lean away from the tone; the one-$K$ skew can only lean towards it. The fit therefore uses as
+little skew as it can, $|a_j|\le0.17$, i.e.\ almost no temperature. At the fridge temperature the same $K$ would demand
+$a_j\approx-2$ in every slice ($-3.6$ at 60\,mK).
+\item \textbf{Fit quality.} With the temperature free the misfit is $1.38\times$ that of the previous fits ($0.9$--$2.1\times$ per slice):
+the line becomes a nearly symmetric 340\,Hz line on the step (red in Fig.~\ref{fig:rows}), slightly too broad at the peak and missing the
+outward flank of the strong sideband. Holding every slice at the fridge temperature gives $6.8\times$ ($3$--$15\times$), at 60\,mK
+$10\times$.
+\end{itemize}
+
+\section*{Conclusion}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item One $K$ describes the sideband frequencies (rms 0.39\,kHz, $K=1.41$\,kHz for a 60\,mK reference).
+\item With that $K$ and one $\Gamma$, the line shape fits only if the mode is at 0--5\,mK in every slice, i.e.\ with essentially no Kerr
+skew; any realistic temperature makes the fit 7--10 times worse. The measured skew has the wrong sign for this $K$.
+\item So the sideband shape of \#1 does not measure the mode temperature through the Kerr skew; the outward shoulder has another origin
+(Appendix B of \texttt{sideband\_1\_local\_oneG}: fast one-sided frequency jitter).
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:\\
+\texttt{sb1\_k1.py}: all fits of this memo (\texttt{sb1k\_rows.png}, \texttt{sb1k\_summary.png}, \texttt{sb1k.json}); reads the windows of
+\texttt{sb1g\_local.json} (\texttt{sb1\_local.py 1 g1})\\
+Previous version with more variants: \texttt{memos\textbackslash old\textbackslash sideband\_1\_oneK\_v1.pdf} (\texttt{sb1\_k1\_v1.py})}
+\end{document}

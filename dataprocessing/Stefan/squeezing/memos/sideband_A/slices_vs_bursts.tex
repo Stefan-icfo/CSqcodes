@@ -1,0 +1,195 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1: why the bursts of a slice agree but neighbouring slices differ}\\[3pt]
+the \#1 ladder, its repeat 8\,h later, and \#4--\#6; 3.42\,mV excluded\\[2pt]
+{\small 7 December 2026; revised 9 December 2026 (repeat ladder: maps, $\theta$, $K$; two forms, $f_0$ jumps)}\end{center}\vspace{-1em}
+
+\section*{Question}
+In \texttt{burst\_view\_954\_2849.png} the 140 bursts of a slice scatter about their mean only as much as noise allows, yet neighbouring
+slices of a ladder look different. Is the difference real, and on which time scale does it arise?
+
+\section*{Data and shape numbers}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{\#1 ladder} (v2, runs 950--1024, fridge 34\,mK): each slice is the mean of 140 bursts ($\approx0.7$\,s apart, 97\,s); slices
+1.7\,min apart. \textbf{Repeat ladder} (v2, runs 1033--1183, started 20\,min after \#1 ended, same gates and drives 10\,$\mu$V--8.5\,mV):
+every drive twice back to back (rep1, rep2), 700 bursts = 9\,min each; the 0.55--5.9\,mV part (runs 1120--1175) is $\approx8$\,h after \#1.
+It is not \#2 of the older memos (v2 1375, another sensor gate). Bursts are stored only in v2 (the v5 burst tables are empty, v4 is compacted): \#4--\#6 have slices only.
+\item \textbf{Shape numbers} on a common outward axis centred on each sideband's centroid (interpolated, so no bin effects): $R$ =
+strong/weak core ($\pm0.4$\,kHz); inner flank ($-1.5$ to $-0.4$\,kHz) and outer shoulder ($+0.4$ to $+2$\,kHz) of each sideband relative to
+its core; centroid $\omega_j$ of the strong core; tone power / strong core; core power of both sidebands.
+\item \textbf{Errors} from 10-burst blocks (7\,s). Between drives the smooth drive dependence is removed by the second difference of
+$\ln$(number) in $\ln V$: each slice against the interpolation of its two neighbours.
+\end{itemize}
+
+\section*{The \#1 ladder and its repeat: maps, $\theta$ and $K$}
+Fig.~\ref{fig:maps} shows the three ladders, Fig.~\ref{fig:stats} the numbers of \texttt{sideband\_1\_win} for all three: sums within
+90\,kHz, $R$ in the windows where the weak sideband has S/B $>1$, $\theta=(A_++A_-)/(c^2A_{\rm th})$ with $c$ from that $R$, $n_d$ from the
+tone (60\,mK reference), $K=u/n_d$ at $\delta\omega_{\rm tone}=+0.16$\,kHz of \#1. The \#1 points are those of \texttt{sideband\_1\_win}
+(reproduced to $10^{-9}$); errors by jackknife over 10-burst blocks.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{$\theta$ is robust}: repeat = \#1 within $-4$ to $+1\,\%$, rep1 = rep2 within 3\,\%, 97-s segments within $\pm2\,\%$ (one
+segment $-12\,\%$, in a switching run). In the repeat the window does not exist at 0.55--0.95 and 1.65\,mV (weak sideband never above the
+background), so $R$ and $\theta$ are missing there.
+\item \textbf{$R$} is 6--31\,\% higher in the repeat (4.10\,mV: $-1\,\%$); rep1 = rep2 within 7\,\%, except 13\,\% at 4.10\,mV (switching).
+\item \textbf{The tone is weaker in the repeat}: $n_d$ $-34$ to $-48\,\%$ at 0.55--0.80\,mV, $-9$ to $-23\,\%$ above, while $\omega_j$ is
+9--11\,\% higher at $\le0.8$\,mV and 0--4\,\% above. Hence $K$ at \#1's detuning is 64--112\,\% higher at $\le0.8$\,mV and 2--35\,\% above, and
+the 97-s segments of one run spread up to a factor 2.3 (0.66\,mV: 3.5--8.1\,kHz). (The $\le0.95$\,mV repeat values have no window and are
+not plotted in Fig.~\ref{fig:stats}.)
+\item \textbf{A detuning difference, not a different $K$}: with each ladder's own $\delta\omega_{\rm tone}$ (rows $\ge1.15$\,mV: \#1 $-0.10$,
+rep1 $-0.70$, rep2 $-0.47$\,kHz) the medians are 2.23, 2.22 and 2.36\,kHz. $f_0$ moved up by 0.4--0.6\,kHz relative to the drive
+between \#1 and the repeat; the undriven line at 10--30\,$\mu$V moved up as well (Fig.~\ref{fig:maps}, red/blue pair at the tone). $n_d$
+reacts to the detuning, $\omega_j$ hardly, so $K$ from the tone needs the detuning of the same ladder.
+\item \textbf{Thermal reference}: all three ladders use the undriven run 1185 (3 Aug, 07:47). Each ladder's own lowest drives (10--30\,$\mu$V,
+7 rows, tone $\pm0.2$\,kHz bridged, summed the same way) give the same area within 3--6\,\% (rows within a ladder agree to $\approx1$\,\%).
+$\theta$ scales as $1/A_{\rm th}$ and $K$ as $A_{\rm th}$, so the choice changes them by 3--6\,\% only (Table~\ref{tab:cal}).
+\end{itemize}
+
+\begin{table}[!htbp]\centering\footnotesize
+\begin{tabular}{@{}lccccc@{}}\toprule
+ & own $A_{\rm th}$ / 1185 & spread (7 rows) & $\theta$ & $K$ at \#1's $\delta\omega$ & $K$ at own $\delta\omega$ ($\ge1.15$\,mV)\\\midrule
+\#1 & 1.029 & 1.1\,\% & 0.85 $\to$ 0.83 & 2.34 $\to$ 2.40\,kHz & 2.23 $\to$ 2.29\,kHz\\
+rep1 & 1.060 & 1.4\,\% & 0.89 $\to$ 0.84 & 2.76 $\to$ 2.93\,kHz & 2.22 $\to$ 2.35\,kHz\\
+rep2 & 1.060 & 0.6\,\% & 0.89 $\to$ 0.84 & 2.74 $\to$ 2.91\,kHz & 2.36 $\to$ 2.50\,kHz\\\bottomrule
+\end{tabular}
+\caption{\label{tab:cal}Thermal reference: undriven run 1185 $\to$ each ladder's own rows at 10--30\,$\mu$V (\texttt{own\_cal.py});
+$\theta$ and $K$ are medians over the drives.}
+\end{table}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=0.9\textwidth]{rep_maps.png}\vspace{-6pt}
+\caption{\label{fig:maps}\#1 ladder, rep1 and rep2 (PSD minus background run 1187 and far level, common colour scale), and the mean of the
+two repeats minus \#1. Dotted: 0.55--5.9\,mV, the range of the numbers. The rows at 52--74\,$\mu$V that are low everywhere in the repeats
+are outside that range.}
+\end{figure}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=0.88\textwidth]{rep_stats.png}\vspace{-6pt}
+\caption{\label{fig:stats}$R$ (windows), $\theta$, $n_d$ and $K$ against drive: \#1 (black, = \texttt{sideband\_1\_win}), rep1 (blue) and
+rep2 (red) run values, and the five 140-burst segments of each repeat run (dots; same length as a \#1 slice). All four panels show only
+runs and segments with a window (S/B $>1$), so no repeat points at 0.55--0.95\,mV and only some segments at 1.65\,mV. 3.42\,mV excluded.}
+\end{figure}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.86\textwidth]{slices_time.png}\vspace{-6pt}
+\caption{\label{fig:time}\#1 ladder in time order: 10-burst blocks (grey) and slice means (red, $\pm$ error) of four shape numbers, relative to a
+smooth trend in drive (common to both ladders). Flat within each slice, steps between slices.}
+\end{figure}
+
+\section*{Results}
+\begin{table}[h!]\centering\footnotesize
+\begin{tabular}{@{}lcc|cc|ccc@{}}\toprule
+ & in a slice & in a 9-min run & rep1 vs rep2 & \#1 vs repeats & \multicolumn{3}{c}{neighbouring drives}\\
+ & (97\,s) & (5 segments) & (9\,min apart) & (8\,h apart) & \#1 & rep1 & rep2\\
+ & halves, $z$ rms & $\chi^2$/dof & $z$ rms & $z$ rms & \multicolumn{3}{c}{$\chi^2$/dof, 2nd difference}\\\midrule
+$R$ (cores) & 1.0 & 6 & 2.6 & 7.9 & 17 & 22 & 7 \\
+strong inner flank / core & 1.3 & 61 & 1.8 & 4.0 & 10 & 23 & 22 \\
+strong outer shoulder / core & 1.4 & 70 & 1.3 & 8.3 & 3.5 & 17 & 12 \\
+weak inner flank / core & 1.1 & 1.7 & 1.9 & 6.6 & 5.4 & 33 & 11 \\
+weak outer flank / core & 1.5 & 7 & 1.1 & 8.2 & 4.7 & 24 & 8.6 \\
+tone / strong core & 1.0 & 4.4 & 1.4 & 5.0 & 3.8 & 19 & 17 \\
+core power & 1.1 & 72 & 2.3 & 17 & 11 & 37 & 17 \\
+strong centroid $\omega_j$ & 1.1 & 80 & 9.2 & 48 & 84 & 490 & 290 \\\bottomrule
+\end{tabular}
+\caption{\label{tab:tests}Noise alone gives 1 in every column. Errors from the 10-burst blocks of each slice, segment or run.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Within a 97-s slice nothing changes} (Fig.~\ref{fig:time}): the two halves agree ($z$ rms 1.0--1.5), the first 7\,s after the drive
+change look like the rest ($\le0.5\pm0.4\,\sigma$), and the blocks scatter as noise.
+\item \textbf{Neighbouring slices differ} by several times their errors: $\chi^2$/dof 3.5--17 for the shape numbers, 84 for the centroid (e.g.\
+$R$ at 2.85\,mV is $10\,\sigma$ below its neighbours). That one is not an $f_0$ shift: at fixed drive an $f_0$ shift moves $R$ and the
+tone power but hardly $\omega_j$; there the tone stays within 2.5\,\% of its neighbours where $R$ drops by 18\,\%.
+\item \textbf{Longer runs switch} (Fig.~\ref{fig:switch}): about 10 of the 26 nine-minute runs change between two forms of the
+spectrum, mostly abruptly; the others are flat. In the low-power form the tone and the sideband cores lose 15--40\,\%, the strong sideband loses its inner
+half (towards the tone) and its centroid moves outward by 70--90\,Hz; its outer flank stays. Both repeats switch at 0.66, 0.80, 1.65 and
+4.10\,mV, neither at 0.95, 1.15, 1.37, 1.98, 2.37 and 4.92\,mV: on average one switch per $\approx20$\,min, concentrated at some drives.
+\item \textbf{Repeatable for minutes, not for hours} (Fig.~\ref{fig:rep}): back-to-back repeats agree ($z$ rms 1.1--2.6, centroid 9) and share
+the same deviations from the smooth drive dependence (correlation 0.7--0.9). The same drives 8\,h earlier (\#1) differ by 4--17\,$\sigma$
+(centroid mostly 100--350\,Hz lower) and share these deviations only partly (0.15--0.77). Across \#1, \#4, \#5, \#6 (other days) the shape
+deviations have no common pattern; only the tone and core power deviate alike in \#4 and \#6 (correlation 0.96, 0.92).
+\end{itemize}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=0.8\textwidth]{burst_switch.png}\vspace{-6pt}
+\caption{\label{fig:switch}Two 9-min runs of the repeat ladder that switch after $\approx210$\,s. Rows 1--2: strong and weak sideband of
+every 10-burst block (7\,s) against time, outward coordinate centred on the run's $\omega_j$. Row 3: core power, tone power, strong outer
+shoulder / core and $R$ per block, relative to the run mean. Row 4: strong centroid. Row 5: mean spectra of the blocks above and below the
+median core power, strong sideband and weak sideband ($\times10$).}
+\end{figure}
+
+\section*{Two forms?}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Whole repeat ladder in time} (Fig.~\ref{fig:smap}): every switch is a step within one 7-s block; between steps the
+spectrum is flat. Switches at 0.55 (one 80-s episode), 0.66, 0.80, 1.65\,mV (both repetitions), 0.95 (one 15-s dip), 1.37 and 2.85\,mV
+(rep2, near the end), 5.91\,mV (rep1). At 4.10\,mV rep1 a step is followed by a slow return over $\approx5$\,min, and rep2 drifts: not two
+fixed forms there.
+\item \textbf{Per drive, two clusters} (Fig.~\ref{fig:forms}): in the $(\omega_j, n_d)$ plane the 7-s blocks of both repetitions fall into
+two clusters, 9--19 times the block noise apart (9\,Hz in $\omega_j$, 3.3\,\% in $n_d$) at the switching drives, against 2--2.5 at the quiet
+drives (1.98, 2.37, 4.92\,mV). Both repetitions visit the same two clusters. Each cluster is 1.5--2.8 times wider than the noise:
+two forms, each with some slow wander of its own.
+\item \textbf{The two forms are two detunings}: with $K=2.28$\,kHz the cluster centres give $\delta\omega=-0.5$ to $-1.0$\,kHz (higher
+$n_d$) and $-1.4$ to $-1.95$\,kHz (lower $n_d$) at every switching drive from 0.55 to 5.91\,mV, i.e.\ the same pair of $f_0$ values
+$\approx0.9$\,kHz apart. Their drive forces agree to 0--4\,\% in $F^2$ at $\ge0.95$\,mV (nearly automatic there) and 8--23\,\% at 0.55--0.80\,mV,
+where the constant-force line is tilted and the test has power.
+\item \textbf{\#1 is a third position}: 8\,h earlier every \#1 slice sits at $\delta\omega=-0.07$ to $+0.23$\,kHz (flat over 0.55--5.91\,mV),
+force within 2--8\,\% of the repeat's at $\ge0.95$\,mV. So within minutes $f_0$ hops between two values $\approx0.9$\,kHz apart, and over
+hours the pair moves (by $\approx0.8$\,kHz between \#1 and the repeat): not always the same two forms.
+\end{itemize}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{rep_switch_map.png}\vspace{-6pt}
+\caption{\label{fig:smap}The repeat ladder from 0.55 to 5.91\,mV in time order (26 runs of 9\,min, 3.9\,h). Every 10-burst block (7\,s) of the
+strong sideband, normalised to its run-mean peak (top), and the change of strong and weak sideband from their run mean (in units of the
+run-mean peak); tone $n_d$ and strong centroid per block relative to the run mean.}
+\end{figure}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{rep_forms.png}\vspace{-6pt}
+\caption{\label{fig:forms}7-s blocks of \#1 (black, 14 per slice), rep1 (blue) and rep2 (red, 70 per run) in the $(\omega_j, n_d)$ plane;
+lines: Duffing at constant drive force through each run's median, $\delta\omega$ varied ($K=2.28$\,kHz). An $f_0$ jump moves a block along
+its line.}
+\end{figure}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=0.7\textwidth]{slices_repeat.png}\vspace{-6pt}
+\caption{\label{fig:rep}Shape numbers against drive, relative to the common trend: \#1 slices (black), repeat ladder rep1 (blue) and rep2 (red),
+run means (squares) and their five 97-s segments (dots).}
+\end{figure}
+
+\section*{Why}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The spectrum switches between (at least) two forms with dwell times of minutes. A 97-s slice is short against that, so it usually
+holds one form and its bursts agree. The next slice, 1.7\,min later and at another drive, can hold the other form or a mixture. Which form
+dominates also depends on drive, and the whole pattern drifts over hours.
+\item \textbf{$f_0$ jumps?} (revised 9 Dec; the first version said ``not $f_0$''.) At strong drive a tone change at nearly fixed
+$\omega_j$ can always be read as a jump of $\delta\omega$ at constant drive force: per 7-s block, $\delta\omega$ from $(\omega_j,n_d)$ with one
+$K=2.28$\,kHz keeps the force constant within each run to 0.8\,\% rms, but this is nearly automatic, not a test. $R$ is the independent test:
+$R_{\rm Duffing}$ from $(\omega_j,n_d)$ follows the measured core $R$ block by block in the switching runs at higher drive (correlation
+$+0.85$ at 4.10\,mV rep1, $+0.50$ and $+0.53$ at 4.10 and 2.85\,mV rep2; implied jumps 1--2\,kHz), not at 0.55--0.80\,mV ($-0.3$ to $-0.7$, weak
+sideband below the background there), and not pooled over all runs ($-0.21$). Stronger support from the clusters (Two forms?): the two
+forms at every switching drive correspond to the same two detunings, $\approx0.9$\,kHz apart, at equal force where that can be tested.
+So $f_0$ hopping between two values is the leading reading; the core-$R$ test at low drive remains open. The alternative: a switch takes power from the tone and from the inner half of the cores and leaves the outer flank, as if the quiet
+fraction of \texttt{sideband\_1\_local} (App.~B), the time without the fast one-sided $f_0$ jitter, changed (a slow two-state fluctuator
+with minute dwell times; hypothesis).
+\item The step inside the 3.42\,mV slice has the same signature (the strong sideband lost its inner part, its peak moved outward); the
+coincidence with 15.035/2\,kHz is probably accidental. 3.42\,mV stays excluded.
+\end{itemize}
+
+\section*{Consequences}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $R$ and the tone (hence $K$) of a single slice carry a scatter of 5--20\,\% from this switching, beyond their noise errors;
+$\theta$ only 1--3\,\%. Repeats, or averages sorted by form (possible with the stored bursts of \#1), are needed.
+\item $K$ from the tone needs the detuning of the same ladder: at \#1's $\delta\omega$ the repeat gives $K$ 2--112\,\% above \#1, with
+its own $\delta\omega$ the same $K$ within 6\,\%.
+\item To pin it down: long runs ($\ge30$\,min) at a few fixed drives with the bursts stored, giving dwell times against drive.
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:\\
+\texttt{burst\_slices.py}: \#1 ladder, shape numbers per block, half and slice, second differences (\texttt{burst\_slices.json})\\
+\texttt{burst\_rep.py}: repeat ladder, runs and segments, all comparisons of Table~\ref{tab:tests} (\texttt{burst\_rep.json})\\
+\texttt{burst\_switch.py 1124 1164}: Fig.~\ref{fig:switch}; \texttt{burst\_slices\_plot.py}: Figs.~\ref{fig:time}, \ref{fig:rep}\\
+\texttt{slice\_shapes.py}: \#1, \#4, \#5, \#6 from the slices alone, Monte-Carlo errors, comparison between ladders (\texttt{slice\_shapes.json})\\
+\texttt{burst\_view.py 954 2849}: the burst plots that started this\\
+\texttt{rep\_ladder.py}: Figs.~\ref{fig:maps}, \ref{fig:stats}, $R$, $\theta$, $n_d$, $K$ per run and segment (\texttt{rep\_ladder.json});
+\texttt{rep\_blocks.py}, \texttt{rep\_f0.py}: $f_0$-jump test per 7-s block (\texttt{rep\_f0.json})\\
+\texttt{rep\_switch\_map.py}: Fig.~\ref{fig:smap}; \texttt{rep\_forms.py}: Fig.~\ref{fig:forms}; \texttt{rep\_clusters.py}: two clusters per drive (\texttt{rep\_clusters.json})\\
+\texttt{own\_cal.py}: thermal reference from each ladder's own lowest drives, Table~\ref{tab:cal} (\texttt{own\_cal.json})}
+\end{document}

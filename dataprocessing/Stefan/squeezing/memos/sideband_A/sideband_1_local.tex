@@ -1,0 +1,293 @@
+﻿\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 (v2 951): line shape of the sidebands}\\[3pt]
+each sideband fitted on its own, without and with a background step\\[2pt]
+{\small 2 December 2026}\end{center}\vspace{-1em}
+
+\section*{Data, coordinate, line shape}
+\textbf{Data.} Dataset \#1 (v2 runs 951--1025, group A, fridge 34\,mK): the 14 drive rows (0.55--5.9\,mV) in which the main-text
+tracker found both sidebands; background run subtracted; 70\,Hz bins.
+
+\textbf{Coordinate.} $x=s\,(f-f_F)-\omega_{j0}$ in kHz, with $f_F$ the drive frequency, $s=+1$ for the upper and $-1$ for the lower
+sideband, and $\omega_{j0}$ the row's tracked sideband splitting. So $x=0$ is the sideband and $x>0$ points \emph{away from the tone}
+for both sidebands. Each sideband is fitted on its own in the window $|x|<W$, $W=\min(0.6\,\omega_{j0},\,1.8\,{\rm kHz})$, which stays
+clear of the tone and of the other sideband.
+
+\textbf{Line shape.} $A\,L_D(x;\,x_0,\Gamma,a)$ is the Dykman--Krivoglaz line of the formula memo (Eq.~1.5), unit area times the sideband
+area $A$. For $a=0$ it is a Lorentzian centred at $x_0$ with half width $\Gamma$. For $a\ne0$ it gets a one-sided exponential tail,
+\emph{outward} ($x>0$) for $a>0$ and towards the tone for $a<0$; the peak moves towards the tail and the line widens (at $a=0.5$: peak
+at $x_0+1.7\Gamma$, HWHM $1.5\Gamma$). In Eq.~(2.1) the skew is $a=B_jc_jK\bar n_T(\omega_0/\omega_F)^2/2\Gamma$, so at fixed $K$ (and
+temperature) the product $\kappa\equiv a\Gamma$ is fixed: $\kappa$ is the frequency spread the Kerr effect gives the line, and ``same $K$'' below
+means ``same $\kappa$''. No value of $K$ is inferred from it.
+
+\textbf{What Eq.~(2.1) expects.} In this coordinate both sidebands carry the \emph{same} skew. With $R\approx17$--$20$ here, $B_j\approx-0.14<0$,
+so for a hardening mode ($K>0$) both sidebands lean towards the tone ($a<0$) by the same amount.
+
+\section*{1\quad Without a step}
+\textbf{Average.} The 11 rows with the full $1.8$\,kHz window, each shifted to its data peak (3-point smoothed) and divided by the
+peak value, are averaged; the error of each point is the row-to-row scatter over $\sqrt{11}$. The model is $N_0+A\,L_D$ with a flat
+background $N_0$. The best fit is found by a grid search over $\Gamma$ (0.04--0.8\,kHz) and $\kappa$ (0--0.6\,kHz), with $x_0$, $A$ and $N_0$
+refitted at each point, then refined: $\Gamma=0.13$\,kHz, $a=1.49$, $\kappa=0.19$\,kHz, $\chi^2/{\rm dof}=6.6$.
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb1_nostep.png}\vspace{-6pt}
+\caption{\label{fig:nostep}Averaged strong sideband (grey, with errors) and the DK line on a flat background. Left: the best fit (black)
+and four other widths at the same $\kappa$, i.e.\ the same $K$. Middle: four other $\kappa$ at the best width. In each case $x_0$, $A$ and
+$N_0$ are refitted; legends give $\chi^2$ relative to the best fit. Right: $\chi^2/\chi^2_{\min}$ over $\Gamma$ and $\kappa$ (contours at
+$1.1$, $1.5$, $2$, $4$), best fit marked.}
+\end{figure}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The best fit misses the shape.} The data have a narrow core and a flat shoulder on the outer side, still at $0.22$--$0.25$ of
+the peak at $+1.5$\,kHz while the inner side is at $0.08$. The DK line can only make an exponential tail whose length and the core
+broadening are set together by one number: it ends $\approx35\,\%$ too low at $+1.5$\,kHz and lies above the data at $+0.3$--$0.7$\,kHz.
+\item \textbf{Other widths at the same $K$} ($\Gamma\times0.6$, $0.8$, $1.25$, $1.6$) are worse: $\chi^2\times1.5$, $1.1$, $1.1$, $1.7$. A narrower line
+sharpens the core but shortens the tail; a broader one does the opposite.
+\item \textbf{Other $K$ at the same width} ($\kappa\times0$, $0.5$, $1.5$, $2$) are much worse: $\chi^2\times26$, $7.7$, $5.5$, $19$. Less skew loses the
+outer flank; more skew drags the whole line outward and flattens the peak.
+\item \textbf{The map} has one minimum and no other valley (right panel): no combination of width and skew does better.
+\item \textbf{For comparison,} with the same data and errors: Lorentzian on a flat background $\chi^2/{\rm dof}=32$, DK on a flat background
+$6.6$; with the step of Section~2, Lorentzian $1.25$, DK $0.35$.
+\item \textbf{The weak sideband} needs no step: a Lorentzian on a flat background fits its average with $\chi^2/{\rm dof}=0.36$
+(Fig.~\ref{fig:stepavg}, right).
+\end{itemize}
+
+\section*{2\quad With a step}
+\textbf{The step.} The background becomes $N_0+P\,s(x)$ with
+\[
+s(x)=\tfrac12+\tfrac1\pi\arctan\frac{x-x_0}{\Gamma}=\int_{-\infty}^{x}\frac{\Gamma/\pi}{\Gamma^2+(x'-x_0)^2}\,dx' ,
+\]
+going from 0 on the inner side to 1 on the outer side; $P$ is the outer minus the inner background level (fW/Hz). It is the running
+integral of a Lorentzian with the line's own centre and width, i.e.\ a sharp edge in the spectrum broadened by the damping width $\Gamma$,
+as every spectral component is: the spectrum is filled beyond the sideband and nearly empty between the tone and the sideband, so it
+has an edge at the sideband. Tying its centre and width to the line leaves the step a single free parameter, $P$, so it cannot take
+over the line shape. \emph{Caveats:} the shape is a choice, not derived from a model of where and how sharp the edge really is; and the
+arctan approaches its limits only like $1/x$ ($s=0.94$ at $5\Gamma$ from the centre), so it reaches into the flanks. A sharper or shifted
+edge would leave a different remainder for the skew $a$.
+
+\textbf{Fits.} Four fits per sideband: Lorentzian ($a=0$) or DK ($a$ free), each with $P=0$ (``flat'') or $P$ free (``step''). For each row
+the weights are $\propto$ the local level (the noise of an averaged spectrum scales with its level), and $a$ is found by a scan: at each
+$a$ (grid $0.05$) all other parameters are refitted; quoted are the best $a$ and the range where $\chi^2\le\chi^2_{\min}(1+1/{\rm dof})$, one
+standard deviation with errors scaled to the fit residuals.
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb1_step_avg.png}\vspace{-6pt}
+\caption{\label{fig:stepavg}The same averages as in Fig.~\ref{fig:nostep}, with the step. Left, strong sideband: DK on a flat background
+(dashed, best fit of Section~1), Lorentzian + step (green), DK + step (red) and the step itself, $N_0+P\,s(x)$ (dash-dotted): an arctan
+rising from $N_0$ to $N_0+P$ over a width $\Gamma$, centred at $x_0$ (for the skewed line the zero-shift edge, $\approx2\Gamma$ inside the
+peak). Right, weak sideband: Lorentzian on a flat background.}
+\end{figure}
+
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{sb1_rows.png}\vspace{-6pt}
+\caption{\label{fig:rows}Every row, upper and lower sideband side by side: data (grey), DK + step (red), DK on a flat background
+(orange dashed); $x$ outward from the tone (kHz), $y$ divided by the fitted peak height. Titles: drive, $a$ of DK + step with its
+range, $P$.}
+\end{figure}
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}cc|ccc|cc@{}}\toprule
+ & & \multicolumn{3}{c|}{upper (strong) sideband, DK + step} & \multicolumn{2}{c}{lower (weak) sideband: $a$}\\
+drive (mV) & $\omega_{j0}$ (kHz) & $\Gamma$ (Hz) & $a$ {\scriptsize[range]} & $P$ (fW/Hz) & flat & step\\\midrule
+0.55 & 2.4 & 224 & $+0.50$ {\scriptsize[+0.35, +0.55]} & 6.4 & $-0.50$ {\scriptsize[-0.50, -0.45]} & $+0.35$ {\scriptsize[+0.20, +0.45]} \\
+0.66 & 2.7 & 283 & $+0.30$ {\scriptsize[+0.20, +0.40]} & 7.4 & $-1.35$ {\scriptsize[-1.35, -1.35]} & $-0.20$ {\scriptsize[-0.45, +0.45]} \\
+0.80 & 2.9 & 184 & $+0.60$ {\scriptsize[+0.55, +0.65]} & 6.5 & $-0.80$ {\scriptsize[-1.35, -0.30]} & $+1.05$ {\scriptsize[+0.70, +1.20]} \\
+0.95 & 3.4 & 237 & $+0.55$ {\scriptsize[+0.45, +0.65]} & 7.0 & $-1.10$ {\scriptsize[-1.50, -0.65]} & $+0.30$ {\scriptsize[-0.40, +0.70]} \\
+1.15 & 3.8 & 207 & $+0.70$ {\scriptsize[+0.65, +0.80]} & 5.7 & $-0.45$ {\scriptsize[-0.65, +0.05]} & $+0.00$ {\scriptsize[-0.30, +0.35]} \\
+1.37 & 4.2 & 162 & $+0.80$ {\scriptsize[+0.70, +0.85]} & 6.4 & $+0.30$ {\scriptsize[-0.35, +0.50]} & $+0.60$ {\scriptsize[+0.40, +0.90]} \\
+1.65 & 4.8 & 227 & $+0.50$ {\scriptsize[+0.45, +0.55]} & 6.9 & $-0.70$ {\scriptsize[-1.05, -0.45]} & $-0.70$ {\scriptsize[-1.10, -0.40]} \\
+1.98 & 5.4 & 231 & $+0.50$ {\scriptsize[+0.35, +0.60]} & 7.3 & $+0.55$ {\scriptsize[+0.30, +0.80]} & $+0.25$ {\scriptsize[-0.30, +0.60]} \\
+2.37 & 6.1 & 189 & $+0.75$ {\scriptsize[+0.65, +0.80]} & 6.5 & $+0.55$ {\scriptsize[+0.35, +0.85]} & $+1.30$ {\scriptsize[+0.95, +1.70]} \\
+2.85 & 6.9 & 186 & $+0.80$ {\scriptsize[+0.75, +0.85]} & 6.4 & $+1.55$ {\scriptsize[+1.20, +2.10]} & $+0.85$ {\scriptsize[+0.65, +1.10]} \\
+3.42 & 7.7 & 135 & $+1.05$ {\scriptsize[+1.00, +1.15]} & 8.2 & $-0.25$ {\scriptsize[-0.35, -0.15]} & $-0.40$ {\scriptsize[-0.50, -0.15]} \\
+4.10 & 8.7 & 184 & $+0.75$ {\scriptsize[+0.70, +0.80]} & 5.6 & $+0.45$ {\scriptsize[+0.20, +0.65]} & $+0.95$ {\scriptsize[+0.65, +1.35]} \\
+4.92 & 9.8 & 201 & $+0.60$ {\scriptsize[+0.55, +0.65]} & 6.2 & $+0.45$ {\scriptsize[+0.30, +0.60]} & $+0.45$ {\scriptsize[+0.30, +0.65]} \\
+5.91 & 11.0 & 234 & $+0.45$ {\scriptsize[+0.40, +0.55]} & 7.6 & $-0.70$ {\scriptsize[-0.80, -0.60]} & $-0.85$ {\scriptsize[-1.05, -0.70]} \\
+\bottomrule\end{tabular}
+\caption{\label{tab:rows}Per row. $\Gamma$ is the DK width parameter (the visible half width is $\approx1.5\Gamma$ at $a\approx0.6$).
+Ranges from the $\chi^2$ scan; a range of zero width means the minimum is sharper than the $0.05$ grid.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Average, strong sideband:} the step is $P=0.17$--$0.21$ of the peak. With it the Lorentzian already fits to within a few per
+cent ($\chi^2/{\rm dof}=1.25$); the remainder is a small outward skew, $a=0.53$ ($\chi^2/{\rm dof}=0.35$).
+\item \textbf{Per row:} the step is $P=5.6$--$8.2$\,fW/Hz in every row ($N_0=1.4$--$2.8$\,fW/Hz inside), and the skew is $a=+0.30$ to $+1.05$,
+mean $+0.63\pm0.05$ (row scatter $0.19$), no trend with drive, ranges excluding 0 in every row (Fig.~\ref{fig:rows}, Table~\ref{tab:rows}).
+\item \textbf{The step moves with the sideband.} The undriven line (reference run 1185) has a Kerr tail above the tone, falling from
+$\approx8$\,fW/Hz at $f_F+3$\,kHz to $\approx5$\,fW/Hz at $f_F+10$\,kHz, and $\approx1$\,fW/Hz below the tone. In the driven rows the level
+between the tone and the strong sideband has dropped to $1.4$--$2.8$\,fW/Hz, while the level just \emph{outside} it stays at
+$N_0+P=8.3$--$9.2$\,fW/Hz as the sideband moves out from $2.4$ to $11$\,kHz, increasingly above the undriven level at the same
+frequencies ($8.7$ against $5.3$\,fW/Hz at 4.9\,mV). The shoulder travels with the sideband (as in the heatmap of the main text, where
+the bright region beyond the strong satellite bends outward with it): it belongs to the driven state, not to the static undriven tail.
+Appendix~B reproduces it as fast one-sided jitter of the mode frequency.
+\item \textbf{Weak sideband:} its background is almost flat ($P=-0.7$ to $+0.3$\,fW/Hz). The skew scatters to both sides from row to row
+($-1.35$ to $+1.55$ flat, $-0.85$ to $+1.30$ with the step; means $-0.14\pm0.21$ and $+0.28\pm0.17$), much more than each row's range:
+no consistent skew.
+\end{itemize}
+
+\section*{Conclusion}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Without a step, no DK line fits the strong sideband: the best one ($\chi^2/{\rm dof}=6.6$) misses the flat outer shoulder, and changing
+its width at fixed $K$ or its $K$ at fixed width only makes it worse.
+\item With a step of $\approx0.2$ of the peak, the strong sideband is close to Lorentzian, with a small outward skew ($a\approx+0.6$, a few
+per cent of the peak) in every row. Whether that remainder is a real skew or a step shape slightly different from the one assumed
+cannot be separated. The step moves with the sideband. Appendix~B reproduces it in absolute units, with no free parameter for its
+level or shape, as fast ($10\,\mu$s--$0.4$\,ms) one-sided jitter of the mode frequency that the drive switches off for $15$--$25$\,\% of
+the time, seen only with the probe tone below the mode.
+\item The weak sideband is Lorentzian on a flat background, with no consistent skew.
+\item Neither matches Eq.~(2.1), which gives both sidebands the same skew, leaning \emph{towards} the tone for a hardening mode.
+\end{itemize}
+
+\appendix
+\section*{Appendix: an unsuccessful Langevin simulation}
+One candidate for the shoulder was large fluctuations of the driven state: small excursions circle it at $\omega_j$ (the core);
+larger ones feel the hardening Kerr nonlinearity and circle faster, which would put weight just outside the sideband and move it with
+the sideband. To test this, the driven Duffing oscillator with thermal noise was simulated in the frame rotating at $f_F$
+(\texttt{sat\_langevin.py}; stochastic equations of motion, many trajectories, spectrum of the fluctuations). Inputs per row: the Kerr
+shift $u$ from $\omega_j$, the bare detuning $\delta\omega=f_F-f_0=+0.78$\,kHz of the undriven line, and $\Gamma=0.35$\,kHz (the measured core
+width). The one free quantity is the fluctuation level, $(\bar n+\tfrac12)/n_d$: thermal occupation over drive phonon number, scanned from
+$0.03$ to $3$. Data and simulation are both divided by the strong sideband's peak, so no calibration enters (Fig.~\ref{fig:lang}).
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & core HWHM (kHz) & weak/strong peak & level outside & level inside\\\midrule
+data (3 rows) & 0.35--0.39 & 0.08--0.10 & \textbf{0.20--0.29} & 0.08--0.10\\
+$(\bar n+\tfrac12)/n_d=0.03$--$0.1$ & 0.33--0.37 & 0.07--0.12 & 0.06--0.08 & 0.09--0.11\\
+$0.3$ & 0.39--0.46 & 0.05--0.07 & 0.10--0.13 & 0.12--0.16\\
+$1$ & 1.2 & 0.02--0.05 & 0.54--0.61 & 0.33--0.39\\\bottomrule
+\end{tabular}
+\caption{Levels relative to the strong sideband's peak, averaged over 1.0--1.6\,kHz outside and inside it.}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item At small fluctuations ($0.03$--$0.1$) the simulation reproduces the core: its position (within $0.1$\,kHz), its width, the
+weak/strong ratio and the level inside. It has \emph{no} shoulder: $0.06$--$0.08$ outside against $0.20$--$0.29$ measured.
+\item A shoulder appears only from $\approx0.3$ on, and then together with a broader core, a raised inside and a weaker weak sideband,
+none of which the data show. At $1$ the satellites are $3\times$ too broad (as found in \texttt{satellite\_strong\_weak}).
+\item So the shoulder is not the Duffing oscillator's own fluctuations. The core says the fluctuations are small,
+$(\bar n+\tfrac12)/n_d\lesssim0.1$; the shoulder needs something the single-mode Duffing model does not contain. It is specific to group A
+(B--D have none), whose undriven references are also anomalous (probe below the mode).
+\end{itemize}
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb1_langevin.png}\vspace{-6pt}
+\caption{\label{fig:lang}Three rows of \#1: data (grey) and Langevin spectra at five fluctuation levels (colours). Top: whole spectrum,
+log scale, tone region removed. Bottom: strong sideband, linear, $x$ from its peak.}
+\end{figure}
+
+\section*{Appendix B: fast frequency jitter, switched off part of the time by the drive}
+\textbf{Idea.} The mode frequency makes upward excursions $f_q\to f_q+D$ ($D\ge0$). The drive stays fixed, so during an excursion the
+detuning is $\delta\omega=f_F-f_q-D$: the strong sideband sits further out ($\omega_j$ grows by $\approx1$\,kHz per kHz of $D$) and the weak
+one fades ($R$ grows). Averaged over time this gives a one-sided outward shoulder that starts at the sideband and moves with it. The
+narrow core needs, in addition, time without excursions.
+
+\textbf{Slow excursions are excluded.} Each ladder row is the average of 140 bursts ($\approx0.3$\,s of data each, 2.1\,s apart; v2
+partner runs 998--1018). In every burst the strong sideband's peak sits at the same place, $\pm0.1$\,kHz, and aligning the bursts on
+their own peaks leaves the shoulder unchanged: $0.15$/$0.16$, $0.14$/$0.14$, $0.13$/$0.13$, $0.095$/$0.090$ of the peak (plain/aligned)
+at 0.8, 1.65, 2.85 and 4.9\,mV (Fig.~\ref{fig:burst}). The shoulder is there in every burst, so the excursions are much shorter than a
+burst. From burst to burst the shoulder fluctuates like the undriven plateau (run 1184, 700 bursts): $5$--$14$\,\% coherent scatter,
+successive bursts uncorrelated, and no correlation between bands 5\,kHz apart ($|r|\le0.19$). Rare large kicks of the mode would
+correlate the bands, since each ring-down sweeps through all of them; many short excursions per burst do not.
+
+\textbf{The undriven line is a frequency distribution.} The undriven line (run 1185) rises within $\approx1.5$\,kHz at
+$f_q=f_0+1.98$\,kHz and then falls exponentially over $\kappa=17$\,kHz (Fig.~\ref{fig:undriven}, left). A fit of
+$(f-f_e)^p\,e^{-(f-f_e)/\kappa}$, convolved with a Lorentzian, gives $p=0.00$; $p=1$ fits $17\times$ worse in $\chi^2$. A thermal Kerr
+line, broadened by the mode's \emph{own} energy, has $p=1$: the power at each frequency is proportional to the energy that puts it there,
+so the line rises linearly over $\approx\kappa$. $p=0$ means the frequency offset is not set by the mode's own energy: the line is a
+distribution of the mode frequency. The other group-A references with the probe below the mode have the same shape (\#4, \#5 own
+rows, \#6 run 154: $p=0.13$--$0.45$, $\kappa=12.5$--$12.9$\,kHz; $0.49$--$0.59$ of the peak 10\,kHz above it). The references of B--D
+are compact ($\le0.08$ of the peak 10\,kHz above it), and so is run 117 ($0.02$), the reference of \#3, which is also the only group-A
+ladder without the shoulder (Fig.~\ref{fig:undriven}, right: $0.01$--$0.02$ of the peak 6--10\,kHz beyond the sideband, against
+$0.05$--$0.20$ in \#1, \#4--\#6; \texttt{sb\_shoulder\_A.png}). All group-A ladders and references sit at the same point of the sensor's
+Coulomb peak ($G/G_{\max}=0.59$--$0.71$, $+0.55$ to $+0.82$ HWHM; \texttt{wp\_groupA.png}). The one setting that separates \#3 and run 117
+is the probe side: probe tone at 139.235\,MHz, above the mode, against 136.73\,MHz, below, everywhere else. The probe amplitude does not
+matter (10\,mV in \#6 and run 154, 20\,mV elsewhere).
+
+\textbf{Model, in absolute units} (\texttt{sb1\_qjitter.py}). The undriven line, far floor removed, gives the weight $W(D)$ of the mode at
+each frequency $f_q+D$. For each row and each $D$, the Duffing relations at detuning $\delta\omega=d_0-D$ give $\omega_j(D)$ and $\phi(D)$; the
+jittered part puts the areas $W(D)\,c\cosh^2\!\phi$ and $W(D)\,c\sinh^2\!\phi$ ($c=\cosh2\phi$; Dykman, same temperature) at
+$f_F\pm\omega_j(D)$, as Lorentzians of the row's core width. The narrow core is a sideband pair of total weight $Q$ at $\pm\omega_{j0}$
+(Dykman areas at $D=0$). Two limits for the Kerr shift $u$ during an excursion: \emph{fast}, $u$ stays at the row's $u_0$ (excursions
+shorter than the time the driven amplitude needs to respond); \emph{slow}, $u$ follows at fixed drive force. The model,
+$N+Q\cdot(\text{narrow pair})+s\cdot(\text{jittered part})$, is fitted on the upper side ($f>f_F$); the lower side carries a broad
+background that is not part of it (below). Two fits per row: (a) $s=1$, so the shoulder's level and shape are a prediction; (b) $s$ free,
+for the weight bookkeeping.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Fitted per row:} (a) $Q$ and a flat background $N$, both linear, neither shaping the shoulder; (b) in addition $s$.
+\item \textbf{Fixed by the data, not fitted:} $W(D)$, shape and absolute weight, from run 1185; $f_q$, the half-rise point of its edge, so
+$d_0=f_F-f_q=-1.20$\,kHz; $\omega_{j0}$ from the row's two sideband peaks; $u_0$ from $\omega_{j0}$ and $d_0$
+($\omega_j^2=(u-\delta\omega)(3u-\delta\omega)$); the core width from the row's local fit ($0.31$--$0.39$\,kHz).
+\end{itemize}
+
+\textbf{Result} (Figs.~\ref{fig:qjitter}, \ref{fig:qjw}, Table~\ref{tab:qjitter}).
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{(a) No free scale.} The fast limit reproduces the shoulder in fW/Hz at every drive, within $\approx12$\,\% from 1 to
+40\,kHz beyond the sideband. The slow limit overshoots next to the sideband at high drive ($17$--$19$ against $12$--$13$\,fW/Hz at
+4.1--5.9\,mV; relative residual rms $0.18$--$0.20$ against $0.12$--$0.14$); below $\approx3$\,mV the two agree.
+\item \textbf{(b) Weight bookkeeping.} Up to 2.4\,mV the shoulder holds $s=0.85$--$0.91$ of the undriven weight
+($W_{\rm tot}=1.93\times10^5$\,fW) and the narrow pair $q=Q/W_{\rm tot}=0.15$--$0.23$, so $h=s+q=1.03$--$1.08$: the weight is conserved,
+the narrow pair takes what the shoulder loses. From 2.85\,mV on, $h$ rises to $1.13$--$1.34$ ($s=0.90$--$1.04$, $q=0.22$--$0.31$).
+\item \textbf{Reading.} The jitter is off for a share $q_t=q/h$ of the time, $0.14$--$0.15$ below 1\,mV and $0.18$--$0.25$ above, and from
+$\approx3$\,mV the drive also heats the mode: both parts gain up to $\approx30$\,\% (the same trend as the effective temperature $\theta$
+of the sideband-fit memo). The time without jitter comes with the drive: the undriven line can hide at most $\approx0.05$ of its weight
+in an unjittered line as narrow as the driven core, $\approx0.10$ if it is 2.5\,kHz wide (0.10 and 0.16 raise $\chi^2$ by $2800$ and
+$2600$, errors scaled to $\chi^2/{\rm dof}=1$; \texttt{sb1\_undriven.py}).
+\item \textbf{Weak side.} The model gives the weak sideband no visible tail, as observed. The level measured outside it, $\approx1.5$\,fW/Hz,
+is a broad background that is also in the undriven line below $f_0$ ($\approx1.1$\,fW/Hz); it is not part of the model, nor is the
+structure within $\pm2$\,kHz of the tone.
+\end{itemize}
+
+\textbf{Time scale.} Longer than $\approx10\,\mu$s: the undriven line keeps the shape of the frequency distribution only if each
+excursion lasts long enough for the mode's phase to run many radians ahead, $2\pi D\tau\gg1$ for $D\sim17$\,kHz. Faster jitter would
+average out (motional narrowing) into one narrow line near the mean frequency. Shorter than $\approx0.4$\,ms: the fast limit, in which the
+driven amplitude does not follow, fits better than the slow one, and the amplitude responds in $1/(2\pi\Gamma)\approx0.4$--$0.5$\,ms. And
+far shorter than a burst.
+
+\textbf{Open.} What makes the mode frequency jump, and how the drive switches it off part of the time; why only with the probe below the
+mode and only at the group-A gates (B--D are also measured with the probe below and have compact lines). An earlier version of this appendix
+(\texttt{memos\textbackslash old\textbackslash sideband\_1\_local\_v2.pdf}) rejected jitter: it took the whole undriven line as the
+distribution of $f_0$, without a quiet part, and compared peak-normalised shapes.
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcc@{}}\toprule
+window (kHz from the strong sideband) & 0.55--0.80\,mV: data / fast / slow & 4.1--5.9\,mV: data / fast / slow\\\midrule
+$+1$ to $+1.6$ & 10.1--10.4 / 9.1--9.3 / 10.5--11.2 & 11.9--13.1 / 11.5--11.7 / 17.4--18.8\\
+$+1.5$ to $+3$ & 9.1--9.3 / 8.1--8.2 / 8.6--8.8 & 8.3--9.1 / 9.1--9.2 / 11.8--12.6\\
+$+3$ to $+6$ & 6.9--7.1 / 6.9 / 6.8--6.9 & 6.4--8.1 / 7.2--7.4 / 7.2--7.8\\
+$+6$ to $+10$ & 5.1 / 5.7 / 5.5 & 6.3--6.6 / 5.6--5.9 / 4.7--4.9\\
+$+10$ to $+20$ & 3.6 / 3.8 / 3.7 & 3.7--4.3 / 3.8--3.9 / 3.1--3.2\\
+$+20$ to $+40$ & 1.7--1.8 / 1.7--1.8 / 1.7--1.8 & 1.6 / 1.6--1.7 / 1.6\\
+inside, $-1.6$ to $-1$ & 3.6--4.4 / 2.7--3.1 / 2.5--2.8 & 4.8--5.5 / 5.1--5.3 / 4.5\\\bottomrule
+\end{tabular}
+\caption{\label{tab:qjitter}Levels in fW/Hz (far floor removed): data and fit (a) ($s=1$) in the two limits, over the three lowest and
+the three highest rows. Windows are measured outward from the strong sideband.}
+\end{table}
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{burst_sb.png}\vspace{-6pt}
+\caption{\label{fig:burst}Per-burst spectra around the strong sideband at four drives. Top: the 140 bursts of each row (dots: each
+burst's peak). Bottom: average of the bursts as measured (grey) and after aligning each burst on its own peak (red).}
+\end{figure}
+\begin{figure}[h!]\centering\includegraphics[width=0.92\textwidth]{sb1_undriven.png}\vspace{-6pt}
+\caption{\label{fig:undriven}Left: undriven lines, normalised to their peak: \#1 (run 1185, probe below the mode, grey) with fits
+$p=1$ (thermal Kerr line, green dashed) and $p$ free (red), and \#3 (run 117, probe above, blue). Right: strong sideband of \#1 and
+\#3 at the same drive (2.37\,mV, $\omega_j\approx6.1$\,kHz), normalised to its peak. Both 70\,Hz bins.}
+\end{figure}
+\begin{figure}[h!]\centering\includegraphics[width=0.9\textwidth]{sb1_qjitter.png}\vspace{-6pt}
+\caption{\label{fig:qjitter}Four rows of \#1 in absolute units, fit (a) ($s=1$, only $Q$ and $N$ fitted): data (grey), fast jitter +
+narrow pair (red), slow limit (green dashed), the fast jittered part alone (orange) and the narrow pair + background (blue). Fitted on
+the upper side; the shaded lower side is not.}
+\end{figure}
+\begin{figure}[h!]\centering\includegraphics[width=0.62\textwidth]{sb1_qjitter_w.png}\vspace{-6pt}
+\caption{\label{fig:qjw}Fit (b), fast limit: jittered part $s$, narrow pair $q$ and their sum $h$, all relative to the undriven weight,
+and $q_t=q/h$, the share of time without jitter; dashed: $h$ in the slow limit. Grey band: the most the undriven line allows without
+jitter.}
+\end{figure}
+
+\clearpage
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:\\
+\texttt{burst\_sb.py}, \texttt{burst\_bands.py}, \texttt{sb1\_undriven.py}, \texttt{sb1\_qjitter.py}, \texttt{sb\_shoulder\_A.py},
+\texttt{wp\_groupA.py}: appendix B (\texttt{burst\_sb.png}, \texttt{sb1\_undriven.png}, \texttt{sb1\_qjitter.png}/\texttt{\_w.png}/\texttt{.json},
+\texttt{sb\_shoulder\_A.png}, \texttt{wp\_groupA.png}/\texttt{.csv})\\
+\texttt{sb1\_nostep.py}: Section 1 and the averages of Section 2 (\texttt{sb1\_nostep.png}, \texttt{sb1\_step\_avg.png}, \texttt{sb1\_nostep.json})\\
+\texttt{sb1\_local.py}: per-row fits (\texttt{sb1\_rows.png}, \texttt{sb1\_local.json}; \texttt{python sb1\_local.py plot} redraws)\\
+\texttt{sb1\_langevin.py}: appendix (\texttt{sb1\_langevin.png})\\
+Previous versions of this memo: \texttt{memos\textbackslash old\textbackslash sideband\_1\_local\_v1.pdf}, \texttt{\_v2.pdf} (old appendix B).}
+\end{document}

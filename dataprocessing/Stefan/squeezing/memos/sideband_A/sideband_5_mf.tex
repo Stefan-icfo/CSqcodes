@@ -1,0 +1,126 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#5 (v5 4): sideband areas without any fit}\\[3pt]
+sums over the spectrum instead of line fits; $\theta$, Duffing ratio and $K$ as in the \#10 memo\\[2pt]
+{\small 4 December 2026}\end{center}\vspace{-1em}
+
+\section*{The dataset}
+\begin{minipage}[t]{0.42\linewidth}\small\vspace{0pt}
+\begin{tabular}{@{}ll@{}}\toprule
+database, runs & v5, 4--64 (every 2nd)\\
+undriven reference & own rows $\le30\,\mu$V\\
+background run & 156\\
+gate group & A, probe below the mode\\
+fridge temperature & 34--35\,mK\\
+mode frequency $f_0$ & 137.9811\,MHz (fit)\\
+thermal line HWHM $\Gamma$ & 0.45\,kHz (fixed)\\
+drive frequency $f_F$ & $f_0+3.88$\,kHz\\
+drive amplitude & 0.01--2.0\,mV; 8 rows used\\\bottomrule
+\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+Heatmap in Fig.~\ref{fig:map}. The 8 rows with both sidebands resolved, 0.55--1.98\,mV, are used (the ladder ends at 2\,mV). The
+undriven reference is the mean of the ladder's own rows at $\le30\,\mu$V, as in the main-text pipeline: run 154 was taken at a different
+probe amplitude (10 instead of 20\,mV). \emph{Nothing is fitted}; method as in \texttt{sideband\_1\_mf}. Fridge temperature from
+\texttt{minmaxtemp\_triton2\_CD12\_B5\_F4.txt}.
+\end{minipage}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.62\textwidth]{mf_ridge_5.png}\vspace{-6pt}
+\caption{\label{fig:map}Heatmap of the main text: PSD against $f-f_F$ and $\log_{10}$ of the drive amplitude in $\mu$V. Dots: sideband
+positions tracked by the main-text pipeline.}
+\end{figure}
+
+\section*{Sums instead of fits}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Background run subtracted, far level (median at 90--110\,kHz from the tone) subtracted, everything within $B=90$\,kHz of the tone
+summed. Tone and skirts ($\pm0.7$\,kHz) bridged by each side's level at 0.7--1.0\,kHz; what this removes is $P_{\rm tone}$ (1.16--1.24 times
+the few-bin tone areas of the main text).
+\item $A_+$ = sum above the tone, $A_-$ = sum below, $R=A_+/A_-$; $\theta=(A_++A_-)/(c^2A_{\rm th})$, $c=(R+1)/(R-1)$, $A_{\rm th}$ = the
+reference summed the same way. $\omega_j$ = peak of the strong sideband (within 0.09\,kHz of the tracked positions).
+\item Duffing tests as in the \#10 memo: $\delta\omega_{\rm tone}=+2.24$\,kHz (bootstrap $+1.84$ to $+2.94$; undriven fit $+3.88$), $D=R/R_{\rm Duffing}$
+at $\delta\omega_{\rm tone}$, $\theta_{\rm D}$ with the Duffing $c$, $K=u/n_d$ with $n_d=(P_{\rm tone}/A_{\rm th})(\bar n_{\rm ref}+\tfrac12)$ at 60\,mK. Earlier fits
+for comparison: the Eq.~(2.1) fits of the formula memo (\texttt{sb\_dk\_fit.py}, both sidebands, width free).
+\end{itemize}
+
+\section*{The undriven reference}
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{mf_undriven_5.png}\vspace{-6pt}
+\caption{\label{fig:th}Undriven reference (own rows $\le30\,\mu$V). Left: PSD minus the far level, log scale; shaded above (red) and below
+(blue) the tone frequency. Right: sum within $\pm B$ of the tone against $B$; dashed the fitted $A_{\rm th}$ of the main text.}
+\end{figure}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The sum is $1.32\times$ the fit:} 226k\,fW within $\pm90$\,kHz against the fitted $A_{\rm th}=172$k\,fW; $0.99\times$ within $\pm20$\,kHz,
+$1.25\times$ within $\pm40$\,kHz: the long tail again.
+\item 180k\,fW lie above the tone, 46k below. Split at the tone, the reference alone has $A_+/A_-=3.9$, $1/c^2=0.35$.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{mf_rows_5.png}\vspace{-6pt}
+\caption{\label{fig:rows}The 8 rows, log scale: PSD minus the far level (grey), the sums $A_+$ (red) and $A_-$ (blue) with the tone bridged,
+and the undriven reference (dashed). Shown $\pm40$\,kHz; the sums run to $\pm90$\,kHz. Titles: drive, $\omega_j$, $R$.}
+\end{figure}
+
+\section*{Test 1: ratio against the Duffing oscillator}
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{mf_summary_5.png}\vspace{-6pt}
+\caption{\label{fig:tests}Against drive. Top left: $R$ from the sums (red), $R$ of the earlier fits (grey crosses), Duffing $R$ at
+$\delta\omega_{\rm tone}$ (blue) and at the best single $\delta\omega$ (dashed), band between; red dotted: the reference split at the tone. Top right:
+$D=R/R_{\rm Duffing}$; band $\pm20\,\%$. Bottom left: $\delta\omega_R$ of each row and the fixed detunings. Bottom right: $\theta$ from the sums
+(red), $\theta_{\rm D}$ (blue squares), $\theta$ of the earlier fits (grey crosses), $(A_++A_-)/A_{\rm th}$ (triangles, no $R$ needed); red dotted:
+$1/c^2$ of the reference split at the tone.}
+\end{figure}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{$R=6.0$--$7.4$}, against 7.2--19 from the earlier fits and 3.9--7.0 for the Duffing oscillator at $\delta\omega_{\rm tone}$:
+$D=1.51$ at 0.55\,mV, falling to $1.04$ at 2\,mV.
+\item \textbf{The best Duffing agreement in group A:} one detuning, $+1.49$\,kHz, reproduces $R$ of all 8 rows within $-15$ to $+13\,\%$
+(9\,\% rms); $\delta\omega_R=1.2$--$2.1$\,kHz, close to it and to $\delta\omega_{\rm tone}$. $R$ is $1.5$--$1.9\times$ the reference's own split (3.9).
+\end{itemize}
+
+\section*{Test 2: areas, $\theta$}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{$\theta$ from the sums: 0.60--0.67}, rising slowly with drive. The reference split at the tone gives 0.35.
+\item With $c$ from the Duffing $R$: $\theta_{\rm D}=0.42$ rising to $0.65$, joining $\theta$ at 2\,mV where $D\to1$. The earlier fits gave 0.19--0.30.
+\item \textbf{Without any $R$:} the driven spectrum holds $1.09\times$ to $1.20\times$ the undriven power, tone excluded: almost no extra weight up to 2\,mV.
+\item Summing only to $\pm40$\,kHz raises $\theta$ by 0.05--0.06; bridging the tone only within $\pm0.25$\,kHz lowers it by 0.02.
+\end{itemize}
+
+\section*{Kerr coefficient}
+\begin{figure}[h!]\centering\includegraphics[width=0.55\textwidth]{mf_K_5.png}\vspace{-6pt}
+\caption{\label{fig:K}$K=u/n_d$ of each row, $u$ at $\delta\omega_{\rm tone}$ (blue), at the best single $\delta\omega$ (black squares) and at each
+row's $\delta\omega_R$ (red); $n_d$ from the tone sums and the summed $A_{\rm th}$, reference at 60\,mK.}
+\end{figure}
+\textbf{$K=1.18$--$1.50$\,kHz at $\delta\omega_{\rm tone}$} (median 1.33, scatter 7\,\%), for the 60\,mK reference; 0.98--1.27 at the best single
+$\delta\omega$, 1.00--1.28 at each row's $\delta\omega_R$. With the fitted $A_{\rm th}$ instead of the sum it would be $1.32\times$ smaller.
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}cccccc|ccc|c@{}}\toprule
+drive (mV) & $\omega_j$ (kHz) & $A_+$ (k\,fW) & $A_-$ (k\,fW) & $R$ & $D$ & $\theta$ & $\theta_{\rm D}$ & $\theta$, earlier fits & $K$ (kHz)\\\midrule
+0.55 & 2.2 & 228 & 38.3 & 6.0 & 1.51 & 0.60 & 0.42 & 0.19 & 1.44 \\
+0.66 & 2.4 & 229 & 37.8 & 6.1 & 1.44 & 0.61 & 0.45 & 0.20 & 1.31 \\
+0.80 & 2.8 & 233 & 37.0 & 6.3 & 1.35 & 0.63 & 0.50 & 0.21 & 1.31 \\
+0.95 & 3.1 & 232 & 37.4 & 6.2 & 1.22 & 0.62 & 0.54 & 0.23 & 1.18 \\
+1.15 & 3.6 & 218 & 29.5 & 7.4 & 1.32 & 0.63 & 0.53 & 0.23 & 1.50 \\
+1.37 & 4.1 & 225 & 30.6 & 7.4 & 1.21 & 0.65 & 0.58 & 0.25 & 1.45 \\
+1.65 & 4.7 & 225 & 30.8 & 7.3 & 1.11 & 0.65 & 0.61 & 0.28 & 1.35 \\
+1.98 & 5.2 & 230 & 31.7 & 7.3 & 1.04 & 0.67 & 0.65 & 0.30 & 1.29 \\\bottomrule
+\end{tabular}
+\caption{\label{tab:rows}Per row, no fit: splitting, summed areas, ratio, $D$ at $\delta\omega_{\rm tone}$, $\theta$ (sums), $\theta_{\rm D}$
+(sums, Duffing $c$), $\theta$ of the earlier fits (Eq.~2.1 fits, fitted $A_{\rm th}$) and $K$ at $\delta\omega_{\rm tone}$ (60\,mK).
+$A_{\rm th}=226$k\,fW (sum).}
+\end{table}
+
+\section*{Summary for \#5, no fit}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The undriven reference summed with its full tail holds $1.32\times$ the fitted $A_{\rm th}$ (226 against 172k\,fW).
+\item Summed areas give $R=6.0$--$7.4$, reproduced within $\pm15\,\%$ by a Duffing oscillator with one detuning ($+1.49$\,kHz); $D$ at
+$\delta\omega_{\rm tone}$ falls from 1.5 to 1.04.
+\item $\theta$ from the sums 0.60--0.67, $\theta_{\rm D}$ 0.42--0.65; the total power is only $1.09$--$1.20\times$ the undriven up to 2\,mV.
+\item $K=1.33$\,kHz (60\,mK reference), flat to 7\,\%.
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:\\
+\texttt{sb\_mf.py 5}: all sums, tests and figures of this memo (\texttt{mf\_ridge\_5.png}, \texttt{mf\_undriven\_5.png}, \texttt{mf\_rows\_5.png},\\
+\hspace*{1em}\texttt{mf\_summary\_5.png}, \texttt{mf\_K\_5.png}, \texttt{mf\_5.json}); the earlier fits from \texttt{sb\_dk\_5\_v5\_4.json}\\
+Other group-A datasets: \texttt{memos\textbackslash sideband\_A\textbackslash sideband\_N\_mf.pdf}, $N=1,3,4,6$}
+\end{document}

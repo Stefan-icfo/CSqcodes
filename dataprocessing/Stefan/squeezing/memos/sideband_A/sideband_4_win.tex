@@ -1,0 +1,102 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#4 (v4 152): sideband ratio from windows above the background}\\[3pt]
+the sums of \texttt{sideband\_4\_mf}, restricted for $R$ to where the weak sideband stands above the background run\\[2pt]
+{\small 4 December 2026}\end{center}\vspace{-1em}
+
+\section*{Why}
+As in \texttt{sideband\_1\_win}: the full sums of \texttt{sideband\_4\_mf} take $R$ from everything out to 90\,kHz, where the signal is a
+small difference between a run and its background run. Here $R$ is taken only where the weak sideband exceeds the background, and from
+the same region of the strong sideband. Same 14 rows (0.55--5.9\,mV, fridge 34--35\,mK).
+
+\section*{Windows}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Signal $S$ = PSD minus the background run (119) minus the far level, as in \texttt{sideband\_4\_mf}; background $B$ = the
+background run itself (3.2--3.3\,fW/Hz near the line). $S/B$ from a 3-bin running mean (70\,Hz bins).
+\item \textbf{Weak-sideband window:} the contiguous bins around its peak with $S/B>1$, in the outward coordinate $x=s(f-f_F)-\omega_j$; at
+least 3 bins, and within 2\,kHz of the peak (else it has merged with the level beside the line). \textbf{Strong sideband:} the same $x$-range.
+$A_\pm$ = sums of $S$ over the windows, $R=A_+/A_-$. No fit, no local baseline.
+\item Only $c=(R+1)/(R-1)$ changes in the tests; $\theta$ keeps the full sums. $\delta\omega_{\rm tone}=+1.10$\,kHz (from the tone power),
+$\delta\omega_{\rm th}=+3.97$\,kHz (undriven $f_0$).
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{win_rows_4.png}\vspace{-6pt}
+\caption{\label{fig:rows}Eight of the 14 rows: strong (red) and weak (blue) sideband against the outward coordinate $x$, with the background
+run (dashed); shaded the window where the weak sideband exceeds the background. Titles: drive, window, $R$.}
+\end{figure}
+
+\section*{Results}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Feasible in every row.} The weak sideband's peak stands 2.1--2.7 times above the background; the windows are 0.8--1.3\,kHz wide
+(0.44--0.94\,kHz inside to 0.33--0.54\,kHz outside the peak). Beside the line $S/B\approx0.4$--$0.5$.
+\item \textbf{$R=5.4$ at 0.55\,mV, rising to 11--13 above 2.4\,mV} (Table~\ref{tab:rows}), against 5.1--5.8 from the full sums and 7.4--16 from the
+earlier fits.
+\item \textbf{Robust to the threshold:} 4.9--12.8 for $S/B>0.75$, 5.5--13.3 for $S/B>1.25$.
+\item \textbf{Duffing:} one detuning, $+1.01$\,kHz, reproduces $R$ of all 14 rows to 10\,\% rms. It agrees with the detuning from the tone power
+($\delta\omega_{\rm tone}=+1.10$\,kHz, bootstrap $+0.84$ to $+1.47$): $D=0.86$--$1.21$. $\delta\omega_R$ falls from 1.4 to 0.2--0.9\,kHz with drive. The
+undriven fit's $+3.97$\,kHz is far off.
+\item \textbf{$\theta$} with $c$ from the windowed $R$: 0.56 at 0.55\,mV, 0.62--0.88 up to 2.4\,mV, 0.98--1.09 above; with the Duffing $c$ 0.63--1.07.
+With the full-sum $R$ it was 0.54--0.77, with the earlier fits 0.20--0.49.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{win_summary_4.png}\vspace{-6pt}
+\caption{\label{fig:tests}Against drive. Top left: $R$ in the windows (red), of the full sums (open) and of the earlier fits (grey crosses);
+Duffing $R$ at $\delta\omega_{\rm tone}$ (blue) and at the best single $\delta\omega$ (dashed). Top right: $D=R/R_{\rm Duffing}$ at
+$\delta\omega_{\rm tone}$; band $\pm20\,\%$. Bottom left: $\delta\omega_R$ of each row from the windowed $R$, and the fixed detunings. Bottom
+right: $\theta$ from the full sums with $c$ from the windowed $R$ (red), from the Duffing $R$ (blue squares) and from the full-sum $R$ (open);
+earlier fits (grey crosses).}
+\end{figure}
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}ccccccc|cc|c@{}}\toprule
+drive (mV) & $\omega_j$ (kHz) & window $x$ (kHz) & peak $S/B$ & $A_+$ (k\,fW) & $A_-$ (k\,fW) & $R$ & $D$ & $\delta\omega_R$ (kHz) & $\theta$\\\midrule
+0.55 & 2.1 & $-0.72$ to $+0.54$ & 2.50 & 39.9 & 7.42 & 5.4 & 0.86 & 1.40 & 0.56 \\
+0.66 & 2.4 & $-0.51$ to $+0.47$ & 2.30 & 37.7 & 6.04 & 6.3 & 0.92 & 1.26 & 0.62 \\
+0.80 & 2.8 & $-0.51$ to $+0.40$ & 2.36 & 39.5 & 5.41 & 7.3 & 1.00 & 1.10 & 0.68 \\
+0.95 & 3.1 & $-0.44$ to $+0.40$ & 2.09 & 40.1 & 4.78 & 8.4 & 1.09 & 0.92 & 0.73 \\
+1.15 & 3.5 & $-0.44$ to $+0.47$ & 2.17 & 44.2 & 5.07 & 8.7 & 1.06 & 0.95 & 0.74 \\
+1.37 & 4.0 & $-0.44$ to $+0.33$ & 2.29 & 44.1 & 4.70 & 9.4 & 1.08 & 0.89 & 0.80 \\
+1.65 & 4.6 & $-0.44$ to $+0.33$ & 2.21 & 46.0 & 4.68 & 9.8 & 1.07 & 0.89 & 0.80 \\
+1.98 & 5.1 & $-0.44$ to $+0.40$ & 2.33 & 53.0 & 5.12 & 10.4 & 1.09 & 0.84 & 0.84 \\
+2.37 & 5.9 & $-0.44$ to $+0.33$ & 2.13 & 50.2 & 4.48 & 11.2 & 1.13 & 0.68 & 0.88 \\
+2.85 & 6.6 & $-0.44$ to $+0.47$ & 2.56 & 66.4 & 5.83 & 11.4 & 1.11 & 0.70 & 0.98 \\
+3.42 & 7.5 & $-0.94$ to $+0.40$ & 2.74 & 85.1 & 7.55 & 11.3 & 1.06 & 0.85 & 1.09 \\
+4.10 & 8.5 & $-0.44$ to $+0.47$ & 2.08 & 65.2 & 4.94 & 13.2 & 1.21 & 0.23 & 1.05 \\
+4.92 & 9.6 & $-0.44$ to $+0.40$ & 2.17 & 61.4 & 4.95 & 12.4 & 1.10 & 0.58 & 1.02 \\
+5.91 & 10.8 & $-0.51$ to $+0.40$ & 2.09 & 64.8 & 5.05 & 12.8 & 1.12 & 0.46 & 1.08 \\\bottomrule
+\end{tabular}
+\caption{\label{tab:rows}Per row: splitting, window in the outward coordinate (negative = towards the tone), peak $S/B$ of the weak
+sideband, sums in the windows, $R$, $D$ at $\delta\omega_{\rm tone}$, $\delta\omega_R$, and $\theta$ (full sums, $c$ from this $R$).}
+\end{table}
+
+\section*{Kerr coefficient}
+\begin{figure}[h!]\centering\includegraphics[width=0.55\textwidth]{win_K_4.png}\vspace{-6pt}
+\caption{\label{fig:K}$K=u/n_d$ of each row, $u$ at $\delta\omega_{\rm tone}$ (blue), at the best single $\delta\omega$ of the windowed $R$ (black
+squares) and at each row's $\delta\omega_R$ (red); $n_d$ from the tone sum and the summed $A_{\rm th}$ of \texttt{sideband\_4\_mf}, reference at 60\,mK.}
+\end{figure}
+As in the \#10 memo, $K=u/n_d$ per row: $u$ from $\omega_j$ at a fixed detuning, $n_d=(P_{\rm tone}/A_{\rm th})(\bar n_{\rm ref}+\tfrac12)$ with the
+tone and $A_{\rm th}$ summed as in \texttt{sideband\_4\_mf}. \textbf{$K=0.87$--$1.32$\,kHz at $\delta\omega_{\rm tone}$} (median 0.95, scatter
+11\,\%); 0.85--1.31 at the best single $\delta\omega$ of the windowed $R$ ($+1.01$\,kHz, median 0.94), 0.83--1.28 at each row's $\delta\omega_R$
+(median 0.89): the three agree within 6\,\%, since the detuning from $R$ matches $\delta\omega_{\rm tone}$.
+
+\FloatBarrier
+\section*{Summary for \#4}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Restricted to the line cores (0.8--1.3\,kHz, where the weak sideband exceeds the background), $R$ rises from 5.4 to 11--13 with
+drive, and is insensitive to the threshold.
+\item It follows a Duffing oscillator with one detuning, $+1.01$\,kHz, to 10\,\% rms, in agreement with the detuning from the tone power
+($+1.10$\,kHz).
+\item With it, $\theta$ (full sums) is 0.56--0.88 up to 2.4\,mV and 0.98--1.09 above.
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:\\
+\texttt{sb\_win.py 4}: windows, sums, tests and figures of this memo (\texttt{win\_rows\_4.png}, \texttt{win\_summary\_4.png},
+\texttt{win\_4.json}); reads \texttt{mf\_4.json} (\texttt{sb\_mf.py 4}) and the background run 119\\
+\texttt{sb\_winK.py 4}: the $K$ figure (\texttt{win\_K\_4.png}), from \texttt{win\_4.json} and \texttt{mf\_4.json}\\
+Full sums: \texttt{memos\textbackslash sideband\_A\textbackslash sideband\_4\_mf.pdf}; \#1: \texttt{sideband\_1\_win.pdf}}
+\end{document}

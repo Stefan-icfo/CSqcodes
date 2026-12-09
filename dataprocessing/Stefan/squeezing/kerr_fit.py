@@ -776,7 +776,7 @@ def notch_fixed_lines(x_MHz, spec_WHz, y_th_fW, fF_MHz, thr=3.0, frac=0.5, keep_
     return spec, y
 
 
-def plot_ridge(label, x_MHz, spec_WHz, drives, fF_MHz, rows, stack_drives=None, mark_row=None):
+def plot_ridge(label, x_MHz, spec_WHz, drives, fF_MHz, rows, stack_drives=None, mark_row=None, shade=None):
     """Standalone, full-size heatmap + tracked satellites -- the view used to judge whether the
     ridge follows the real sidebands.  Same content as the first panel of the 6-panel figure, but
     large enough to read."""
@@ -815,6 +815,8 @@ def plot_ridge(label, x_MHz, spec_WHz, drives, fF_MHz, rows, stack_drives=None, 
     if mark_row:
         ax.axhline(np.log10(mark_row), color="w", lw=1.1, alpha=0.9, ls="--",
                    label="single row, left panel (%.0f uV)" % mark_row)
+    if shade:                                   # (lowest drive uV, label): drive range marked elsewhere, e.g. in a memo
+        ax.axhspan(np.log10(shade[0]), np.log10(drives.max()), color="w", alpha=0.3, lw=0, label=shade[1])
     ax.set_xlabel("f - fF (kHz)")
     ax.set_ylabel("log10(drive uV)")
     ax.set_title("%s  heatmap + tracked satellites  (%d of %d rows fitted)"

@@ -1,0 +1,103 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1: why the bursts of a slice agree but neighbouring slices differ}\\[3pt]
+the \#1 ladder, its repeat 8\,h later, and \#4--\#6; 3.42\,mV excluded\\[2pt]
+{\small 7 December 2026}\end{center}\vspace{-1em}
+
+\section*{Question}
+In \texttt{burst\_view\_954\_2849.png} the 140 bursts of a slice scatter about their mean only as much as noise allows, yet neighbouring
+slices of a ladder look different. Is the difference real, and on which time scale does it arise?
+
+\section*{Data and shape numbers}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{\#1 ladder} (v2, runs 950--1024, fridge 34\,mK): each slice is the mean of 140 bursts ($\approx0.7$\,s apart, 97\,s); slices
+1.7\,min apart. \textbf{Repeat ladder} (v2, runs 1120--1174, $\approx8$\,h later, same gates and drives): every drive twice back to back
+(rep1, rep2), 700 bursts = 9\,min each. Bursts are stored only in v2 (the v5 burst tables are empty, v4 is compacted): \#4--\#6 have slices only.
+\item \textbf{Shape numbers} on a common outward axis centred on each sideband's centroid (interpolated, so no bin effects): $R$ =
+strong/weak core ($\pm0.4$\,kHz); inner flank ($-1.5$ to $-0.4$\,kHz) and outer shoulder ($+0.4$ to $+2$\,kHz) of each sideband relative to
+its core; centroid $\omega_j$ of the strong core; tone power / strong core; core power of both sidebands.
+\item \textbf{Errors} from 10-burst blocks (7\,s). Between drives the smooth drive dependence is removed by the second difference of
+$\ln$(number) in $\ln V$: each slice against the interpolation of its two neighbours.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.86\textwidth]{slices_time.png}\vspace{-6pt}
+\caption{\label{fig:time}\#1 ladder in time order: 10-burst blocks (grey) and slice means (red, $\pm$ error) of four shape numbers, relative to a
+smooth trend in drive (common to both ladders). Flat within each slice, steps between slices.}
+\end{figure}
+
+\section*{Results}
+\begin{table}[h!]\centering\footnotesize
+\begin{tabular}{@{}lcc|cc|ccc@{}}\toprule
+ & in a slice & in a 9-min run & rep1 vs rep2 & \#1 vs repeats & \multicolumn{3}{c}{neighbouring drives}\\
+ & (97\,s) & (5 segments) & (9\,min apart) & (8\,h apart) & \#1 & rep1 & rep2\\
+ & halves, $z$ rms & $\chi^2$/dof & $z$ rms & $z$ rms & \multicolumn{3}{c}{$\chi^2$/dof, 2nd difference}\\\midrule
+$R$ (cores) & 1.0 & 6 & 2.6 & 7.9 & 17 & 22 & 7 \\
+strong inner flank / core & 1.3 & 61 & 1.8 & 4.0 & 10 & 23 & 22 \\
+strong outer shoulder / core & 1.4 & 70 & 1.3 & 8.3 & 3.5 & 17 & 12 \\
+weak inner flank / core & 1.1 & 1.7 & 1.9 & 6.6 & 5.4 & 33 & 11 \\
+weak outer flank / core & 1.5 & 7 & 1.1 & 8.2 & 4.7 & 24 & 8.6 \\
+tone / strong core & 1.0 & 4.4 & 1.4 & 5.0 & 3.8 & 19 & 17 \\
+core power & 1.1 & 72 & 2.3 & 17 & 11 & 37 & 17 \\
+strong centroid $\omega_j$ & 1.1 & 80 & 9.2 & 48 & 84 & 490 & 290 \\\bottomrule
+\end{tabular}
+\caption{\label{tab:tests}Noise alone gives 1 in every column. Errors from the 10-burst blocks of each slice, segment or run.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Within a 97-s slice nothing changes} (Fig.~\ref{fig:time}): the two halves agree ($z$ rms 1.0--1.5), the first 7\,s after the drive
+change look like the rest ($\le0.5\pm0.4\,\sigma$), and the blocks scatter as noise.
+\item \textbf{Neighbouring slices differ} by several times their errors: $\chi^2$/dof 3.5--17 for the shape numbers, 84 for the centroid (e.g.\
+$R$ at 2.85\,mV is $10\,\sigma$ below its neighbours). These are not $f_0$ shifts: at fixed drive an $f_0$ shift moves $R$ and the tone power
+but hardly $\omega_j$; here the tone stays within 2.5\,\% of its neighbours where $R$ drops by 18\,\%.
+\item \textbf{Longer runs switch} (Fig.~\ref{fig:switch}): about 10 of the 26 nine-minute runs change between two forms of the
+spectrum, mostly abruptly; the others are flat. In the low-power form the tone and the sideband cores lose 15--40\,\%, the strong sideband loses its inner
+half (towards the tone) and its centroid moves outward by 70--90\,Hz; its outer flank stays. Both repeats switch at 0.66, 0.80, 1.65 and
+4.10\,mV, neither at 0.95, 1.15, 1.37, 1.98, 2.37 and 4.92\,mV: on average one switch per $\approx20$\,min, concentrated at some drives.
+\item \textbf{Repeatable for minutes, not for hours} (Fig.~\ref{fig:rep}): back-to-back repeats agree ($z$ rms 1.1--2.6, centroid 9) and share
+the same deviations from the smooth drive dependence (correlation 0.7--0.9). The same drives 8\,h earlier (\#1) differ by 4--17\,$\sigma$
+(centroid mostly 100--350\,Hz lower) and share these deviations only partly (0.15--0.77). Across \#1, \#4, \#5, \#6 (other days) the shape
+deviations have no common pattern; only the tone and core power deviate alike in \#4 and \#6 (correlation 0.96, 0.92).
+\end{itemize}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=0.8\textwidth]{burst_switch.png}\vspace{-6pt}
+\caption{\label{fig:switch}Two 9-min runs of the repeat ladder that switch after $\approx210$\,s. Top: 10-burst blocks of core power, tone power,
+strong outer shoulder / core and $R$, relative to the run mean. Middle: strong centroid. Bottom: mean spectra of the blocks above and below
+the median core power, strong sideband and weak sideband ($\times10$), against the outward coordinate.}
+\end{figure}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=0.7\textwidth]{slices_repeat.png}\vspace{-6pt}
+\caption{\label{fig:rep}Shape numbers against drive, relative to the common trend: \#1 slices (black), repeat ladder rep1 (blue) and rep2 (red),
+run means (squares) and their five 97-s segments (dots).}
+\end{figure}
+
+\section*{Why}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The spectrum switches between (at least) two forms with dwell times of minutes. A 97-s slice is short against that, so it usually
+holds one form and its bursts agree. The next slice, 1.7\,min later and at another drive, can hold the other form or a mixture. Which form
+dominates also depends on drive, and the whole pattern drifts over hours.
+\item What switches is not $f_0$. A switch takes power from the coherent tone and from the inner half of the sideband cores and leaves the
+outer flank, as if the quiet fraction of \texttt{sideband\_1\_local} (App.~B), the time without the fast one-sided $f_0$ jitter,
+changed. A slow two-state fluctuator that turns this jitter on and off, with minute dwell times and a drive-dependent rate, would explain these observations (hypothesis).
+\item The step inside the 3.42\,mV slice has the same signature (the strong sideband lost its inner part, its peak moved outward); the
+coincidence with 15.035/2\,kHz is probably accidental. 3.42\,mV stays excluded.
+\end{itemize}
+
+\section*{Consequences}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Numbers from a single slice ($R$, $\theta$, $K$) carry a scatter of 5--20\,\% from this switching, beyond their noise errors.
+Repeats, or averages sorted by form (possible with the stored bursts of \#1), are needed.
+\item To pin it down: long runs ($\ge30$\,min) at a few fixed drives with the bursts stored, giving dwell times against drive.
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:\\
+\texttt{burst\_slices.py}: \#1 ladder, shape numbers per block, half and slice, second differences (\texttt{burst\_slices.json})\\
+\texttt{burst\_rep.py}: repeat ladder, runs and segments, all comparisons of Table~\ref{tab:tests} (\texttt{burst\_rep.json})\\
+\texttt{burst\_switch.py 1124 1164}: Fig.~\ref{fig:switch}; \texttt{burst\_slices\_plot.py}: Figs.~\ref{fig:time}, \ref{fig:rep}\\
+\texttt{slice\_shapes.py}: \#1, \#4, \#5, \#6 from the slices alone, Monte-Carlo errors, comparison between ladders (\texttt{slice\_shapes.json})\\
+\texttt{burst\_view.py 954 2849}: the burst plots that started this}
+\end{document}

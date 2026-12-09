@@ -1,0 +1,104 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}{../../kerr_v37/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Sidebands of the B--D ladders: dataset \#9 (group C)}\\[3pt]
+sideband ratio against the Duffing oscillator, sideband areas against the undriven line\\[2pt]
+{\small 2 December 2026}\end{center}\vspace{-1em}
+
+\section*{The dataset}
+\begin{minipage}[t]{0.42\linewidth}\small\vspace{0pt}
+\begin{tabular}{@{}ll@{}}\toprule
+database, runs & v8, 1708--1788 (every 2nd)\\
+undriven reference run & 1790\\
+background run & 1792\\
+gate group & C\\
+fridge temperature & 135--138\,mK\\
+mode frequency $f_0$ & 141.8365\,MHz\\
+thermal line HWHM $\Gamma$ & 2.7\,kHz\\
+drive frequency $f_F$ & $f_0-6.5$\,kHz\\
+drive amplitude & 4.8--35\,mV, 10 rows kept\\\bottomrule
+\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+Fig.~\ref{fig:map}: at the lowest drives the broad undriven line sits $\approx5$\,kHz above the drive. With drive it becomes the strong
+upper sideband and moves out, in steps (near 1.4 and 2.8\,mV, $\log_{10}\approx3.15$ and $3.45$), to $+15$\,kHz by 5\,mV and $+45$\,kHz
+at 35\,mV. The weak lower sideband is seen at 0.3--1.3\,mV, is very weak between 1.4 and 4\,mV, and from 4.5\,mV on grows relative
+to the strong one. A fixed spurious line sits near $+15$\,kHz. Same gate group as \#8, with $f_0$ 36\,kHz higher.
+\end{minipage}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.8\textwidth]{ridge_9_v8_1708.png}\vspace{-6pt}
+\caption{\label{fig:map}Heatmap of the main text: PSD against $f-f_F$ (horizontal) and $\log_{10}$ of the drive amplitude in $\mu$V
+(vertical). Dots: sideband positions tracked by the main-text pipeline (green $+\omega_j$, cyan $-\omega_j$); circles: rows fitted with
+one sideband only; thin vertical lines: fixed spurious lines (removed before fitting).}
+\end{figure}
+
+\input{quantities.tex}
+
+\input{fit_local.tex}
+
+\textbf{\#9:} 10 of 14 rows are kept (at 1.1--2.3\,mV the weak sideband is below $3\sigma$). In the kept rows both sidebands are found
+at $4.3$--$42\sigma$; $\omega_j=14$--$46$\,kHz, $\Gamma_{\rm sb}=0.8$--$2.0$\,kHz.
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bdl_fits_9.png}\vspace{-6pt}
+\caption{\label{fig:fits}Eight of the 10 kept rows, log scale: data (grey) and the two local fits (red), each in its window (blue
+bands). Titles: drive, $\omega_j$, $R$.}
+\end{figure}
+
+\input{duffing.tex}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bdl_summary_9.png}\vspace{-6pt}
+\caption{\label{fig:tests}Against drive amplitude, from the local fits. Top left: measured $R$ (red; grey dots: the earlier global fit)
+and the Duffing $R$ for (a) grey squares, (b) blue line, (c) dashed, with the band between (b) and (c); dotted: 13.9. Top right:
+$D=R/R_{\rm Duffing}$ at $\delta\omega_{\rm tone}$; light band: $\pm20\,\%$. Bottom left: $\delta\omega_R$ of each row and the three fixed
+detunings. Bottom right: $\theta$ (red), $\theta_{\rm D}$ (blue squares).}
+\end{figure}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{No fixed detuning works:} (a) $\delta\omega_{\rm th}=-6.5$\,kHz gives $\chi^2/{\rm dof}=57$; (b) $\delta\omega_{\rm tone}=-11.2$\,kHz,
+but even there $u/P_{\rm tone}$ scatters by $18$--$23\,\%$ (without/with the 35\,mV row), and $\chi^2/{\rm dof}=159$; (c) the best single detuning, $-1.8$\,kHz, leaves
+$\chi^2/{\rm dof}=38$.
+\item \textbf{The reason:} $R$ falls from $118$ at 4.8\,mV to $7.2$ at 14\,mV ($16\times$), while a Duffing oscillator at any fixed detuning
+changes $R$ by at most a few. The detuning each row needs, $\delta\omega_R$, moves from $-9$\,kHz at 4.8\,mV through 0 near 9\,mV to
+$+10$\,kHz at 14--17\,mV, and back to $+3.5$\,kHz at 25\,mV.
+\end{itemize}
+
+\subsection*{Does the ratio depart?}
+In theory $R$ cannot be changed by added noise or by heating: in the linear regime every noise source drives the same normal mode,
+and $R=\coth^2\varphi$ is set by the shape of the ellipse alone. So a ratio that no fixed detuning can produce means either that the
+detuning itself changes along the ladder, or that the single-mode picture fails.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{A moving detuning explains it.} Taking each row's own $\delta\omega_R$, the Kerr shift $u(\omega_j,\delta\omega_R)$ is proportional to
+the tone power to $8\,\%$ (rows up to 25\,mV), against $18\,\%$ at $\delta\omega_{\rm tone}$ and $46\,\%$ at the best fixed detuning. So $R$, $\omega_j$ and the
+tone power are all consistent with one Duffing oscillator (one Kerr coefficient) whose detuning changes from $-9$ to $+10$\,kHz between
+5 and 14\,mV: the mode frequency moves down by $\approx19$\,kHz relative to the drive during the ladder, and partly back.
+\item \textbf{Plausibility:} the mode frequency of this device is not stable (the heatmap shows steps near 1.4 and 2.8\,mV), but
+$19$\,kHz is large, $\approx7\,\Gamma$. A shift of the mode frequency that grows with drive beyond the Kerr term would look the same.
+\item \textbf{Earlier global fit:} it gave the same $R$ in most rows (grey dots), so here the departure from a fixed-detuning Duffing
+oscillator is not a fit artefact.
+\end{itemize}
+
+\input{areas.tex}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $\theta=2.2$--$1.7$ at 4.8--8.2\,mV, then $1.2$, and $0.6$--$0.85$ up to 25\,mV, $0.2$ at 35\,mV. $\theta_{\rm D}$ (with $c$ from the
+Duffing $R$ at $\delta\omega_{\rm tone}$) falls from $2.3$ to $0.8$. Since the detuning moves, neither $c$ is reliable here; the reference
+predicts the sideband weight to within a factor $\approx2$.
+\end{itemize}
+
+\section*{Summary for \#9}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Each sideband is a Lorentzian on its own flat background; 10 of 14 rows are usable (from 4.8\,mV).
+\item $R$ falls $16\times$ between 5 and 14\,mV, far more than any fixed-detuning Duffing oscillator allows; the earlier global fit agrees.
+\item With a detuning that moves from $-9$ to $+10$\,kHz along the ladder, $R$, $\omega_j$ and the tone power are all consistent with one
+Duffing oscillator (tone check $8\,\%$). This requires the mode frequency to shift by $\approx19$\,kHz relative to the drive, large but
+possible for this unstable mode, or a drive-dependent shift beyond the Kerr term.
+\item The sideband areas match the reference to within a factor $\approx2$.
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing}:\\
+\texttt{sideband\_dk\textbackslash bd\_local.py 9}: local fits and tests; \texttt{bdl\_fits\_9.png}, \texttt{bdl\_summary\_9.png}, \texttt{bdl\_9.json}\\
+\texttt{sideband\_dk\textbackslash sb\_dk\_fit.py}, \texttt{bd\_summary.py 9}: earlier global fit (comparison)\\
+\texttt{kerr\_v37\textbackslash ridge\_9\_v8\_1708.png}: heatmap}
+\end{document}

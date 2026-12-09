@@ -1,0 +1,96 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}{../../kerr_v37/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Sidebands of the B--D ladders: dataset \#7 (group B)}\\[3pt]
+sideband ratio against the Duffing oscillator, sideband areas against the undriven line\\[2pt]
+{\small 2 December 2026}\end{center}\vspace{-1em}
+
+\section*{The dataset}
+\begin{minipage}[t]{0.42\linewidth}\small\vspace{0pt}
+\begin{tabular}{@{}ll@{}}\toprule
+database, runs & v8, 1074--1154 (every 2nd)\\
+undriven reference run & 1156\\
+background run & 1158\\
+gate group & B\\
+fridge temperature & 131--136\,mK\\
+mode frequency $f_0$ & 151.1967\,MHz\\
+thermal line HWHM $\Gamma$ & 0.13\,kHz\\
+drive frequency $f_F$ & $f_0+3.3$\,kHz\\
+drive amplitude & 1.1--35\,mV, 5 rows kept\\\bottomrule
+\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+Fig.~\ref{fig:map}: below $\approx0.9$\,mV only the narrow undriven line is seen, $\approx3.5$\,kHz below the drive. At $\approx1$\,mV
+($\log_{10}\approx3.0$) the response switches: two narrow sidebands appear around the tone, of similar brightness, and move out to
+$\pm15$\,kHz at 35\,mV. Above $\approx16$\,mV ($\log_{10}\approx4.2$) the main text fits only the upper one (circles). The narrowest
+mode of the B--D set ($\Gamma=0.13$\,kHz).
+\end{minipage}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.8\textwidth]{ridge_7_v8_1074.png}\vspace{-6pt}
+\caption{\label{fig:map}Heatmap of the main text: PSD against $f-f_F$ (horizontal) and $\log_{10}$ of the drive amplitude in $\mu$V
+(vertical). Dots: sideband positions tracked by the main-text pipeline (green $+\omega_j$, cyan $-\omega_j$); circles: rows fitted with
+one sideband only.}
+\end{figure}
+
+\input{quantities.tex}
+
+\input{fit_local.tex}
+
+\textbf{\#7:} only 5 of 20 rows are kept (1.1, 1.3, 1.6, 2.3 and 35\,mV): the sidebands are very narrow ($\Gamma_{\rm sb}=80$--$140$\,Hz,
+narrower than the undriven line) and the weak one is faint, so in most rows it does not reach $3\sigma$ (kept rows: $3.8$--$6.6\sigma$).
+$R$ therefore carries $15$--$30\,\%$ errors.
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bdl_fits_7.png}\vspace{-6pt}
+\caption{\label{fig:fits}The 5 kept rows, log scale: data (grey) and the two local fits (red), each in its window (blue bands).
+Titles: drive, $\omega_j$, $R$.}
+\end{figure}
+
+\input{duffing.tex}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bdl_summary_7.png}\vspace{-6pt}
+\caption{\label{fig:tests}Against drive amplitude, from the local fits. Top left: measured $R$ (red; grey dots: the earlier global fit)
+and the Duffing $R$ for (a) grey squares, (b) blue line, (c) dashed, with the band between (b) and (c); dotted: 13.9. Top right:
+$D=R/R_{\rm Duffing}$ at $\delta\omega_{\rm tone}$; light band: $\pm20\,\%$ (the tone area exceeds the undriven line area in every row).
+Bottom left: $\delta\omega_R$ of each row and the three fixed detunings. Bottom right: $\theta$ (red), $\theta_{\rm D}$ (blue squares).}
+\end{figure}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The three detunings are close:} (a) $\delta\omega_{\rm th}=+3.3$\,kHz ($\chi^2/{\rm dof}=3.2$); (b) $\delta\omega_{\rm tone}=+1.6$\,kHz
+(range $-0.4$ to $+2.2$; $u/P_{\rm tone}$ constant to $16\,\%$; $\chi^2/{\rm dof}=6.4$); (c) best single $+2.9$\,kHz (range $+2.2$ to $+3.7$;
+$\chi^2/{\rm dof}=3.0$). The ranges of (b) and (c) touch at $+2.2$\,kHz. Here the drive sits above the mode, so the Duffing $R$ is below
+13.9 and rises with drive.
+\end{itemize}
+
+\subsection*{Does the ratio depart?}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{At 1.1--2.3\,mV} $R=2.7$--$3.3$ agrees with the Duffing value at the best detuning ($2.7$--$3.6$); at $\delta\omega_{\rm tone}$ it is
+$30$--$50\,\%$ lower ($1.5$--$2.9\sigma$).
+\item \textbf{At 35\,mV} $R=29\pm9$ against $10$--$11$ ($2\sigma$ above).
+\item \textbf{Earlier global fit:} it put $R$ at $0.3$--$0.6$ of the Duffing value at 10--14\,mV. In those rows the local fits do not find the
+weak sideband at $3\sigma$, so that departure is not supported.
+\item Within these few rows and their errors, \#7 is consistent with a Duffing oscillator at a detuning of $\approx+2$ to $+3$\,kHz.
+\end{itemize}
+
+\input{areas.tex}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $\theta=1.0$--$1.8$ at 1.1--2.3\,mV and $2.6$ at 35\,mV. With $R\approx3$ the factor $c^2\approx4$ is very sensitive to $R$, so this is
+order-1 information: the reference predicts the sideband weight to within a factor $\approx2$.
+\end{itemize}
+
+\section*{Summary for \#7}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Very narrow sidebands with a faint weak one; only 5 of 20 rows give a usable ratio.
+\item The frequencies and the tone follow one Duffing oscillator ($\delta\omega_{\rm tone}=+1.6$\,kHz, $16\,\%$ scatter).
+\item In the usable rows $R$ is consistent with the Duffing prediction for a detuning of $\approx+2$ to $+3$\,kHz; the departure the earlier
+global fit showed at 10--14\,mV is not supported by the local fits.
+\item The sideband areas agree with the reference to within a factor $\approx2$.
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing}:\\
+\texttt{sideband\_dk\textbackslash bd\_local.py 7}: local fits and tests; \texttt{bdl\_fits\_7.png}, \texttt{bdl\_summary\_7.png}, \texttt{bdl\_7.json}\\
+\texttt{sideband\_dk\textbackslash sb\_dk\_fit.py}, \texttt{bd\_summary.py 7}: earlier global fit (comparison)\\
+\texttt{kerr\_v37\textbackslash ridge\_7\_v8\_1074.png}: heatmap}
+\end{document}

@@ -1,0 +1,158 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Sidebands of the B--D ladders (\#7--\#10)}\\[3pt]
+sideband ratio against the Duffing prediction, sideband areas against the undriven line\\[2pt]
+{\small 2 December 2026}\end{center}\vspace{-1em}
+
+\section*{Quantities}
+{\small\begin{tabular}{@{}p{0.17\linewidth}p{0.79\linewidth}@{}}
+\toprule
+$f_F$ & drive frequency, fixed within a ladder; the drive appears as a narrow line, the \emph{tone}, at $f_F$.\\
+$f_0$, $\Gamma$ & centre frequency and half width (HWHM) of the mode's undriven thermal line, from the ladder's reference run.\\
+$A_{\rm th}$ & area of that undriven line (fW): the \emph{reference area}.\\
+$\delta\omega_{\rm th}=f_F-f_0$ & detuning of the drive from the undriven $f_0$ (as in the main text).\\
+$\omega_j$ & sideband splitting: the two sidebands sit at $f_F\pm\omega_j$. All frequencies in kHz (ordinary frequency).\\
+$A_+$, $A_-$, $\Gamma_{\rm sb}$ & areas (fW) of the upper and lower sideband, and their common HWHM.\\
+$R=A_+/A_-$ & sideband ratio; $R>1$: upper sideband stronger.\\
+$N_0$, $P$ & flat background under the sidebands (fW/Hz), and the height of an optional one-sided step in it beyond the upper sideband.\\
+$u$ & Kerr shift of the driven state: how far the drive pulls the mode frequency up ($u=Kn_d$, $n_d$ = drive phonons).\\
+$P_{\rm tone}$ & area of the tone (fW), proportional to $n_d$.\\
+$\varphi$, $c$ & squeezing parameter of the fluctuations around the driven state, and $c=\cosh2\varphi=(R+1)/(R-1)$.\\
+$\delta\omega_R$ & detuning a Duffing oscillator needs to produce the measured $R$ at the measured $\omega_j$ (Eq.~\ref{eq:dR}).\\
+$\delta\omega_{\rm tone}$ & detuning for which the Kerr shift $u$ is proportional to $P_{\rm tone}$ along the ladder (does not use $R$).\\
+$\chi^2/{\rm dof}$ & mean squared deviation of measured from predicted $\ln R$ in units of its error ($\approx1$: agreement within errors).\\
+$\theta$, $\theta_{\rm D}$ & area test, Eq.~(\ref{eq:theta}), with $c$ from the measured $R$ ($\theta$) or from the Duffing $R$ at $\delta\omega_{\rm tone}$ ($\theta_{\rm D}$).\\
+\bottomrule
+\end{tabular}}
+
+\section*{Data and fit}
+{\small\begin{tabular}{@{}lccccccc@{}}\toprule
+ & group & fridge $T$ & reference run & $f_0$ (MHz) & $\Gamma$ (kHz) & $\delta\omega_{\rm th}$ (kHz) & drive (mV), rows kept / fitted\\\midrule
+\#7 v8 1074 & B & 131--136\,mK & 1156 & 151.1967 & 0.13 & $+3.3$ & 1.6--35, 9/20\\
+\#8 v8 1381 & C & 135--138\,mK & 1463 & 141.8009 & 2.5 & $+49.1$ & 5.7--43, 9/9\\
+\#9 v8 1708 & C & 135--138\,mK & 1790 & 141.8365 & 2.7 & $-6.5$ & 1.1--35, 11/14\\
+\#10 v11 2948 & D & 153--160\,mK & 3030 & 136.7820 & 0.78 & $-4.0$ & 1.1--73, 23/23\\\bottomrule
+\end{tabular}}
+
+Fridge temperatures from \texttt{minmaxtemp\_triton2\_CD12\_B5\_F4.txt}. Every drive row in which the main-text tracker found the
+sidebands (\texttt{kerr\_v37}) is fitted around $f_F$ (background run subtracted) with Eq.~(2.1) of the formula memo
+\texttt{duffing\_spectral\_fitting\_kerr.pdf}: two sidebands at $f_F\pm\omega_j$ with areas $A_\pm$ and width $\Gamma_{\rm sb}$, on
+$N_0$, plus the tone (a narrow Lorentzian whose core is masked) and the step $P$. The sidebands are taken Lorentzian (no
+Dykman--Krivoglaz skew): with the skew free the fits of \#7 and \#8 become unstable (skew at its bound, width at $50$\,Hz), and
+elsewhere it changes $\chi^2$ by a few per cent. A row is kept when the weak sideband is found at $\ge3\sigma$ (its area at least three
+times its fit error). The step is $\approx0$ in \#9 and \#10; \#7 has $P=0.6$--$1.7$\,fW/Hz up to 6\,mV ($N_0\approx0.5$), fading
+above. In \#8 the lower sideband is allowed to be the stronger one ($R<1$), because it is.
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bd_fits.png}\vspace{-6pt}
+\caption{Four rows per ladder, log scale: data (grey), fit (red), masked tone core (grey band). Titles: drive, $\omega_j$, $R$.
+\#7: narrow sidebands ($\Gamma_{\rm sb}=50$--$90$\,Hz, narrower than its undriven line). \#8: broad, structured sidebands of
+similar height, poorly described. \#9 at 1.1\,mV: only the (nearly undriven) mode line at $f_0=f_F+6.5$\,kHz, weak sideband
+barely there. \#10 above 30\,mV: irregular satellites (as noted in the main text, which uses 9.9--29.5\,mV).}
+\end{figure}
+
+\section*{Test 1: sideband ratio against the Duffing oscillator}
+For a Duffing (Kerr) oscillator driven at $f_F$, small deviations from the driven state circle around it on an ellipse at frequency
+$\omega_j$; this motion is what appears as the two sidebands. With the Kerr shift $u$ and the detuning $\delta\omega$,
+\begin{equation}
+\omega_j^2=(u-\delta\omega)(3u-\delta\omega),\qquad e^{4\varphi}=\frac{3u-\delta\omega}{u-\delta\omega},\qquad R=\coth^2\varphi .
+\label{eq:duff}\end{equation}
+$e^{2\varphi}$ is the axis ratio of the ellipse. The more elongated it is (larger $\varphi$: ``more squeezed''), the more equal the two
+sidebands ($R\to1$). The upper sideband is the strong one, which in this model means a hardening mode ($u>0$). Eliminating $u$:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Prediction} from $\omega_j$ and a detuning: $u=\big[2\delta\omega+\sqrt{\delta\omega^2+3\omega_j^2}\big]/3$, then $R$ from Eq.~(\ref{eq:duff}).
+\item \textbf{Required detuning} from $\omega_j$ and the measured $R$: with $s=e^{2\varphi}=(\sqrt R+1)/(\sqrt R-1)$,
+\begin{equation}\delta\omega_R=\omega_j\,(s-3/s)/2 .\label{eq:dR}\end{equation}
+\end{itemize}
+Two properties set the expectation: at $\delta\omega=0$, $R=13.9$ at any drive, and at strong drive ($u\gg|\delta\omega|$) $R\to13.9$
+for any fixed $\delta\omega$. $R<13.9$ needs the drive above the mode ($\delta\omega>0$), $R>13.9$ below it.
+
+Within a ladder only the drive amplitude changes, so a Duffing oscillator with a fixed $f_0$ has \emph{one} $\delta\omega$ for all
+rows. Three choices of it are compared (Fig.~\ref{fig:sum}, Table~\ref{tab:duff}):
+(a) $\delta\omega_{\rm th}$ from the undriven line;
+(b) $\delta\omega_{\rm tone}$, which does not use $R$: at fixed $\delta\omega$ the Kerr shift $u(\omega_j,\delta\omega)$ is proportional to
+$n_d$, hence to $P_{\rm tone}$; $\delta\omega_{\rm tone}$ is the detuning that makes $u/P_{\rm tone}$ most nearly constant along the ladder
+(its residual scatter is listed);
+(c) the single $\delta\omega$ that fits all rows' $R$ best (least squares in $\ln R$; errors from the fit with a $10\,\%$ floor).
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & \#7 & \#8 & \#9 & \#10\\\midrule
+$\delta\omega_{\rm th}$ (kHz) & $+3.3$ & $+49.1$ & $-6.5$ & $-4.0$\\
+$\delta\omega_{\rm tone}$ (kHz) [scatter of $u/P_{\rm tone}$] & $+1.9$ [10\,\%] & none [55\,\% at any $\delta\omega$] & $-5.1$ [37\,\%] & $-0.4$ [6\,\%]\\
+best single $\delta\omega$ (kHz) & $+4.4$ [$+3.2$, $+6.1$] & $\ge+54$ (edge of search) & $-2.9$ [$-5.0$, $0.0$] & $+0.7$ [$+0.3$, $+1.3$]\\
+$\chi^2/{\rm dof}$ at (a) / (b) / (c) & 5.4 / 9.2 / 5.5 & 56 / -- / 47 & 94 / 71 / 70 & 345 / 21 / 17\\
+$R$ agrees with the Duffing value (b) & up to $\approx6$\,mV & never & crosses it at $\approx7$\,mV & up to $\approx2.3$\,mV\\
+$R$ above that: measured vs Duffing (b) & 2.7--6 vs 8.5--11 & -- & 4--9 vs 18--24 & 5--11 vs 14--15\\\bottomrule
+\end{tabular}
+\caption{\label{tab:duff}Duffing check. Bracket after the best $\delta\omega$: range where $\chi^2$ is within $\chi^2/{\rm dof}$ of its minimum.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{At low drive $R$ is close to the Duffing value} with the detuning taken from the driven data ($\delta\omega_{\rm tone}$): \#7 and \#10 within errors, \#9 $2$--$3\times$ above it at 5\,mV and crossing it near 7\,mV. The undriven $f_0$
+is off by $1.4$ (\#7, \#9) and $3.6$\,kHz (\#10); with $\delta\omega_{\rm th}=-4.0$\,kHz the Duffing $R$ of \#10 would be $100$--$10^4$ at low drive,
+where it has $14$--$23$.
+\item \textbf{With more drive $R$ falls below the Duffing value}, by $2$--$3\times$ in \#7, \#9, \#10: the weak sideband grows relative to
+the strong one more than the squeezing of a Duffing state allows. No single detuning describes a whole ladder; the required
+$\delta\omega_R$ climbs from $\approx0$ to $+10$--$25$\,kHz (middle row of Fig.~\ref{fig:sum}), while the tone check points to one fixed detuning.
+\item \textbf{In \#10 only the ratio departs.} $\omega_j$ and $P_{\rm tone}$ follow the Duffing relation with one detuning over the whole
+ladder ($u/P_{\rm tone}$ constant to $6\,\%$ from 1 to 73\,mV), while $R$ drops from $16$ to $5$--$9$. \#9 is less clean (37\,\%),
+\#7 in between but with large $R$ errors (weak sideband at $2$--$6\sigma$).
+\item \textbf{\#8 is not a Duffing state:} $R=0.6$--$2.6$, the lower sideband the stronger one at 10--14\,mV (impossible for the state
+of Eq.~\ref{eq:duff}), and $P_{\rm tone}$ jumps ($7\to41\to16\times A_{\rm th}$) without following $\omega_j$ at any detuning,
+as expected for switching between response branches. It is left out of the conclusions.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bd_summary.png}\vspace{-6pt}
+\caption{\label{fig:sum}Per ladder against drive. Top: measured $R$ (red, fit errors) and the Duffing $R$ for the three detunings
+(grey squares: $\delta\omega_{\rm th}$; blue: $\delta\omega_{\rm tone}$; dashed: best single $\delta\omega$); dotted: $13.9$. Middle:
+$\delta\omega_R$ of each row (Eq.~\ref{eq:dR}) and the three fixed detunings. Bottom: area test $\theta$ (red) and $\theta_{\rm D}$
+(blue squares); dotted: $1$.}
+\end{figure}
+
+\section*{Test 2: sideband areas against the undriven line}
+The drive does not create noise; it reshapes the thermal fluctuations into the two sidebands. Dykman (book ch.~7, Eqs.~7.15,
+7.36, 7.37) gives the weights $A_+\propto\cosh^2\!\varphi\,(\bar n_e+\tfrac12)$ and $A_-\propto\sinh^2\!\varphi\,(\bar n_e+\tfrac12)$, with
+the occupation of the fluctuations around the driven state $\bar n_e+\tfrac12=c\,(\bar n+\tfrac12)$ and $\bar n$ the thermal occupation.
+Hence $R=\coth^2\varphi$, $c=\cosh2\varphi=(R+1)/(R-1)$, and the total sideband area is $c^2$ times the undriven line's at the same
+temperature and readout gain:
+\begin{equation}
+\theta=\frac{A_++A_-}{c^2A_{\rm th}}=\frac{T_{\rm drive}}{T_{\rm ref}}\quad(\text{same readout gain}).
+\label{eq:theta}\end{equation}
+$\theta=1$: the driven mode is as hot as in the reference run. No $K$, absolute temperature or $n_d$ enters. $\theta$ takes $c$ from the
+measured $R$; $\theta_{\rm D}$ takes it from the Duffing $R$ at $\delta\omega_{\rm tone}$, i.e.\ it asks whether the total area fits the
+squeezing the frequencies imply. Near $R=1$ and at small $R$, $c^2$ and hence $\theta$ are very sensitive to $R$ (at $R=2.5$, $20\,\%$
+in $R$ is $\approx40\,\%$ in $c^2$).
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Lowest fitted rows:} $\theta=1.3$--$1.4$ (\#10, 1--2.3\,mV) and $1.4$--$1.8$ (\#9, 1--7\,mV). Below 1\,mV, where the
+main-text Lorentzian fits are the only ones, $\theta=0.9$--$1.1$. So each reference run predicts the ladder's sideband weight to
+within a factor $1.3$--$1.8$, nothing like the factor $5$ deficit of group A.
+\item \textbf{\#10:} $\theta$ stays at $1.3$--$1.5$ from 1 to 25\,mV, i.e.\ no heating along the ladder, then falls to $0.3$--$1.0$
+above 29\,mV (the irregular rows). $\theta_{\rm D}$ rises from $1.35$ to $1.5$--$2.0$ at 8--25\,mV, then falls the same way.
+\item \textbf{\#9:} $\theta=1.4$--$1.8$ up to 8\,mV, then falls to $0.3$ at 35\,mV, in the rows where $R$ leaves the Duffing value;
+$\theta_{\rm D}$ falls less (to $0.35$--$1.35$).
+\item \textbf{\#7:} $\theta=0.5$--$2.7$ (one row with a failed width left out) with no trend beyond the scatter: small $R$ and a weak sideband at $2$--$6\sigma$ make it
+order-1 information only. \textbf{\#8:} $\theta=0.01$--$0.14$ is meaningless ($R\approx1$ makes $c^2$ huge).
+\end{itemize}
+
+\section*{Summary}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Eq.~(2.1) with Lorentzian sidebands describes \#7, \#9 and \#10; \#8's sidebands are broad and structured and the ladder
+behaves like branch switching, not like one Duffing state.
+\item The sideband ratio matches the Duffing oscillator at low drive, provided the detuning is taken from the driven data rather
+than from the undriven $f_0$ (off by $1.4$--$3.6$\,kHz). Above a few mV the measured $R$ falls $2$--$3\times$ below the Duffing value
+in all three usable ladders, i.e.\ the weak sideband is too strong. In \#10 the frequencies and the tone still follow the Duffing
+relation with one detuning, so the departure is in the ratio alone; what adds the weight to the weak sideband is not tested here.
+\item The areas agree with the undriven reference to within a factor $1.3$--$1.8$ at low drive; \#10 shows no heating up to
+25\,mV. At the highest drives the area falls together with the ratio (\#9, \#10).
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:
+\texttt{sb\_dk\_fit.py} (row fits, \texttt{sb\_dk\_<label>.json}; \#8 with $R<1$ allowed), \texttt{bd\_summary.py} (tests, figures
+\texttt{bd\_fits.png}, \texttt{bd\_summary.png}, numbers \texttt{bd\_summary.json}). Rows and reference areas from
+\texttt{kerr\_v37/rowdata}.}
+\end{document}

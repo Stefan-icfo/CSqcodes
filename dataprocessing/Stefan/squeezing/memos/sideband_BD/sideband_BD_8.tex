@@ -1,0 +1,97 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}{../../kerr_v37/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Sidebands of the B--D ladders: dataset \#8 (group C)}\\[3pt]
+sideband ratio against the Duffing oscillator, sideband areas against the undriven line\\[2pt]
+{\small 2 December 2026}\end{center}\vspace{-1em}
+
+\section*{The dataset}
+\begin{minipage}[t]{0.42\linewidth}\small\vspace{0pt}
+\begin{tabular}{@{}ll@{}}\toprule
+database, runs & v8, 1381--1461 (every 2nd)\\
+undriven reference run & 1463\\
+background run & 1465\\
+gate group & C\\
+fridge temperature & 135--138\,mK\\
+mode frequency $f_0$ & 141.8009\,MHz\\
+thermal line HWHM $\Gamma$ & 2.5\,kHz\\
+drive frequency $f_F$ & $f_0+49.1$\,kHz\\
+drive amplitude & 5.7--43\,mV, 9 rows\\\bottomrule
+\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+Here the drive sits far above the mode, 49\,kHz $=20\,\Gamma$. Fig.~\ref{fig:map}: below 5\,mV only the broad undriven line is seen,
+30--50\,kHz below the drive, and it wanders by $\approx20$\,kHz between 0.3 and 2\,mV. At 5\,mV ($\log_{10}=3.7$) the response jumps:
+two sidebands appear at $\pm20$\,kHz with \emph{similar} brightness, together with a broad bright feature at the tone up to
+$\approx18$\,mV; the sidebands move out to $\pm100$\,kHz at 73\,mV. Same gate group as \#9, with $f_0$ 36\,kHz lower.
+\end{minipage}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.8\textwidth]{ridge_8_v8_1381.png}\vspace{-6pt}
+\caption{\label{fig:map}Heatmap of the main text: PSD against $f-f_F$ (horizontal) and $\log_{10}$ of the drive amplitude in $\mu$V
+(vertical). Dots: sideband positions tracked by the main-text pipeline (green $+\omega_j$, cyan $-\omega_j$); circles: rows fitted with
+one sideband only; thin vertical lines: fixed spurious lines (removed before fitting).}
+\end{figure}
+
+\input{quantities.tex}
+
+\input{fit_local.tex}
+
+\textbf{\#8:} all 9 rows are kept (both sidebands at $5$--$26\sigma$); $\omega_j=21$--$68$\,kHz. The sidebands are broad and structured
+(double peaks at high drive, $\Gamma_{\rm sb}=1.3$--$5$\,kHz), so a Lorentzian describes them only roughly; at 5.7--6.9\,mV a broad bump at
+$\approx-45$\,kHz (the remains of the undriven line) lies next to the lower window.
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bdl_fits_8.png}\vspace{-6pt}
+\caption{\label{fig:fits}Eight of the 9 rows, log scale: data (grey) and the two local fits (red), each in its window (blue bands).
+Titles: drive, $\omega_j$, $R$.}
+\end{figure}
+
+\input{duffing.tex}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bdl_summary_8.png}\vspace{-6pt}
+\caption{\label{fig:tests}Against drive amplitude, from the local fits. Top left: measured $R$ (red; grey dots: the earlier global fit)
+and the Duffing $R$ for (a) grey squares and (c) dashed; (b) does not exist here. Top right: $D=R/R_{\rm Duffing}$ at $\delta\omega_{\rm th}$
+(instead of $\delta\omega_{\rm tone}$); light band: $\pm20\,\%$. Bottom left: $\delta\omega_R$ of each row (only for $R>1$; rows off scale).
+Bottom right: $\theta$, not usable here.}
+\end{figure}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{(b) fails:} $u/P_{\rm tone}$ scatters by $55\,\%$ at \emph{any} detuning, and the tone area jumps between $7$ and $41\times A_{\rm th}$
+without following the drive or $\omega_j$. The tone does not behave like the driven state of one Duffing oscillator, so there is no
+$\delta\omega_{\rm tone}$; $D$ uses (a), $\delta\omega_{\rm th}=+49.1$\,kHz.
+\item \textbf{(a)} gives $R=2.2$--$5.1$ ($\chi^2/{\rm dof}=129$); \textbf{(c)} runs to the edge of the search ($+60$\,kHz).
+\end{itemize}
+
+\subsection*{Does the ratio depart?}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Everywhere:} the two sidebands are \emph{similar} in every row, $R=0.48$--$1.35$, against $2.2$--$5.1$ for the Duffing state:
+$D=0.20$--$0.46$ ($5$--$27\sigma$).
+\item \textbf{Which one is stronger is not firm:} locally the lower sideband is the stronger at 5.7, 6.9, 14.2 and 17.1\,mV ($R=0.48$--$0.92$),
+the upper one in the other rows ($R=1.07$--$1.35$); the earlier global fit had the lower one stronger at 9.9--14.2\,mV instead. The firm
+result is $R\approx1$. A stronger lower sideband ($R<1$) cannot come from the driven state of Eq.~(\ref{eq:duff}) at all.
+\item \textbf{A possible reading:} a Duffing oscillator driven this far above resonance is bistable, and on its lower-amplitude branch the
+stronger sideband is the lower one. Similar sidebands, together with the jumping tone power, are what one would see if the mode
+spends part of the averaging time on each branch (not modelled).
+\end{itemize}
+
+\input{areas.tex}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Not usable here:} with $R\approx1$, $c=(R+1)/(R-1)$ is huge or undefined, and $\theta$ says nothing about temperature. The test
+needs a single Duffing state, which \#8 does not show.
+\end{itemize}
+
+\section*{Summary for \#8}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Broad, structured sidebands of similar strength ($R\approx0.5$--$1.4$, against $2.2$--$5$ for a Duffing state); a tone power that jumps.
+\item Neither the ratio nor the tone follows one Duffing state at any detuning; the observations fit a mode switching between the two
+response branches of a drive 49\,kHz above resonance (not modelled).
+\item Neither test can be applied as intended; \#8 is left out of the B--D conclusions.
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing}:\\
+\texttt{sideband\_dk\textbackslash bd\_local.py 8}: local fits and tests; \texttt{bdl\_fits\_8.png}, \texttt{bdl\_summary\_8.png}, \texttt{bdl\_8.json}\\
+\texttt{sideband\_dk\textbackslash sb\_dk\_fit.py}, \texttt{bd\_summary.py 8}: earlier global fit (comparison)\\
+\texttt{kerr\_v37\textbackslash ridge\_8\_v8\_1381.png}: heatmap}
+\end{document}

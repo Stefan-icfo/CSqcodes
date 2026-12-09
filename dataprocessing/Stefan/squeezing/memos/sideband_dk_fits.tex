@@ -1,0 +1,138 @@
+﻿\documentclass[10pt]{article}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../sideband_dk/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Sideband fits with the Dykman--Krivoglaz line shape}\\[3pt]
+formula memo Eq.~(2.1) on the datasets of the main text of \texttt{kerr\_memo\_short\_v37} (\#1, \#3--\#6, \#10)\\[2pt]
+{\small 1 December 2026}\end{center}\vspace{-1.5em}
+
+\section*{What is fitted}
+\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+Each drive row of the main-text ladders (background-subtracted spectrum, the rows with resolved satellites in \texttt{kerr\_v37}) is fitted
+with Eq.~(2.1) of the formula memo, high branch ($S_j=+1$; the strong sideband is the upper one in all six ladders):
+\[
+S(f)=N_0+P\,s(f)+T(f)+\sum_{\sigma=\pm1}A_\sigma\,L_D\!\Big(f;\,f_F+\sigma\omega_j,\,\Gamma,\,\sigma a_j\Big),\qquad
+a_j=\frac{B_jc_j\,K\bar n^{\rm cl}_T\,(\omega_0/\omega_F)^2}{2\Gamma},
+\]
+\[
+R_j=\frac{A_+}{A_-},\qquad c_j=\frac{R_j+1}{R_j-1},\qquad u_j=\Big(\frac{\sqrt{R_j}-1}{\sqrt{R_j}+1}\Big)^2,\qquad B_j=\frac{15u_j^2-6u_j-1}{8},
+\]
+with $L_D$ the normalised DK line of Eq.~(1.5) and, as in the main text, $\omega_j$ and $\Gamma$ (HWHM) in ordinary frequency.
+\emph{Free:} $\omega_j$, $\Gamma$, $a_j$ (through $K\bar n^{\rm cl}_T\ge0$, so ${\rm sgn}\,a_j={\rm sgn}\,B_j$), $A_+>A_->0$, $N_0$, $P$, the
+step's onset and width; $f_F$ fixed. The shape fixes only the product $K\bar n^{\rm cl}_T$; inferring $K$ needs a calibrated occupation
+(formula memo, end of Sec.~2.2), so no $K$ is quoted: the shape fit only tests whether Eq.~(2.1) describes the sidebands.\\[3pt]
+\emph{Not in Eq.~(2.1):} (i) the drive tone $T(f)$, a Lorentzian of the instrument width as in the main text, its core
+$|f-f_F|<0.3\,\omega_j$ masked; (ii) $P\,s(f)$, $s=\frac12+\frac1\pi\arctan\frac{f-f_F-\omega_j-d_s}{W_s}$, a one-sided step outward
+of the strong sideband. Group A carries a pedestal there (up to $\simeq2\omega_j$, $5$--$11$\,fW/Hz against $\simeq1$\,fW/Hz below the
+tone; the ``outward raised level'' of \texttt{satellite\_strong\_weak}); with a flat $N_0$ alone (variant ``flat $N_0$'', Eq.~(2.1) as
+prescribed) $N_0$ settles between the two levels and the weak sideband disappears under it.\\[3pt]
+\emph{Window} $|f-f_F|<2\omega_j+3\Gamma_{\rm sat}$, fixed spurious lines excluded (\#3, \#6) or notched (\#10) as in the main text.
+\emph{Weights} $\sigma_i\propto$ the $a_j=0$ model (an averaged periodogram's noise scales with its level: Gaussian form of Eq.~(1.10)),
+floored at the 10th percentile. \emph{Comparison fits:} $a_j=0$ (Lorentzian sidebands, same background); flat $N_0$; $\Gamma$ fixed at
+the main-text value. Script \texttt{sideband\_dk/sb\_dk\_fit.py}, summary \texttt{sb\_dk\_summary.py}.}}
+
+\section*{Sideband ratio and effective temperature (Dykman, book ch.~7, Eqs.~7.15, 7.36, 7.37)}
+Linearised about the stable state, $\delta a=b\cosh\varphi_j-b^\dagger\sinh\varphi_j$ (7.14), and $b$ is thermal with the effective
+occupation (7.15; formula memo Eq.~2.3)
+\[
+\bar n_e=\bar n+(2\bar n+1)\sinh^2\varphi_j\quad\Longleftrightarrow\quad \bar n_e+\tfrac12=c_j\,(\bar n+\tfrac12),\qquad c_j=\cosh2\varphi_j .
+\]
+By (7.36), (7.37) the strong and weak sidebands carry $\cosh^2\!\varphi_j\,(\bar n_e+1)$ and $\sinh^2\!\varphi_j\,\bar n_e$ in
+$\langle\!\langle a,a^\dagger\rangle\!\rangle$ ($\bar n_e$ and $\bar n_e+1$ in the other operator order); the measured, symmetrised
+spectrum averages the two orders, so
+\[
+A_+\propto\cosh^2\!\varphi_j\,(\bar n_e+\tfrac12),\qquad A_-\propto\sinh^2\!\varphi_j\,(\bar n_e+\tfrac12),\qquad
+R_j=\coth^2\varphi_j,\qquad c_j=\frac{R_j+1}{R_j-1},
+\]
+exact in the linearised theory (no classical limit needed); for $\bar n\gg1$ this is formula memo Eq.~(2.5). Two tests follow; neither
+uses $K$:
+
+\textbf{(i) Ratio.} Eq.~(2.7), with $u\equiv3\gamma A_j^2/8\omega_F$ solved from $\omega_j$, gives $R_j$ from $\omega_j$ and the detuning alone:
+$\omega_j^2=(u-\delta\omega)(3u-\delta\omega)$, $e^{4\varphi_j}=(3u-\delta\omega)/(u-\delta\omega)$, $R_j=\coth^2\varphi_j$. Compared:
+measured $A_+/A_-$ against this prediction with the main-text $\delta\omega$ (thermal $f_0$); inverted, $R_j$ and $\omega_j$ give the
+detuning without $f_0$, $\delta\omega_R=\tfrac12\omega_j\big(e^{2\varphi_j}-3e^{-2\varphi_j}\big)$.
+
+\textbf{(ii) Effective temperature.} Against the undriven line at the same gain (Eq.~2.5 vs Eq.~1.8),
+$(A_++A_-)(\omega_F/\omega_0)^2/\mathrm{Area_{th}}=c_j(\bar n_e+\frac12)/(\bar n_{\rm ref}+\frac12)$. Hence the measured effective occupation
+and its ratio to Eq.~(7.15),
+\[
+\frac{\bar n_e}{\bar n_{\rm ref}}\Big|_{\rm areas}=\frac{(A_++A_-)(\omega_F/\omega_0)^2}{c_j\,\mathrm{Area_{th}}}\ \ \text{(predicted: } c_j\text{)},\qquad
+\theta\equiv\frac{(A_++A_-)(\omega_F/\omega_0)^2}{c_j^2\,\mathrm{Area_{th}}}=\frac{T_{\rm drive}}{T_{\rm ref}} ,
+\]
+$T_{\rm drive}$ the bath temperature seen by the driven mode, its effective temperature $c_jT_{\rm drive}$. Only ratios enter: the
+factor $e^{\lambda\nu_0/T_e}=1+1/\bar n_e$ that separates the two operator orders in (7.36), (7.37) drops out of the symmetrised
+spectrum, so the spectra give no absolute $T$ (the book's $T_e$ is the quasienergy temperature, $k_BT_e\simeq c_j(\omega_j/\omega_0)\,k_BT$).
+
+\section*{Results}
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccccccccc@{}}\toprule
+ & rows & $\Gamma$ (Hz) & \multicolumn{2}{c}{$R_j=A_+/A_-$} & $a_j$ & $\delta\omega_R$ & $c_j$ & $\bar n_e/\bar n_{\rm ref}$ & \multicolumn{2}{c}{$\theta=T_{\rm drive}/T_{\rm ref}$}\\
+ & & fit/main & fit\,{\scriptsize[IQR]} & from $\omega_j,\delta\omega$ & & (main), kHz & Eq.~7.15 & areas\,{\scriptsize[IQR]} & {\scriptsize[IQR]} & +step\\\midrule
+\#1 v2 951 & 13/14 & 341/470 & 18.8\,{\scriptsize[17.3, 19.8]} & 10.3 & $-0.03$ & $-0.6$ ($+0.8$) & 1.11 & 0.33\,{\scriptsize[0.27, 0.42]} & 0.29\,{\scriptsize[0.24, 0.37]} & 0.52 \\
+\#3 v4 29 & 15/15 & 302/377 & 39.1\,{\scriptsize[32.7, 46.7]} & 11.8 & $-0.00$ & $-2.2$ ($+0.5$) & 1.05 & 0.94\,{\scriptsize[0.63, 1.39]} & 0.85\,{\scriptsize[0.59, 1.31]} & 1.11 \\
+\#4 v4 152 & 14/14 & 225/401 & 12.1\,{\scriptsize[10.9, 13]} & 4.63 & $-0.47$ & $+0.4$ ($+4.0$) & 1.18 & 0.37\,{\scriptsize[0.31, 0.48]} & 0.31\,{\scriptsize[0.26, 0.42]} & 0.54 \\
+\#5 v5 4 & 8/8 & 204/450 & 13.8\,{\scriptsize[8.65, 18.4]} & 3.61 & $-0.36$ & $+0.1$ ($+3.9$) & 1.17 & 0.27\,{\scriptsize[0.26, 0.29]} & 0.23\,{\scriptsize[0.21, 0.26]} & 0.42 \\
+\#6 v5 66 & 12/12 & 226/450 & 19.1\,{\scriptsize[16.8, 20.7]} & 5.97 & $-0.18$ & $-0.6$ ($+3.2$) & 1.11 & 0.40\,{\scriptsize[0.31, 0.52]} & 0.36\,{\scriptsize[0.28, 0.45]} & 0.58 \\
+\#10 v11 2948 & 22/23 & 810/775 & 8.63\,{\scriptsize[7.34, 11.1]} & 35.9 & $-0.36$ & $+3.3$ ($-4.0$) & 1.26 & 1.53\,{\scriptsize[1.43, 1.73]} & 1.30\,{\scriptsize[1.13, 1.38]} & 1.28 \\
+\bottomrule\end{tabular}
+\caption{\label{tab:sb}Rows: rows with the weak sideband at $\ge3\sigma$ / rows fitted; $R_j$, $c_j$, $\delta\omega_R$,
+$\bar n_e/\bar n_{\rm ref}$, $\theta$ are medians over the former. $\Gamma$: median of the Eq.~(2.1) fit / main-text value. $R_j$ from
+$\omega_j,\delta\omega$: test (i) with the main-text $\delta\omega$ (in brackets in the $\delta\omega_R$ column). $a_j$: median shape
+parameter. $\delta\omega_R$ of \#10 is not one number (it climbs from $0$ to $+25$\,kHz up the ladder). $\mathrm{Area_{th}}$: the ladder's
+own undriven reference (\#4, \#5: own rows $\le30\,\mu$V). +step: the pedestal inside the window added to $A_++A_-$.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Background.} Eq.~(2.1) with a flat $N_0$ fits \#10 ($\chi^2$ within $1\,\%$ of the step fit) but not group A:
+$\chi^2_{\rm flat}/\chi^2_{\rm step}=5.5$ (\#1), $2.3$ (\#4), $1.6$ (\#5), $1.2$ (\#6), $1.1$ (\#3), and the weak sideband vanishes under
+the compromise $N_0$ in most rows ($R\to10^5$--$10^7$). With the step it is found in all but one row (median $13$--$34\,\sigma$). The step
+is $0.06$--$0.14$ of the strong sideband's peak in group A and $0$ in \#10.
+\item \textbf{Line shape.} Eq.~(2.1)\,+\,step fits every ladder except \#3, whose narrow satellites sit on a broad hump the model does
+not contain ($\omega_j$ bounded to $\pm3\,\%$ of the tracked value and $\Gamma\le1.5\Gamma_{\rm sat}$, otherwise the fit moves onto the
+hump). The DK asymmetry is weak: against Lorentzian sidebands on the same background it lowers $\chi^2$ by $0$--$1\,\%$ per row;
+$a_j\simeq-0.5$ (\#4), $-0.4$ (\#5, \#10), $-0.2$ (\#6), $\simeq0$ (\#1, and \#3, where $R_j\approx40$ makes $B_j\approx0$).
+\item \textbf{$\Gamma$.} With the step, the sideband HWHM in group A is $204$--$341$\,Hz ($273$--$420$\,Hz for $a_j=0$), $0.45$--$0.8$ of
+the main-text $377$--$470$\,Hz, which came from Lorentzian fits on a flat background; fixing $\Gamma$ at the main-text value worsens
+$\chi^2$ by up to $24\,\%$. \#10: $810$\,Hz (main text $775$).
+\item \textbf{(i) Ratio.} Group A has $R_j=12$--$19$, but $\omega_j$ with the main-text $\delta\omega=+0.8$ to $+4.0$\,kHz predicts
+$R_j=3.6$--$10$ (Fig., squares): the measured squeezing is weaker than predicted. Inverted, $R_j$ puts the drive at
+$\delta\omega_R=-0.6$ to $+0.4$\,kHz, i.e.\ on the mode within $\simeq1$\,kHz ($R_j\to13.9$ at $\delta\omega=0$). \#10 the other way:
+predicted $36$ (main $\delta\omega=-4$\,kHz), measured $8.6$, falling from $\simeq16$ to $\simeq5$ up the ladder; at fixed $\delta\omega$
+$R_j$ tends to $13.9$ with drive, so this needs $\delta\omega_R$ to climb ($0\to+25$\,kHz). \#3: $39$ against $12$.
+\item \textbf{(ii) Effective temperature.} Eq.~(7.15) with the measured $R_j$ predicts $\bar n_e/\bar n_{\rm ref}=c_j=1.11$--$1.18$ in
+group A ($1.2$--$1.8$ with the predicted $R_j$). The sideband areas give $0.27$--$0.40$ (\#1, \#4--\#6), so $\theta=T_{\rm drive}/T_{\rm ref}=0.23$--$0.36$,
+$0.42$--$0.58$ with the pedestal; the tightest are \#4 ($0.31$) and \#5 ($0.23$), referenced to their own low-drive rows (same probe,
+same chain). \#3: $0.85$. \#10: $1.53$ against $c_j=1.26$, $\theta=1.30$. In group A the first-order sidebands thus hold a quarter to a
+half of the fluctuation weight that (7.15)--(7.37) predict at the reference temperature; in \#10 they hold $1.3\times$. Without an
+absolute calibration this is $T_{\rm drive}/T_{\rm ref}$ (or a drive-dependent gain), not a mode temperature.
+\end{itemize}
+
+\clearpage
+\textbf{Figures.} Top: four rows of each ladder, log scale: data (grey), Eq.~(2.1)\,+\,step (red), the same with $a_j=0$ (blue dashed),
+Eq.~(2.1) with a flat $N_0$ as prescribed (black dotted); grey bands masked (tone core, fixed lines). Bottom, per row: $\bar n_e/\bar n_{\rm ref}$
+from the sideband areas (red; open: with the step inside the window) against Eq.~(7.15) with the fitted $R_j$ ($\times$) and with $R_j$
+from $\omega_j,\delta\omega$ (squares), so red/$\times=\theta$; $R_j$ from the step fit (red), the flat-$N_0$ fit ($\times$) and predicted
+from $\omega_j,\delta\omega$ (squares); $\Gamma$ of the step fit and of the $a_j=0$ fit against the main-text value.
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb_1_v2_951.png}\vspace{-6pt}\caption{\#1 v2 951 (group A, reference run 1185). Clean fits over the whole ladder; the weak sideband is found in all but one row and the sidebands are symmetric within errors ($a_j\approx0$).}\end{figure}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb_3_v4_29.png}\vspace{-6pt}\caption{\#3 v4 29 (group A, probe above the mode, mirrored). Narrow satellites on a broad hump the model does not contain; most rows end at $R_j\approx40$ ($B_j\approx0$, no asymmetry expected).}\end{figure}
+\clearpage
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb_4_v4_152.png}\vspace{-6pt}\caption{\#4 v4 152 (group A, reference: own rows $\le30\,\mu$V). The cleanest group-A set: weak sideband at $19$--$47\,\sigma$, $a_j\simeq-0.3$ to $-0.5$; $\bar n_e/\bar n_{\rm ref}$ rises from $0.26$ to $0.56$ up the ladder against $c_j\simeq1.2$.}\end{figure}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb_5_v5_4.png}\vspace{-6pt}\caption{\#5 v5 4 (group A, reference: own rows $\le30\,\mu$V). As \#4.}\end{figure}
+\clearpage
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb_6_v5_66.png}\vspace{-6pt}\caption{\#6 v5 66 (group A, line shape from the low-drive average, area from run 154).}\end{figure}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{sb_10_v11_2948.png}\vspace{-6pt}\caption{\#10 v11 2948 (group D). No pedestal (step $=0$); $R_j$ falls from $\simeq16$ to $\simeq5$ up the ladder.}\end{figure}
+
+\vspace{4pt}{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash sideband\_dk}:
+\texttt{sb\_dk\_fit.py} (fits and figures; \texttt{sb\_dk\_<label>.json} per dataset), \texttt{sb\_dk\_summary.py}
+(\texttt{sb\_dk\_summary.json}, table rows). Row spectra and tracked rows from the \texttt{kerr\_fit.py} caches and \texttt{kerr\_v37/rowdata}.}
+
+\end{document}

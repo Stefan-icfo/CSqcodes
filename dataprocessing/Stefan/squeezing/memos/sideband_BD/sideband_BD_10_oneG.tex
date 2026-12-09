@@ -1,0 +1,153 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/}{../../kerr_v37/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Sidebands of the B--D ladders: dataset \#10 (group D), one sideband width}\\[3pt]
+second version: one half width $\Gamma_{\rm sb}$ for all rows and both sidebands\\[2pt]
+{\small 3 December 2026}\end{center}\vspace{-1em}
+
+\section*{The dataset}
+\begin{minipage}[t]{0.42\linewidth}\small\vspace{0pt}
+\begin{tabular}{@{}ll@{}}\toprule
+database, runs & v11, 2948--3028 (every 2nd)\\
+undriven reference run & 3030\\
+background run & 3032\\
+gate group & D\\
+fridge temperature & 153--160\,mK\\
+mode frequency $f_0$ & 136.7820\,MHz\\
+thermal line HWHM $\Gamma$ & 0.77\,kHz\\
+drive frequency $f_F$ & $f_0-4.0$\,kHz\\
+drive amplitude & 1.1--73\,mV, 23 rows kept\\\bottomrule
+\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{0.55\linewidth}\vspace{0pt}
+The ladder steps the drive amplitude at fixed $f_F$. Fig.~\ref{fig:map} is the heatmap of the main text: at the lowest drives only
+the undriven thermal line, $4$\,kHz above the drive, is seen. From $\approx0.6$\,mV two sidebands split off symmetrically around the
+tone and move apart with drive; the upper one is much stronger. Above $\approx30$\,mV ($\log_{10}=4.5$) the sidebands become
+irregular (shaded in Figs.~\ref{fig:map} and \ref{fig:tests}); the main text uses 9.9--29.5\,mV. Fridge temperature from
+\texttt{minmaxtemp\_triton2\_CD12\_B5\_F4.txt}.
+\end{minipage}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.8\textwidth]{bdl_ridge_10.png}\vspace{-6pt}
+\caption{\label{fig:map}Heatmap of the main text: PSD against $f-f_F$ (horizontal) and $\log_{10}$ of the drive amplitude in $\mu$V
+(vertical). Dots: sideband positions tracked by the main-text pipeline (green $+\omega_j$, cyan $-\omega_j$); circles: rows fitted with
+one sideband only. The bright vertical line at 0 is the drive tone; the thin vertical lines are fixed spurious lines (removed
+before fitting). Light band: rows above 30\,mV with irregular sidebands, shaded also in Fig.~\ref{fig:tests}.}
+\end{figure}
+
+\newcommand{\chirow}{}\input{quantities.tex}
+
+\def\noglobalfit{}\input{fit_local.tex}
+
+\textbf{One width for all rows (this version).} For a Duffing oscillator with linear damping, the deviations from the driven state
+decay at the same rate as the undriven mode, so both sidebands have the undriven half width $\Gamma$ at every drive. Here
+$\Gamma_{\rm sb}$ is therefore one parameter, shared by all rows and both sidebands; each sideband keeps its own position, area and
+background. $\Gamma_{\rm sb}$ is the width that fits all windows up to 29.5\,mV best (least squares, weights from free-width fits); it is
+then held fixed in every row, including those above 30\,mV. The result is $\Gamma_{\rm sb}=0.80$\,kHz, against $\Gamma=0.77$\,kHz of the
+undriven line (Fig.~\ref{fig:gamma}). Free widths scatter from 0.4 to 2\,kHz, mostly in the weak sideband.
+
+\begin{figure}[h!]\centering\includegraphics[width=0.85\textwidth]{bdlg_gamma_10.png}\vspace{-6pt}
+\caption{\label{fig:gamma}Left: half widths from fits of each sideband with a free width (filled: upper, open: lower; one lower
+sideband sits at the 5\,kHz bound), the one $\Gamma_{\rm sb}$ (black) and the undriven line's $\Gamma$ (dashed). Right: total misfit
+of all windows up to 29.5\,mV (sum of squared residuals in units of their errors) against the common $\Gamma_{\rm sb}$, relative to its minimum.}
+\end{figure}
+
+\textbf{\#10:} 23 of 23 rows are kept: with the width fixed, the weak sideband is found at $\ge3\sigma$ also at 1.1--1.6\,mV, where it
+was below $3\sigma$ with a free width. Both sidebands are found at $6.8$--$14.5\sigma$; $\omega_j=2.6$--$51$\,kHz.
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bdlg_fits_10.png}\vspace{-6pt}
+\caption{\label{fig:fits}Eight of the 23 kept rows, log scale: data (grey) and the two local fits with $\Gamma_{\rm sb}=0.80$\,kHz
+(red), each in its window (blue bands). Titles: drive, $\omega_j$, $R$.}
+\end{figure}
+
+\input{duffing.tex}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{bdlg_summary_10.png}\vspace{-6pt}
+\caption{\label{fig:tests}Against drive amplitude, from the local fits with one $\Gamma_{\rm sb}$. Top left: measured $R$ (red)
+and the Duffing $R$ for (b) blue line, (c) dashed, with the band between them; dotted: 13.9. Top right:
+$D=R/R_{\rm Duffing}$ at $\delta\omega_{\rm tone}$; light band: $\pm20\,\%$; dotted: drive where the tone area equals the undriven line
+area. Bottom left: $\delta\omega_R$ of each row and the three fixed detunings. Bottom right: area test $\theta$ (red) and
+$\theta_{\rm D}$ (blue squares). Shaded: rows with irregular sidebands ($>30$\,mV).}
+\end{figure}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{(a) fails:} with $\delta\omega_{\rm th}=-4.0$\,kHz the Duffing $R$ would be far too large at low drive ($\approx120$ at 3.3\,mV against the measured 16; not plotted).
+\item \textbf{(b)} $\delta\omega_{\rm tone}=-0.18$\,kHz (range $-0.33$ to $-0.01$): with it $u/P_{\rm tone}$, i.e.\ $K$, is constant to $5\,\%$ from
+1.1 to 73\,mV (Fig.~\ref{fig:K}). The frequencies and the tone power follow one Duffing oscillator with the drive at the mode frequency.
+\item \textbf{(c)} the detuning that fits the measured $R$ of the rows up to 29.5\,mV best is $+0.26$\,kHz (range $+0.11$ to $+0.41$). (b) lies $0.3$\,kHz below this range: the measured $R$ is on average $\approx10\,\%$ below the Duffing value at
+$\delta\omega_{\rm tone}$ (next section).
+\item \textbf{Detuning:} so the driven data put the drive within $0.3$\,kHz of the mode, $4$\,kHz closer than the undriven $f_0$ of the
+reference run says. The mode frequency of this device is not very stable from run to run, so the reference run's $f_0$ is not taken
+as the detuning of the ladder.
+\end{itemize}
+
+\textbf{Kerr coefficient.} Per row $K=u/n_d$, with $u$ from $\omega_j$ at a fixed detuning (Eq.~\ref{eq:duff}) and
+$n_d=(P_{\rm tone}/A_{\rm th})(\bar n+\tfrac12)$, $\bar n$ at the fridge temperature, as in the main text; no sideband shape or area
+enters. At $\delta\omega_{\rm tone}$, $K=104$--$134$\,Hz per phonon (median 111, the highest at 1.3\,mV) up to 29.5\,mV, and it stays there
+to 73\,mV; at the best $\delta\omega$ it is $6\,\%$ higher (median 118). With each row's own $\delta\omega_R$ it scatters from 96 to 161\,Hz
+($\pm12\,\%$). The free-width version gives 113\,Hz.
+
+\begin{figure}[h!]\centering\includegraphics[width=0.65\textwidth]{bdlg_K_10.png}\vspace{-6pt}
+\caption{\label{fig:K}Kerr coefficient $K=u/n_d$ of each row against drive, with $u$ at $\delta\omega_{\rm tone}$ (blue), at the best single
+$\delta\omega$ (black squares) and at each row's own $\delta\omega_R$ (red); $n_d$ from the tone area at 157\,mK. Shaded: irregular rows.}
+\end{figure}
+
+\subsection*{Does the ratio depart?}
+In theory $R$ cannot be changed by added noise or by heating: in the linear regime every noise source drives the same normal mode,
+and $R=\coth^2\varphi$ is set by the shape of the ellipse alone. A departure would point to the measurement of the weak sideband or to a
+breakdown of the single-mode picture.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{1.3--29.5\,mV:} $D=0.71$--$1.22$, median $0.89$ (mean $0.92$). Only the rows at 9.9 and 24.6\,mV are $>3\sigma$ low
+($D=0.77$, $0.71$).
+\item \textbf{The lowest row} (1.1\,mV) gives $R=7.8$, half the Duffing value ($D=0.49$, $7.7\sigma$). Its sidebands are only 2.6\,kHz from
+the tone and its windows only $\pm2\Gamma_{\rm sb}$ wide; with a free width its weak sideband was below $3\sigma$.
+\item \textbf{The scatter} of $R$ around the prediction is $\approx\pm14\,\%$, against $\approx\pm25\,\%$ with free widths: much of that
+scatter was the width trading against the area. It is close to the fit errors, which shrank as well: about 1.3 times them from 1.3 to
+29.5\,mV (with a $10\,\%$ floor). With each row's own $\delta\omega_R$, $K$ scatters by
+$12\,\%$ instead of $6\,\%$ (Fig.~\ref{fig:K}).
+\item \textbf{Above 29.5\,mV} (irregular satellites) $R=5.3$--$9.9$, $0.4$--$0.7$ of the Duffing value in every row.
+\end{itemize}
+
+\input{areas.tex}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Low drive:} $\theta=0.64$, $0.95$ and $1.18$ at 1.1, 1.3 and 1.6\,mV (rows new in this version), close to the main-text fits
+of the two rows below 1\,mV ($0.94$ and $1.11$): at the lowest drives the undriven reference predicts the sideband weight.
+\item \textbf{With drive} $\theta$ rises: $1.37$--$1.39$ at 1.9--2.8\,mV, $1.5$--$1.7$ at 3--7.5\,mV, $1.45$--$1.95$ at 8--25\,mV, i.e.\
+$1.5$--$1.9$ times its value at 1.3--1.6\,mV. $\theta_{\rm D}$ follows it ($0.84$--$1.16$ at 1.1--1.6\,mV, $1.56$--$2.03$ at 8--25\,mV),
+so the rise is in the areas, not in $c^2$.
+\item \textbf{Above 29.5\,mV} $\theta$ drops to $0.38$--$0.72$, in the rows with irregular sidebands.
+\end{itemize}
+
+\section*{Summary for \#10, one sideband width}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item One half width, $\Gamma_{\rm sb}=0.80$\,kHz, fits the sidebands of all rows; it equals the undriven $\Gamma=0.77$\,kHz, as for a
+Duffing oscillator with linear damping. With it all 23 rows are usable.
+\item The frequencies and the tone power follow one Duffing oscillator with the drive at the mode frequency ($-0.18$\,kHz from the tone,
+$+0.26$\,kHz from $R$), with $K\approx111$\,Hz per phonon; the reference run's $f_0$ is $4$\,kHz off, put down to the run-to-run instability of
+the mode frequency.
+\item The sideband ratio is close to the Duffing prediction up to 29.5\,mV but on average $\approx10\,\%$ below it (median $D=0.89$,
+scatter $\pm14\,\%$; $0.49$ in the lowest row); above 30\,mV it is $0.4$--$0.7$ of it.
+\item The sideband areas match the undriven reference at the lowest drives ($\theta\approx1$ at 1.3--1.6\,mV) and rise to $1.5$--$1.9$ at
+8--25\,mV.
+\end{itemize}
+
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+ & free widths (first version) & one $\Gamma_{\rm sb}=0.80$\,kHz (this version)\\\midrule
+rows kept & 20 of 23, from 1.9\,mV & 23 of 23, from 1.1\,mV\\
+$\delta\omega_{\rm tone}$ & $-0.04$ ($-0.13$ to $+0.04$)\,kHz, $u/P_{\rm tone}$ to $3\,\%$ & $-0.18$ ($-0.33$ to $-0.01$)\,kHz, to $5\,\%$\\
+best $\delta\omega$ from $R$ & $+0.07$ ($-0.18$ to $+0.34$)\,kHz & $+0.26$ ($+0.11$ to $+0.41$)\,kHz\\
+$K$ at $\delta\omega_{\rm tone}$ & 113 (108--118)\,Hz & 111 (104--134)\,Hz\\
+$D$ up to 29.5\,mV & $0.61$--$1.53$, median $0.97$, $\pm25\,\%$ & $0.71$--$1.22$, median $0.89$, $\pm14\,\%$ (1.1\,mV: $0.49$)\\
+$R$ above 29.5\,mV & $3.4$--$13$ & $5.3$--$9.9$\\
+$\theta$ & $1.4$--$1.5$ (2--3\,mV) to $1.5$--$1.9$ (8--25\,mV) & $0.6$--$1.2$ (1.1--1.6\,mV) to $1.5$--$2.0$ (8--25\,mV)\\\bottomrule
+\end{tabular}\end{center}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing}:\\
+\texttt{sideband\_dk\textbackslash bd\_local.py 10 g1}: local fits with one width and tests:\\\hspace*{1em}\texttt{bdlg\_gamma\_10.png}, \texttt{bdlg\_fits\_10.png},
+\texttt{bdlg\_summary\_10.png}, \texttt{bdlg\_K\_10.png}, \texttt{bdlg\_10.json}\\
+\texttt{sideband\_dk\textbackslash bd\_local.py 10}: first version (free widths), memo \texttt{memos\textbackslash sideband\_BD\textbackslash sideband\_BD\_10.pdf}\\
+\texttt{sideband\_dk\textbackslash sb\_dk\_fit.py}: row list and starting values read by \texttt{bd\_local.py}\\
+\texttt{sideband\_dk\textbackslash bd\_ridge.py 10}: heatmap with the shaded rows, \texttt{bdl\_ridge\_10.png}}
+\end{document}

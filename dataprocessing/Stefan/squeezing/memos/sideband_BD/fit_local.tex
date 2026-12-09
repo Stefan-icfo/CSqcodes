@@ -1,0 +1,13 @@
+\section*{Fit of each drive row}
+Each sideband is fitted \emph{on its own}: a Lorentzian of area $A_\pm$ and half width $\Gamma_{\rm sb}$, centred near $f_F\pm\omega_j$, on its
+own flat background $N_0$, in the window $|f-f_F\mp\omega_j|<W$ with $W=\min(0.6\,\omega_j,\,5\,\Gamma_{\rm sb})$ (at least 1.5\,kHz). The
+background run is subtracted and fixed spurious lines are removed. There is no term for the drive tone: physically it is a delta
+function (a coherent line, a few frequency bins wide in the measured spectrum), and its core never enters the windows. A row is kept
+when both sidebands are found at $\ge3\sigma$ (area over fit error). Starting values come from the main-text tracker.
+
+\ifdefined\noglobalfit\else
+An earlier version of these memos fitted both sidebands and the tone together over the whole range (Eq.~2.1 of the formula memo,
+with the tone as a Lorentzian of the instrument width and one flat background). The Lorentzian's wings fall off far more slowly than
+those of the real, narrow tone; at high drive the fit compensated by lowering the background, which inflated the weak sideband and
+lowered $R$ (in \#10 by up to a factor 2). Its $R$ is shown only for comparison (grey dots in Fig.~\ref{fig:tests}).
+\fi

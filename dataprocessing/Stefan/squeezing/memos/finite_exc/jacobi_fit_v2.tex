@@ -1,0 +1,132 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_jacobi/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: orbit-ensemble (Jacobi) fit compared with the stochastic fit}\\[3pt]
+{\small 18 December 2026, v2: corrections from an independent review (v1: \texttt{jacobi\_fit.pdf}). Companions: \texttt{curved\_2wj\_lines\_v5.pdf},
+the stochastic fit with the flat background; \texttt{jacobi\_populations\_v2.pdf}, the orbit populations; handoff \texttt{HANDOFF\_jacobi\_sidebands.pdf}}\end{center}
+
+\section*{What was fitted}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Same data and data model as v5}: the seven slices 0.55--5.91\,mV, one constant background per slice, measured background,
+masks, tone-power constraint and Whittle likelihood. Only the mode spectrum is computed differently.
+\item \textbf{Mode spectrum from exact orbits instead of the noisy simulation.} Without noise and damping the driven mode runs on closed
+orbits of constant quasienergy $h=k_1r^4/4-\delta r^2/2-ex$ (units of v5). Dykman \emph{et al.}, PRL \textbf{122}, 254301 (2019),
+supplement Eqs.~(10)--(16), give these orbits in Jacobi elliptic functions; their variables are $b=L(Q_0+iP_0)$ with $L=(e/k_1)^{1/3}$,
+time $\tau=\Omega s$ with $\Omega=k_1L^2$, $\beta^{-1/3}=d=\delta/\Omega$ and $h=\Omega L^2h_{\rm RWA}$. An orbit of period $T_h=2\pi/\nu(h)$
+gives lines at offsets $\ell\nu(h)$ from the drive with powers $L^2|z_{-\ell}(h)|^2$ from its Fourier components $z_m$: $\ell=+1$ is the
+strong sideband, $-1$ the weak one, $+2$ the strong-side satellite. The $z_m$ come from Eq.~(21) as corrected below, which equals the
+real-period integral over the cn solution to $4\times10^{-10}$.
+\item \textbf{Weights}: Boltzmann in $h$ at Dykman's local pseudotemperature $T_0=(2k_1x_0^2-\delta)/2$ (B), $p(h)\propto T_h\,e^{-(h-h_0)/T_0}$,
+for the fit. For comparison also the flux-balance weights (V) of the handoff, which reproduce the simulated populations
+(\texttt{jacobi\_populations\_v2.pdf}). \textbf{Widths}: every line a Lorentzian of half width $|\ell|\gamma$ (the damping width, exact for small
+orbits); the spread of the orbit means a Lorentzian of half width $2\gamma$ at the drive.
+\item \textbf{Free}: $\delta$, $k_1$, $\gamma$, $c$, the gain $A_T$ and one constant per slice, as in v5. Left out: phase diffusion, motional
+narrowing and the noise-driven hopping between orbits, beyond these Lorentzians; that is what the stochastic simulation adds.
+\item \textbf{Numerics}: 8000 orbits from the minimum to 16\,$T_0$ (B) or 80\,$T_0$ (V, quadratic grid), line powers summed on a 4-Hz
+grid, then the Lorentzians by FFT. The search used 4000 orbits (deviance 3.6 below the final 8000-orbit value); against a four times
+finer calculation (32\,000 orbits, 1-Hz grid) the deviance changes by about 1.5 (of 42\,000). The orbit routine reproduces the
+handoff's check values exactly (v5, 5.907\,mV, $(h-h_0)/T_0=0.4$: $\nu_h=11.3094$\,kHz, $|z_{-2}/z_{-1}|^2=0.05744$), with period and
+$|z_m|^2$ ($m=\pm1,\pm2$) checked against integrated orbits at all its test points (closure $\le4\times10^{-12}$, energy drift
+$\le5\times10^{-9}$).
+\end{itemize}
+
+\section*{Result}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcccccc@{}}\toprule
+ & $\delta$ (kHz) & $k_1$ (kHz) & $\gamma$ (kHz) & $c$ (kHz/mV) & $A_T$ (k\,fW) & misfit per bin\\\midrule
+stochastic fit (v5) & +2.04 & 6.07 & 0.075 & 1.23 & 93 & 12.5 (9.8--17.3)\\
+orbit ensemble, B weights, all free & +2.73 & 12.07 & 0.32 & 0.91 & 127 & 20.9 (14.8--29.5)\\\bottomrule
+\end{tabular}\vspace{-4pt}
+\caption{Fits to the seven slices; in brackets the range over the slices. All three starting points end on the bifurcation edge (below):
+from v5 and v4 at these parameters, from the earlier coarse optimum about 3 higher in the deviance at $k_1=12.22$, $\gamma=0.326$,
+$c=0.900$.}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The free orbit-ensemble fit is clearly worse} than the stochastic fit at every fitted slice (Fig.~\ref{fig:slices}). It doubles
+$k_1$ and needs $\gamma$ at four times the measured damping, which here acts only as a line width. The tone power comes out at 0.20--0.32
+of the data (stochastic fit: 0.30--0.70). At the optimum the lowest fitted drive, 0.552\,mV, sits exactly at the bifurcation
+($e=e_b$ to five digits): the fit is pushed onto the edge of the monostable range, below which this model keeps only the orbits
+inside the separatrix. Its parameters are therefore not reliable either.
+\item \textbf{At the measured damping} (each saved fit's own parameters and gain, Fig.~\ref{fig:model}), the orbit ensemble with V weights
+reproduces the stochastic spectrum's broad continuum, the outward shoulder and the line near $2\nu$. It misses the dynamical
+broadening: the power between the drive and the sidebands and the rounding of the peaks. With B weights the continuum beyond the strong
+sideband collapses, because B underpopulates the large orbits. Misfit with the data at these parameters:
+\begin{center}\small\begin{tabular}{@{}lccc@{}}\toprule
+ & stochastic & orbits, V weights & orbits, B weights\\\midrule
+v5 (flat background) & 9.7--17.4 & 16.2--33.3 & 31.8--56.9\\
+v6 (smooth background) & 3.4--12.6 & 9.6--19.8 & 10.6--22.6\\\bottomrule
+\end{tabular}\end{center}
+So the Jacobi orbit average does not reproduce the shapes at the measured damping. By the handoff's rule a full-spectrum refit is
+then not a test of the model; the free fit above is shown because it was asked for, with $\gamma$ read as an effective line width.
+\item \textbf{The orbit frequency is not monotonic in $h$}: $\nu$ first drops below the small-oscillation value $\nu_0$ (e.g.\ v5, 5.907\,mV:
+$\nu_0=11.88$, $\nu=11.31$\,kHz at $(h-h_0)/T_0=0.4$) and then rises for large orbits. The line density therefore has an integrable
+peak at the minimum of $\nu$, below $\nu_0$; it makes the sharp strong-sideband peak of the orbit ensemble, with the large orbits
+forming the tail outward.
+\end{itemize}
+
+\section*{The supplement's Fourier components (Eq.~21) are wrong; your correction is right}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Eqs.~(11)--(20) are correct}: orbit, period (16), poles (18) and the double-pole term (20) agree with numerically integrated
+orbits (period to $10^{-11}$, Fourier components of the cn solution to $3\times10^{-7}$).
+\item \textbf{Eq.~(21) is not}: printed $=$ true$/[1+(-q)^m]$ with $q=e^{-\pi K'/K}$. For $m<0$ the printed values are too small by
+$q^{|m|}$ (orders of magnitude) and have the wrong sign for odd $m$; for $m>0$ they are off by $\approx q^m$ (0.1\% for small orbits,
+4--23\% for the large orbits of the PRL's Fig.~1, diverging at the separatrix). The orbits run clockwise, so $m=-1,-2$ are the strong
+(upper) sideband and the strong-side satellite (Fig.~\ref{fig:check}): exactly the components that fail. The printed formula puts the
+strong sideband on the wrong side of the drive.
+\item \textbf{Cause}: the rectangle $-2K\to2K\to2K+4iK'\to-2K+4iK'$ covers two period cells (cn has the periods $4K$ and $2K+2iK'$). Its
+second double pole of $Q_0+iP_0$, at $\tau_p^{(2)}\pm2K-2iK'$, lies on the vertical edges and was dropped.
+\item \textbf{Your correction is right} (contour to $2K+2iK'$, denominator $1-(-1)^m e^{m\pi K'/K}$), provided the pole in the exponent is
+the one inside that cell, $\tau^*=\tau_p^{(2)}+2K-2iK'$ (imaginary part between 0 and $2K'$). With the paper's $\tau_p^{(2)}$ it is off
+by $(-q)^{-m}$. Correct:
+\[z_m=-\frac{m\pi^2\zeta b_1b_2}{8K^2}\,\frac{e^{-im\pi\tau^*/2K}}{1-(-1)^me^{m\pi K'/K}}
+=\frac{m\pi^2\zeta b_1b_2}{8K^2}\,\frac{e^{-m\pi v_1/2K}}{1-(-q)^m},\qquad v_1={\rm Im}\,\tau_p^{(1)}=4K'-{\rm Im}\,\tau_p^{(2)},\]
+with $\tau'=0$ at the turning point $X=a_2$ ($\zeta=L$ above). It matches integrated orbits to $3\times10^{-7}$ here, and to
+$6\times10^{-9}$ in an independent check (second implementation, an ODE-free quadrature and a complex-time check of the poles, on 41
+orbits including near-separatrix ones). The decay law stated after Eq.~(21) holds only for $m>0$.
+\item \textbf{PRX 12, 041019}, after Eq.~(A24): ``the expressions of the latter paper [this PRL] for $m<0$ need to be corrected to account for
+the proper parallelogram of periods''. That agrees; strictly, $m>0$ is also off by $\approx q^m$.
+\item \textbf{The handoffs}: \texttt{HANDOFF\_finite\_excursion\_K2\_fitting.pdf} (Sec.~4.1) relays the PRX remark correctly, and
+\texttt{HANDOFF\_jacobi\_sidebands.pdf} rightly says to use the real-period integral rather than the printed Eq.~(21); the corrected
+form above is equivalent. Their conventions agree with the supplement: the upper, strong harmonics are the Fourier indices $m=-1,-2$
+(K2 handoff: $f_\ell=f_F-\ell\nu/2\pi$ with $\ell=m$; Jacobi handoff and this memo: lab index $\ell=-m$, offset $+\ell\nu$), with clockwise
+orbits so that the upper sideband is the strong one for a hardening mode.
+\item \textbf{Limits}: where the drive is bistable and the quartic (14) has four real roots ($h$ between the saddle and the small-amplitude
+state), Eq.~(15) and the closed forms do not apply; outer orbits above the small-amplitude state have two real roots again, and the
+corrected form holds there. For a softening mode the lab-frame indices flip.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.85\textwidth]{jacobi_check.png}\vspace{-6pt}
+\caption{\label{fig:check}$|z_m|$ of one orbit: left, PRL Fig.~1 ($\beta=2/27$, $h_{\rm RWA}=-1.68$); right, a v5 orbit at 5.907\,mV
+($h_0+1\,T_0$). Black: Fourier transform of the numerically integrated orbit; blue: Eq.~(21) corrected; red: as printed; orange: corrected
+denominator with the paper's pole.}
+\end{figure}
+
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{jacobi_slices_p1.png}\vspace{-4pt}
+\caption{\label{fig:slices}All monostable slices from 0.46\,mV (bold: fitted). Black: data minus measured background and floor; red:
+stochastic fit (v5); blue: orbit-ensemble fit (B weights, Table 1). Both curves include their flat background. Grey: masked. 0.460\,mV is
+bistable at the orbit-ensemble parameters, where only orbits inside the separatrix are included; ignore that slice. Pages 2--3 follow.}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{jacobi_slices_p2.png}\\[2pt]
+\small Fig.~\ref{fig:slices}, page 2 of 3.
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{jacobi_slices_p3.png}\\[2pt]
+\small Fig.~\ref{fig:slices}, page 3 of 3.
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{jacobi_vs_stochastic.png}\vspace{-4pt}
+\caption{\label{fig:model}Mode spectra only (no background), at each saved fit's own parameters and gain, i.e.\ at the measured damping.
+Red: stochastic simulation (the fits' spectra); blue: orbit ensemble with B weights; green: with V weights. The misfit with the data at
+these parameters is given in each panel.}
+\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash}:\\
+\texttt{jacobi\_fit.py check | validate | fit | eval | plot} $\rightarrow$ \texttt{out\_jacobi\textbackslash}: \texttt{jacobi\_check.json/.png},
+\texttt{jacobi\_validate.csv},\\\hspace*{1em}\texttt{fit\_JB\_flat7.json}, \texttt{jacobi\_eval.json}, \texttt{jacobi\_slices\_p1-3.png},
+\texttt{jacobi\_vs\_stochastic.png} (superseded first fit with too coarse an orbit grid: \texttt{*\_coarse.*})\\
+independent check of the supplement (two agents: derivation check, then an adversarial re-test):\\\hspace*{1em}
+\texttt{riff\_check\textbackslash derivation\_checker\textbackslash riff\_supp\_check.py}, \texttt{riff\_check\textbackslash refuter\textbackslash run\_all.py}
+(outputs and tables in the same folders)}
+\end{document}

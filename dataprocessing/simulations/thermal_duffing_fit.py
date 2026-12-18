@@ -41,7 +41,7 @@ MODP = dict(am=float(OPT.get("p_am", 0)), pm=float(OPT.get("p_pm", 0)), fm=float
 tau = lambda p, V: (V / V0) ** p.get("pn", 0.0)                       # noise level of a drive row (flag noise)
 
 
-def simulate(k1, drive, gamma, detuning, theta=1.0, dt=0.01, sample_dt=0.05, nperseg=4096, nseg=3, ntraj=500, burn=None, seed=0, high=True, k2=0.0,
+def simulate(k1, drive, gamma, detuning, theta=1.0, dt=0.01, sample_dt=0.05, nperseg=4096, nseg=3, ntraj=500, burn=None, seed=0, high=True, k2=0.0, keep=False,
              am=0.0, pm=0.0, wm=0.05):
     """thermal_duffing.simulate_spectrum for ntraj trajectories at once (its units); returns the Welch PSD per Hz (two-sided, Omega* =
     2 pi kHz) of conj(b - time mean), the mean <b>, <|b|^2> and the number of kept trajectories"""
@@ -71,6 +71,8 @@ def simulate(k1, drive, gamma, detuning, theta=1.0, dt=0.01, sample_dt=0.05, npe
                 if bl is not None:
                     bad |= abs(z - bl) < rs
     Z = Z[:, ~bad]; m = Z.mean(0); out = dict(mean=complex(np.conj(m.mean())) if Z.size else 0j, n2=float(np.mean(abs(Z) ** 2)) if Z.size else 0.0, kept=int(Z.shape[1]))
+    if keep:                                                         # keep: also the stored samples conj(b(s)) before mean removal
+        out["Z"] = Z.copy()
     Z -= m; w = 0.5 * (1 - np.cos(2 * np.pi * np.arange(nperseg) / nperseg)); P = np.zeros(nperseg)
     for a in range(0, nrec - nperseg + 1, nperseg // 2):
         P += (abs(np.fft.fft(Z[a:a + nperseg] * w[:, None], axis=0)) ** 2).sum(1)

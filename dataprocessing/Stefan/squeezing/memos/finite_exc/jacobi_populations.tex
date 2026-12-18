@@ -1,0 +1,127 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_jacobi/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: does one pseudotemperature for all orbits bias the result?}\\[3pt]
+{\small 18 December 2026 (handoff \texttt{HANDOFF\_jacobi\_sidebands.pdf}; companion: \texttt{jacobi\_fit.pdf}, the orbits and the orbit-ensemble fit)}\end{center}
+
+\section*{Question and setup}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Question}: the thermal Duffing fits populate the closed orbits of quasienergy $h$ by the noise itself. Would the simpler rule of
+one Boltzmann slope, Dykman's local pseudotemperature $T_0=(2k_1x_0^2-\delta)/2$ extended through the whole well (law B), change the
+predicted satellite, the two sidebands or the inferred parameters beyond the measurement uncertainty? The alternative is the
+flux-balance law V, $T(h)=\tfrac12(2k_1\langle r^2\rangle_A-\delta)$ with $\langle r^2\rangle_A$ averaged over the orbit's interior, which
+lets the slope vary.
+\item \textbf{Both saved fits}, the seven fitted drives: v5 (one constant background per slice, \texttt{fit\_TDflat7.json}) and v6 (five
+broad Gaussians, same fit as v4, \texttt{fit\_TD\_bg7.json}). Their saved scores reproduce with independent seeds (likelihood $-0.1\%$ and
+$-1.0\%$; the fits' own search and final evaluations differ by 1\%). Drive-to-run map, background 1187 (probe detuned) and reference 1185
+(undriven) checked.
+\item \textbf{Simulated populations}: the fits' own integrator and settings, new seeds, 4000 trajectories of 65\,ms per drive and fit,
+$b(s)$ taken before mean removal. Every drive is monostable, no trajectory is discarded, the two halves of each record agree (distance
+0.2--0.6\%), and the Welch spectrum's area equals the variance to 0.4\%.
+\item \textbf{Orbits} from the Jacobi solution (validated in \texttt{jacobi\_fit.pdf}), 8000 orbits from the minimum to 80\,$T_0$. Both laws
+are normalised on the same range; the simulated populations beyond 80\,$T_0$ are at most $3.3\times10^{-5}$.
+\end{itemize}
+
+\section*{1. The simulated populations follow V, not B}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}l|ccccc|ccccc@{}}\toprule
+ & \multicolumn{5}{c|}{v5 (flat background)} & \multicolumn{5}{c}{v6 (smooth background)}\\
+drive (mV) & $D_{\rm sim,B}$ & $D_{\rm sim,V}$ & $T/T_0$, 90\% & $R_B/R_V$ & $W_B/W_V$ & $D_{\rm sim,B}$ & $D_{\rm sim,V}$ & $T/T_0$, 90\% & $R_B/R_V$ & $W_B/W_V$\\\midrule
+0.552 & 0.145 & 0.009 & 0.86--4.31 & 1.93 & 1.94 & 0.109 & 0.008 & 0.94--3.14 & 1.62 & 1.66\\
+0.795 & 0.129 & 0.005 & 0.90--3.70 & 1.77 & 1.79 & 0.090 & 0.005 & 0.96--2.63 & 1.47 & 1.52\\
+1.145 & 0.110 & 0.003 & 0.93--3.14 & 1.62 & 1.65 & 0.070 & 0.004 & 0.97--2.20 & 1.35 & 1.40\\
+1.648 & 0.090 & 0.001 & 0.95--2.64 & 1.48 & 1.52 & 0.053 & 0.002 & 0.98--1.84 & 1.24 & 1.30\\
+2.374 & 0.070 & 0.002 & 0.97--2.21 & 1.35 & 1.40 & 0.038 & 0.002 & 0.99--1.56 & 1.16 & 1.22\\
+4.102 & 0.046 & 0.002 & 0.98--1.70 & 1.21 & 1.26 & 0.023 & 0.002 & 0.99--1.26 & 1.07 & 1.12\\
+5.907 & 0.033 & 0.002 & 0.99--1.45 & 1.13 & 1.18 & 0.015 & 0.001 & 1.00--1.14 & 1.03 & 1.08\\\bottomrule
+\end{tabular}\vspace{-4pt}
+\caption{\label{tab:occ}$D_{\rm sim,j}=\frac12\int|p_{\rm sim}-p_j|\,dh$ (simulation noise 0.001--0.002); $T/T_0$ of law V over the central 90\%
+of its population; $R=U_{+2}/U_{+1}$ (satellite over strong sideband area) and $W=U_{-1}/U_{+1}$ (weak over strong) under B relative to V,
+at the saved parameters. The simulated populations give $R$ and $W$ within 3\% of V.}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{V reproduces the simulated populations within noise} at every drive and for both fits (Fig.~\ref{fig:occ}), including the heavy tail:
+above 16\,$T_0$ V and the simulation hold the same 0.9\% (v5, 0.552\,mV). \textbf{B does not}: it is right only near the minimum and then
+falls with slope $-1$, while the true local temperature rises to 1.1--4.3\,$T_0$ across the populated range (most at low drive).
+\item \textbf{Consequence at fixed parameters} (Fig.~\ref{fig:areas}): B underpopulates the large orbits, which carry the satellite and much of the
+weak sideband. It overestimates $U_{+2}/U_{+1}$ by 3--93\% and $U_{-1}/U_{+1}$ by 8--94\%, more at low drive and for v5.
+\item \textbf{The saved stochastic fits are not affected}: they sample the populations directly, and those are what V describes.
+\item \textbf{Validity of the V derivation}: it assumes slow diffusion and weak damping. Here $\gamma T_h\le0.37$, but the energy change per
+cycle is not small (rms noise kick per period 0.56--0.97 of the local $T$; damping 0.16--0.47). V still matches the simulation, so the
+zero-flux result holds beyond its stated assumptions in this regime. No switching (monostable everywhere).
+\end{itemize}
+
+\section*{2. In fixed windows the B--V shift is resolvable, but smaller than the model's own errors}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Windows} fixed before any comparison: Stage~A's around the strong sideband $w$ ($w-1.5$ to $w+2.5$\,kHz), the weak one
+($-w\pm1.5$) and the satellite ($2w\pm1.5$, without the strong window), with the original masks and each fit's own background.
+\textbf{Data} errors from 400 paired resamplings of whole bursts (signal and background): 0.7--0.9\% (strong), 2--5\% (weak), 1--4\%
+(satellite). Models: the fits' stochastic spectra, and the orbit average in the slow-energy limit (delta lines binned once, Eq.~12 of the
+handoff) with B, V or the simulated populations (Fig.~\ref{fig:win}).
+\item \textbf{B against V}: the predicted window powers move by 1--22\% (strong), 2--21\% (weak) and $-21$ to $+17$\% (satellite), mostly several times
+the data errors. So the shift would be resolvable if the rest of the model were right.
+\item \textbf{But the orbit average itself is off}: even with the true (simulated) populations, the stochastic spectra differ from it in the same
+windows by $-15$ to $+19$\% (strong), $-20$ to $+65$\% (weak) and $-12$ to $+4$\% (satellite): the dynamical broadening it leaves out. That
+is as large as the B--V shift. And the data differ from the stochastic fits by more: strong window $+26$ to $+86$\% (v5) and $-3$ to $+28$\%
+(v6), weak window up to $+94$\%. Neither law removes these differences, so the B--V question explains little of the measured discrepancy.
+\end{itemize}
+
+\section*{3. Inferred parameters: area-ratio fits}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}llcccc@{}}\toprule
+fit & law & $\delta/k_1$ & $c/k_1$ (1/mV) & $\chi^2$ / 12 dof (at the saved values) & inflated 95\% ($\delta/k_1$, $c/k_1$)\\\midrule
+v5 & saved & 0.336 & 0.202 & & \\
+v5 & B & $0.348\pm0.001$ & $0.154\pm0.0002$ & 2999 (10\,699) & $\pm0.016$, $\pm0.003$\\
+v5 & V & $0.368\pm0.001$ & $0.167\pm0.0006$ & 7467 (16\,273) & $\pm0.022$, $\pm0.015$\\
+v5 & V$-$B & $+0.020\pm0.001$ & $+0.013\pm0.0007$ & paired & \\\midrule
+v6 & saved & 0.315 & 0.433 & & \\
+v6 & B & $0.439\pm0.005$ & $0.449\pm0.001$ & 903 (1636) & $\pm0.043$, $\pm0.010$\\
+v6 & V & $0.448\pm0.003$ & $0.452\pm0.001$ & 2534 (3767) & $\pm0.036$, $\pm0.015$\\
+v6 & V$-$B & $+0.009\pm0.006$ & $+0.004\pm0.001$ & paired & \\\bottomrule
+\end{tabular}\vspace{-4pt}
+\caption{\label{tab:ratio}Fit of the weak/strong and satellite/strong window ratios of all seven drives (14 ratios, all resolved) with their
+bootstrap covariance; free $\delta/k_1$ and $c/k_1$, with $k_1$, $\gamma$ and $A_T$ held at the saved fit (a common rescaling of
+$\delta,k_1,c$ leaves area ratios unchanged, and they cannot fix $\gamma$ or the gain). Errors: 95\%, statistical; last column inflated by
+$\sqrt{\chi^2/{\rm dof}}$. The paired V$-$B difference uses the same data perturbations for both laws.}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Going from B to V moves $\delta/k_1$ by $+6\%$ (v5) and $+2\%$ (v6), $c/k_1$ by $+8\%$ and $+1\%$. Statistically resolved, but the
+orbit-average ratio model misses the data badly ($\chi^2/{\rm dof}=75$--620); with the errors inflated accordingly the shifts are not
+resolved. Both laws also pull the parameters far from the saved fit, again a sign of the model error rather than of the occupation law.
+\end{itemize}
+
+\section*{Verdict}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Model prediction}: extending Dykman's local pseudotemperature to every orbit is a poor description of the populations at these
+drives. At fixed parameters it overestimates the satellite and weak-sideband areas by up to a factor 2 (low drive) and changes window
+powers by up to 20\%, well above the measurement uncertainty. The variable-slope law V is the right occupation law here.
+\item \textbf{For the fits}: the stochastic fits already use the right populations, so their parameters are not biased by this. Any fit that
+imposes B, such as the orbit-ensemble fit in \texttt{jacobi\_fit.pdf}, is.
+\item \textbf{Experimental evidence}: none of the orbit-average predictions describes the measured windows within their errors, with either
+law, because the orbit average lacks the dynamical broadening. The data cannot decide between B and V this way; the decision rests on the
+simulated populations, where it is clear. Same conclusion for both backgrounds; the B bias is smaller for v6.
+\end{itemize}
+
+\begin{figure}[p]\centering\includegraphics[width=0.95\textwidth]{pt_occupation.png}\vspace{-6pt}
+\caption{\label{fig:occ}Orbit populations, $\ln[p(h)/T_h]$ against $(h-h_0)/T_0$ (handoff Eq.~2): black, simulated (error bars from 16
+independent groups of trajectories); blue, law B (slope $-1$); green dashed, law V (mostly hidden under the black points). Grey: central 90\%
+of the V population; orange: range carrying 90\% of the satellite area.}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.95\textwidth]{pt_areas.png}\vspace{-4pt}
+\caption{\label{fig:areas}Area ratios at the saved parameters (no fit): B, V and the simulated populations.}
+\vspace{8pt}
+\includegraphics[width=0.95\textwidth]{pt_windows.png}\vspace{-4pt}
+\caption{\label{fig:win}Power in the three fixed windows: data with bootstrap errors; the fits' stochastic spectra; the orbit average in the
+slow-energy limit with B, V and the simulated populations.}
+\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash}:\\
+\texttt{pt\_jacobi.py sim | occ | win | ratio | repro | plot} $\rightarrow$ \texttt{out\_jacobi\textbackslash}:\\\hspace*{1em}\texttt{pt\_sim.json/.npz} (settings, seeds, checks,
+histograms, sample trajectories),\\\hspace*{1em}\texttt{pt\_occupation.csv} (one row per drive and background), \texttt{pt\_windows.csv},\\\hspace*{1em}
+\texttt{pt\_windows\_boot.npz}, \texttt{pt\_ratiofit.json}, \texttt{pt\_repro.json}, \texttt{pt\_*.png}\\
+simulator change: \texttt{simulations\textbackslash thermal\_duffing\_fit.py}, \texttt{simulate(..., keep=True)} also returns $b(s)$ before mean removal}
+\end{document}

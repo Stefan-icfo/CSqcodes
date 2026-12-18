@@ -1,0 +1,135 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\newcommand{\ii}{\mathrm{i}}\newcommand{\dd}{\mathrm{d}}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: stochastic Duffing fit of whole slices, flat background}\\[3pt]
+{\small 16 December 2026 (v5: as v4, but with one constant per slice instead of the smooth background. v4: \texttt{curved\_2wj\_lines\_v4.pdf})}\end{center}
+
+\section*{Lines near $2\omega_j$}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Beyond the strong sideband, \#1 (weakly), \#4 and \#7 (clearly) show a line that bends with drive like $2\omega_j$. It is real (after
+masking the fixed noise lines at 15\,kHz multiples and $\approx6.6$\,kHz offsets), on the strong side only, and slightly below $2\omega_j$
+(\#4: 4--6\,\%, \#7: 1\,\%). In \#1 it is visible at 4.1--5.9\,mV (Fig.~\ref{fig:all}, near 17--22\,kHz).
+\end{itemize}
+
+\section*{What is fitted}
+Each slice, at offset $x=f-f_d$ from the drive, is compared with
+\begin{equation}\label{eq:mu}
+\mu(x)=N(x)+f_{\rm fl}+b+A_T\,S(x),
+\end{equation}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $N$: background run 1187 (probe detuned) and $f_{\rm fl}$: level at $90<|x|<110$\,kHz. Both measured, not fitted.
+\item $b$: \textbf{one constant per slice} (a flat background), fitted by linear least squares. In v4 this was a smooth background of five
+broad Gaussians, which could take up the broad hump under all slices; a constant cannot.
+\item $S(x)$: the spectrum of the mode, averaged over each bin, and $A_T$ the gain (the area of the undriven thermal line, in fW):
+\end{itemize}
+\begin{gather}
+S(x)=\text{power spectral density of }\tilde a^*(t)\text{ at frequency }x,\qquad \tilde a=a-\langle a\rangle,\label{eq:S}\\
+\dd a=\big\{-[\Gamma+\ii(K|a|^2-\delta)]\,a+\ii\epsilon\big\}\,\dd t+\sqrt{\Gamma n_T}\,(\dd W_Q+\ii\,\dd W_P).\label{eq:a}
+\end{gather}
+$a(t)$ is the complex amplitude of the mode in the frame rotating at the drive frequency, normalised so that $|a|^2=n$ is the number of
+quanta. $\Gamma$ is the amplitude decay rate, $K$ the Kerr shift per quantum, $\delta=\omega_d-\omega_0$ the detuning, $\epsilon$ the drive,
+$n_T$ the thermal occupation, and $\dd W_{Q,P}$ independent white-noise increments. Eq.~(\ref{eq:a}) is simulated for 1000 trajectories
+per slice (4000 in the final evaluation; 2000 with other seeds for Fig.~\ref{fig:all}), 65\,ms each after a burn-in; $S$ is their
+averaged spectrum, normalised so that its integral is $\langle|\tilde a|^2\rangle/n_T$. The coherent part $\langle a\rangle$ is the tone.
+
+\textbf{Fit parameters}, the same for all slices: $\delta$, $k_1=Kn_T/2\pi$, $\gamma=\Gamma/2\pi$ (half width of the linear line), $c$ with
+$\epsilon/(2\pi\sqrt{n_T})=c\,V$, and $A_T$; plus the constant $b$ of each slice. Only these combinations are determined, because gain,
+drive force and noise temperature are all unknown. Masked: the fixed noise lines and the tone window $|x|<0.7$\,kHz, whose total power
+enters only as a constraint ($A_T[\,|\langle a\rangle|^2/n_T+\int_{\rm window}S\,]$ against the data, 3\,\%). Fitted range $-15<x<30$\,kHz.
+Criterion: Whittle likelihood on pairs of adjacent 70.4-Hz bins, with the number of averages from the burst scatter. ``Misfit per bin''
+below means per such pair, without the tone term; it is 0.5 for noise only.
+
+\section*{Where Eq.~(\ref{eq:a}) comes from}
+Papers: [X] Ochs \emph{et al.}, \href{https://doi.org/10.1103/PhysRevX.12.041019}{PRX \textbf{12}, 041019 (2022)};
+[L] Dykman \emph{et al.}, \href{https://doi.org/10.1103/PhysRevLett.122.254301}{PRL \textbf{122}, 254301 (2019)}.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \textbf{Mode.} $H_0=\omega_0I+\tfrac12\alpha_1I^2+\tfrac13\alpha_2I^3$ in the action $I$ ([X] Eq.~1). Here $\alpha_2=0$ (that is $K_2=0$;
+$K_2\neq0$ is tested in \texttt{K2\_fit.pdf}). The frequency is $\omega_0+\alpha_1I=\omega_0+Kn$ with $n=I/\hbar$ and $K=\hbar\alpha_1$; for a
+Duffing potential $M\gamma_Dq^4/4$, $\alpha_1=3\gamma_D/4M\omega_0^2$ ([X] p.~6, [L] Eq.~3).
+\item \textbf{Rotating frame.} With the drive $-qF\cos\omega_dt$ and $q=Q\cos\omega_dt+P\sin\omega_dt$ ([X] Eq.~A5), averaging over one drive
+period gives the quasienergy ([X] Eqs.~3, A7--A9; the same as [L] Eq.~4)
+\[g(Q,P)=-\frac{\delta}{2}(Q^2+P^2)+\frac{M\omega_d\alpha_1}{8}(Q^2+P^2)^2-\frac{F}{2M\omega_d}Q,\qquad \dot Q=\partial_Pg,\ \ \dot P=-\partial_Qg\ \ \text{([X] Eq.~A10)}.\]
+With $a=\sqrt{M\omega_d/2\hbar}\,(Q+\ii P)$, so that $|a|^2=n$, these become $\dot a=-\ii(K|a|^2-\delta)a+\ii\epsilon$ with
+$\epsilon=F/\sqrt{8\hbar M\omega_d}$.
+\item \textbf{Damping.} Linear friction $-\Gamma Q$, $-\Gamma P$ ([X] Eq.~A17, [L] Eq.~5), without the drive-induced friction terms of these
+papers ($\Gamma_d$, RIFF). This adds $-\Gamma a$.
+\item \textbf{Noise.} Not in the papers ([L] leaves it out below Eq.~5). We add white force noise, with the strength for which the undriven
+mode relaxes to $\langle n\rangle=n_T=k_BT_{\rm eff}/\hbar\omega_d$ at rate $2\Gamma$. This gives Eq.~(\ref{eq:a}).
+\item \textbf{Spectrum.} Near $f_d$ the displacement spectrum is that of $Q+\ii P$ at the offset $f-f_d$ ([X] Eq.~A23). Taking the
+transform of $\tilde a^*$ with the usual sign is the same thing, which gives Eq.~(\ref{eq:S}).
+\item \textbf{Why sidebands and lines near $2\omega_j$.} On one orbit $g=$\,const, $Q+\ii P=\sum_mz_m(g)\,e^{\ii m\nu(g)t}$ ([X] Eq.~A24), so the
+spectrum has lines at $f_d-m\nu(g)/2\pi$ with weights $|z_m|^2$ ([X] Eq.~A25). Noise-driven motion around the stable state gives the
+two sidebands at $\pm\nu(g_{\min})/2\pi=\pm\omega_j/2\pi$ ([X] p.~12). Larger excursions make the orbits non-elliptical already slightly
+above the minimum ([L] Fig.~1a, Eq.~10), so $z_{\pm2}\neq0$: a line near $2\omega_j$, bent because $\nu(g)$ changes with $g$. The simulation
+samples these orbits by itself; no orbit is selected (the gain--loss balance of [L] Eqs.~7--9 is not used). Linearising Eq.~(\ref{eq:a})
+about the stable state gives Lorentzian sidebands at $\pm\omega_j$ with half width $\Gamma$ and a fixed area ratio, the unskewed limit of
+the line shapes fitted in the earlier sideband memos; their skew needs the next order, the change of $\nu(g)$ with $g$.
+\end{enumerate}
+In the code (\texttt{thermal\_duffing.py} units, $\Omega_*=2\pi\times1$\,kHz, $n_*=n_T$): \texttt{k1}$\,=Kn_T/\Omega_*$,
+\texttt{drive}$\,=\epsilon/\Omega_*\sqrt{n_T}=cV$, \texttt{gamma}$\,=\Gamma/\Omega_*$, \texttt{detuning}$\,=\delta/\Omega_*$, \texttt{theta}$\,=1$.
+
+\section*{Result}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcccccc@{}}\toprule
+background & $\delta$ (kHz) & $k_1$ (kHz) & $\gamma$ (kHz) & $c$ (kHz/mV) & $A_T$ (k\,fW) & misfit per bin\\\midrule
+flat, one constant per slice (this version) & +2.04 & 6.07 & 0.075 & 1.23 & 93 & 12.5\\
+smooth, five Gaussians per slice (v4) & +1.13 & 3.60 & 0.113 & 1.56 & 80 & 5.9\\
+none (\texttt{fit\_TD\_full7}) & $-1.19$ & 5.47 & 9.77 & 2.79 & 181 & 32.8\\\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-8pt}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Best fit with a flat background}: misfit 12.5 per bin over the seven fitted slices (13.2 with the tone term), twice the 5.9
+of the smooth background (v4). Per fitted slice 9.7--17.4 (bold in Fig.~\ref{fig:all}).
+\item \textbf{How it gets there}: with only a constant per slice, the broad hump under all slices (from about 0 to 30\,kHz, present even
+without drive) has to come from the mode itself. The fit raises $k_1$ from 3.6 to 6.1\,kHz and $\delta$ from 1.1 to 2.0\,kHz, so the
+undriven Duffing line becomes broad and one-sided and follows the hump out to 30\,kHz (first page of Fig.~\ref{fig:all}; misfit 6.4--14.9
+at 10--30\,$\mu$V).
+\item \textbf{The price is paid by the sidebands}: at 0.27--0.80\,mV the model's strong sideband is 2.4--3.1 times lower than measured and
+much broader (at 0.27--0.38\,mV the model has no separate sideband, only a hump peaking near 4\,kHz); at 4.1 and 5.9\,mV it is 30 and
+20\,\% low. With the smooth background (v4) it was 1.7--1.9 times low at 0.27--0.80\,mV and 10--16\,\% high at 4.1--5.9\,mV. The shoulder
+outside the strong sideband at 4.1--5.9\,mV is now too low (5.7--5.8 against 6.7--7.8\,fW/Hz).
+\item \textbf{Tone power} is too low at nearly all drives: model/data 0.27--0.70 at 0.27--5.91\,mV, 0.88 at 7.09\,mV, 1.85 at 8.51\,mV.
+\item \textbf{Still reproduced}: the positions of the strong sideband from 0.55 to 7.09\,mV (within 0.2\,kHz; at 8.51\,mV the measured line
+is much broader and sits higher, 15--16 against 14.0\,kHz), the weak sideband and the line near $2\omega_j$ at 4.9--5.9\,mV.
+\item \textbf{Misfit by drive range} (Fig.~\ref{fig:all}): 10--30\,$\mu$V 6.4--14.9; 0.036--0.13\,mV 9.7--22.4; 0.15--0.22\,mV 8.9--9.9;
+0.27--0.46\,mV 13.7--15.5; 0.55--5.91\,mV 9.4--17.4; 7.09 and 8.51\,mV 44.1 and 111.7.
+\item \textbf{Regime}: the mode holds 1.0--1.9 thermal quanta, at most 0.6 of them coherent.
+\item \textbf{Other starting points}: started from the broad-line solution of the fit without background, the fit heads for the same kind
+of solution and stops at the iteration limit while still improving ($\delta=+1.69$, $k_1=6.05$, $\gamma=0.118$, $c=1.23$; 12.9 per bin).
+A restart from the best fit with a fresh search moves only $\delta$ (to $+2.15$; 12.7 per bin, equal within simulation noise). So about
+12.5 per bin is the best this model reaches with a flat background; $k_1$, $c$ and $A_T$ agree within 0.5\,\% between the starts,
+$\delta$ is fixed only to about 2.0--2.2\,kHz.
+\item \textbf{Conclusion}: with a flat background the model cannot make both the broad hump and the sharp low-drive sidebands: the hump
+needs a broad Kerr line, the sidebands a narrow one. The smooth background of v4 takes the hump off the model and halves the misfit;
+without any background the fit gives up the sidebands altogether (one broad line, last row of the table).
+\end{itemize}
+
+\begin{figure}[p]\centering\includegraphics[width=0.92\textwidth]{slices_all_TDflat7_p1.png}\vspace{-6pt}
+\caption{\label{fig:all}\#1, all slices from 10\,$\mu$V to 8.5\,mV (3.42\,mV left out), each over the fitted range, on this and the next
+five pages, with the best flat-background fit. Black: data minus $N$ and $f_{\rm fl}$; red: the model minus $N$ and $f_{\rm fl}$
+($b+A_TS$), with the parameters fitted to the seven bold slices, the same for all slices; blue dashed: the flat background $b$; grey: masked.
+Misfit per pair of 70.4-Hz bins: 0.5 = noise only. New evaluation with 2000 trajectories per slice. At 0.036--0.32\,mV the model has
+two stable states; its trajectories may switch between them.}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p2.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p3.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p4.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p5.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p6.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing}:\\
+fit: \texttt{simulations\textbackslash thermal\_duffing\_fit.py TDflat7 rows=552,795,1145,1648,2374,4102,5907 bg=flat}\\
+\hspace*{1em}\texttt{start=fit\_TD\_bg7.json chunks=3 maxiter=100 step=1} $\rightarrow$ \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash out\_v1\textbackslash fit\_TDflat7.json}\\
+other starts: \texttt{TDflat7b} (\texttt{start=fit\_TD\_full7.json}), \texttt{TDflat7c} (\texttt{start=fit\_TDflat7.json step=0.5 maxiter=80})\\
+all slices: \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash slices\_all.py run TDflat7}, then \texttt{plot TDflat7}\\\hspace*{1em}
+$\rightarrow$ \texttt{out\_v1\textbackslash slices\_all\_TDflat7\_p1..p6.png}, \texttt{all\_TDflat7.json}\\
+derivation with the paper references:
+\texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash Documents\textbackslash ChatGPT\textbackslash group meeting presentation 101126\textbackslash}\\
+\hspace*{1em}\texttt{output\textbackslash pdf\textbackslash finite\_excursion\_sidebands\textbackslash duffing\_sideband\_fit.pdf}}
+\end{document}

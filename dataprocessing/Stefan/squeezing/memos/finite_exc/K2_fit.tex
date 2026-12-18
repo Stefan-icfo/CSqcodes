@@ -1,0 +1,59 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: adding $K_2$ (model D2)}\\[3pt]
+{\small 11 December 2026 (companion of \texttt{curved\_2wj\_lines.pdf}, the same fit with $K_2=0$)}\end{center}
+
+\section*{What changes}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item One term: the frequency shift of the mode is $Kn+K_2n^2$ instead of $Kn$ (handoff model D2), with $k_2=K_2n_T^2/2\pi$ of
+either sign. Everything else is as in the $K_2=0$ memo: the same seven slices, smooth background, masks and tone-power constraint.
+\end{itemize}
+
+\section*{Result}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcccccc@{}}\toprule
+ & $\delta$ (kHz) & $k_1$ (kHz) & $k_2$ (kHz) & $\gamma$ (kHz) & $c$ (kHz/mV) & gain (k\,fW)\\\midrule
+$K_2=0$ (other memo) & +1.13 & 3.60 & 0 (fixed) & 0.113 & 1.56 & 80\\
+$K_2$ free & +1.13 & 3.60 & 0.000 & 0.113 & 1.56 & 80\\\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-8pt}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The fit returns $K_2=0$.} Starting from the $K_2=0$ fit, the search tried $k_2$ from $-0.006$ to $+0.03$\,kHz with all
+other parameters free and found nothing better than $k_2=0$ (grey points in Fig.~\ref{fig:k2}). The other parameters and the misfit
+(6.1 per bin) are those of the $K_2=0$ fit, so its slices figure applies unchanged.
+\item \textbf{How tightly:} with the other parameters fixed, $k_2=\pm0.01$\,kHz adds 0.25 per bin (about three times the simulation
+noise) and $\pm0.03$\,kHz adds 1.2--1.4 per bin (red line). So $|k_2|\lesssim0.01$\,kHz: at the typical occupation of two thermal quanta
+the frequency shift is linear in $n$ to within about 0.5\,\%.
+\item \textbf{Where it shows:} mostly at the highest drive. At 5.91\,mV, $k_2=\pm0.03$\,kHz moves the strong sideband by $\pm0.15$\,kHz
+and the line near $2\omega_j$ by $\pm0.3$\,kHz; at 2.37\,mV the strong sideband moves by $\le0.05$\,kHz, and at 0.55\,mV nothing changes.
+\item \textbf{$K_2$ does not fix what is off at $K_2=0$:} for $k_2$ between $-0.03$ and $+0.03$\,kHz the tone power stays at model/data
+0.42--0.45 at 0.55\,mV and 1.21--1.29 at 5.91\,mV, and the low-drive sidebands stay too low and too broad (misfit 6.4--6.8 per bin at
+0.55\,mV). Even $k_2=+0.1$\,kHz mainly lowers the tone at all drives (0.33 at 0.55\,mV, 0.89 at 5.91\,mV): the rise from low to high
+drive stays 2.7-fold (2.9-fold at $k_2=0$).
+\item \textbf{Lines near $2\omega_j$:} the $K_2=0$ model already puts them slightly below $2\omega_j$ through the finite excursions;
+$K_2$ is not needed for them either.
+\item \textbf{Next:} the remaining candidate is a noise level that rises with drive. Less noise at low drive would make the sidebands
+narrower and the tone stronger; more noise at high drive would broaden the sidebands and weaken the tone. Both go in the direction
+the data need.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.86\textwidth]{k2_effect.png}\vspace{-6pt}
+\caption{\label{fig:k2}Top: misfit per bin of all seven slices against $k_2$, with the other parameters fixed at the $K_2=0$ fit (red)
+and in the $K_2$-free search, where all parameters move (grey, every 10th evaluation). Below: three slices, data (black) and the model
+with $k_2=-0.03$ (blue), 0 (red, the $K_2=0$ fit) and $+0.03$\,kHz (orange), other parameters fixed (gain re-fitted). Grey bands: masked.}
+\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing}:\\
+fit: \texttt{simulations\textbackslash thermal\_duffing\_fit.py TD2\_bg7 rows=552,795,1145,1648,2374,4102,5907 bg=5
+\\\hspace*{1em}start=fit\_TD\_bg7.json chunks=3 maxiter=150 step=0.33 k2}\\
+search log: \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash out\_v1\textbackslash fit\_TD2\_bg7\_search.log}
+(stopped after 321 evaluations, out of memory; it had returned to $K_2=0$ after about 150)\\
+figure: \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash k2\_effect.py run}, then \texttt{plot}
+$\rightarrow$ \texttt{out\_v1\textbackslash k2\_effect.png}, \texttt{k2\_effect.json}}
+\end{document}

@@ -1,0 +1,80 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: flat background, detuning free per slice}\\[3pt]
+{\small 16 December 2026, v2: corrections after a check against the outputs (v1: \texttt{delta\_free\_fit.pdf}). Companion of
+\texttt{curved\_2wj\_lines\_v5.pdf}, the same model with one detuning for all slices.}\end{center}
+
+\section*{What changes}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The detuning $\delta=f_d-f_0$ is fitted for each slice separately. The drive frequency $f_d$ is the same for the whole ladder, so
+this lets the mode frequency $f_0$ differ between slices. $k_1$, $\gamma$, the drive scale $c$ and the gain $A_T$ stay shared; the
+background is one constant per slice. Everything else is as in v5.
+\item Procedure: $\delta$ of each slice by a scan ($\pm2$\,kHz in 0.5\,kHz steps around 2.04\,kHz, extended where the best value sat at the
+edge, then $\pm0.2$\,kHz in 0.1\,kHz steps), with the shared parameters fixed. A refit of the shared parameters with the new $\delta$'s
+(about 130 evaluations on the seven fitted slices, stopped once the search had collapsed onto the v5 values) found nothing better
+than the v5 values beyond simulation noise, so they are kept:
+$k_1=6.07$, $\gamma=0.075$\,kHz, $c=1.23$\,kHz/mV, $A_T=93$\,k\,fW. Final evaluation with 2000 trajectories per slice.
+\end{itemize}
+
+\section*{Result}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lccl@{}}\toprule
+drive range & misfit, $\delta$ free per slice & misfit, one $\delta$ (v5) & $\delta$ (kHz)\\\midrule
+10--30\,$\mu$V (undriven) & 6.1--7.9 & 6.4--14.9 & 0.8--1.9\\
+0.036--0.13\,mV & 3.9--9.5 & 9.7--22.4 & 2.7--4.2\\
+0.15--0.22\,mV & 8.1--8.7 & 8.9--9.9 & 1.6--1.9\\
+0.27--0.46\,mV & 12.3--13.5 & 13.7--15.5 & 2.5--3.0\\
+0.55--5.91\,mV & 8.5--17.6 & 9.4--17.4 & 0.6--2.9\\
+seven fitted slices, mean & 12.4 & 12.5 & \\
+7.09, 8.51\,mV & 44.2, 98.6 & 44.1, 111.7 & 1.9, 0.9\\\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-8pt}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The sideband slices do not improve}: at 0.55--5.91\,mV the misfit is unchanged (mean of the seven fitted slices 12.4 against
+12.5, within simulation noise), the shared parameters do not move, and the tone stays too weak (model/data 0.34--0.71 at
+0.27--5.91\,mV). A free $\delta$ is not what the sidebands are missing.
+\item \textbf{The low-drive slices improve a lot}: at 0.036--0.13\,mV the misfit drops from 9.7--22.4 to 3.9--9.5. There the measured line
+reaches 3--4\,kHz below the drive, and a larger $\delta$ (2.7--4.2\,kHz, i.e.\ $f_0$ lower) puts the model's line there too (second page
+of Fig.~\ref{fig:all}). The undriven slices also improve (6.1--7.9), with $\delta$ 0.8--1.9\,kHz.
+\item \textbf{$\delta$ changes in steps in time} (Fig.~\ref{fig:d}, middle): about 1\,kHz in the first 9 minutes, 3.7--4.2\,kHz at 12--17
+minutes, 2.7--3.3\,kHz at 19--24 minutes, 1.6\,kHz at 26--28 minutes, 2.5--3.0\,kHz at 31--40 minutes, then 1.6--2.3\,kHz, with two
+single low values (0.6\,kHz at 2.85\,mV, 0.9\,kHz at 8.51\,mV). Steps of 1--2\,kHz between consecutive slices, about 100\,s apart, look
+like $f_0$ hopping during the ladder; the repeat ladders showed hops of about 0.9\,kHz. Caveat: with the $\delta$ of each slice the
+model has two stable states at 0.052--0.55\,mV. At 0.036 and 0.043\,mV the large $\delta$ also takes the slices out of the range with two
+stable states (with the common $\delta$ they are inside it), so part of their gain may come from that, and $\delta$ may absorb other
+differences there.
+\item \textbf{Conclusion}: $f_0$ differences between slices explain most of the low-drive misfit, but not the misfit of the sideband slices
+or the tone deficit.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{dfree_TDflatd.png}\vspace{-6pt}
+\caption{\label{fig:d}Left and middle: $\delta$ of each slice against drive and against the start time of the slice (filled: the seven
+slices that set the shared parameters; dashed: the common $\delta$ of v5). Right: misfit per pair of 70.4-Hz bins of every slice, with
+$\delta$ free per slice (red) and with one $\delta$ (v5, blue squares).}
+\end{figure}
+
+\begin{figure}[p]\centering\includegraphics[width=0.92\textwidth]{slices_all_TDflatd_p1.png}\vspace{-6pt}
+\caption{\label{fig:all}\#1, all slices from 10\,$\mu$V to 8.5\,mV (3.42\,mV left out), on this and the next five pages, with the shared
+parameters of v5 and $\delta$ of each slice (in each panel). Black: data minus $N$ and floor; red: the model minus $N$ and floor; blue
+dashed: the flat background; grey: masked. Misfit per pair of 70.4-Hz bins: 0.5 = noise only. With the $\delta$ of each slice the model
+has two stable states at 0.052--0.55\,mV (with the common $\delta=2.04$\,kHz of v5: 0.036--0.32\,mV); trajectories may switch between them.}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflatd_p2.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflatd_p3.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflatd_p4.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflatd_p5.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflatd_p6.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash}\\\hspace*{1em}\texttt{squeezing\textbackslash finite\_exc}:\\
+fit: \texttt{dfree\_fit.py TDflatd rounds=0 start=fit\_TDflat7.json} $\rightarrow$ \texttt{out\_v1\textbackslash fit\_TDflatd.json},
+\texttt{all\_TDflatd.json}\\
+\hspace*{1em}logs: \texttt{out\_v1\textbackslash fit\_TDflatd\_run.log}; the round with the shared refit: \texttt{out\_v1\textbackslash fit\_TDflatd\_round1.log}\\
+figures: \texttt{dfree\_plot.py TDflatd} $\rightarrow$ \texttt{out\_v1\textbackslash dfree\_TDflatd.png}\\
+\hspace*{1em}\texttt{slices\_all.py plot TDflatd} $\rightarrow$ \texttt{out\_v1\textbackslash slices\_all\_TDflatd\_p1..p6.png}}
+\end{document}

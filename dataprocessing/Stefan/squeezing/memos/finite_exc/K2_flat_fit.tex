@@ -1,0 +1,51 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: adding $K_2$ with the flat background}\\[3pt]
+{\small 16 December 2026 (companions: \texttt{curved\_2wj\_lines\_v5.pdf}, $K_2=0$ with the flat background;
+\texttt{K2\_fit.pdf}, $K_2$ with the smooth background)}\end{center}
+
+\section*{What changes}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The frequency shift of the mode is $Kn+K_2n^2$ instead of $Kn$, with $k_2=K_2n_T^2/2\pi$ free and of either sign. Everything else as
+in v5: one noise level, the same seven fitted slices, one constant background per slice, masks and tone-power constraint. Started from the
+v5 parameters with $k_2=0$.
+\end{itemize}
+
+\section*{Result}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lccccccc@{}}\toprule
+ & $\delta$ (kHz) & $k_1$ (kHz) & $k_2$ (kHz) & $\gamma$ (kHz) & $c$ (kHz/mV) & $A_T$ (k\,fW) & misfit per bin\\\midrule
+$K_2=0$ (v5) & +2.04 & 6.07 & 0 (fixed) & 0.075 & 1.23 & 93 & 12.5\\
+$K_2$ free & +2.03 & 6.03 & 0.005 & 0.074 & 1.23 & 92 & 12.5\\\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-8pt}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{$K_2$ brings nothing}: the search tried $k_2$ from $-0.019$ to $+0.033$\,kHz with all other parameters free
+(Fig.~\ref{fig:k2}). Over that range the misfit stays the same within simulation noise, and the final evaluation is identical to the
+$K_2=0$ fit (12.53 per pair of 70.4-Hz bins without the tone term, 13.17 with it). The best value, $k_2=0.005$\,kHz, is zero within
+that range; the other parameters and the per-slice misfits and tone ratios are those of v5, so its slice figures apply unchanged.
+\item \textbf{The same as with the smooth background} (\texttt{K2\_fit.pdf}), where the fit also returned $K_2=0$. With the flat background
+the misfit is even less sensitive to $k_2$, because the other parameters can follow it.
+\item \textbf{Conclusion}: a frequency curvature $K_2$ does not help with either background. Of the three freedoms tried with the flat
+background, only a free detuning per slice (low drive, \texttt{delta\_free\_fit\_v2.pdf}) and, a little, a noise level rising with drive
+(\texttt{noise\_level\_flat\_fit\_v2.pdf}) improve the fit.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.8\textwidth]{k2_flat_history.png}\vspace{-6pt}
+\caption{\label{fig:k2}Misfit per pair of bins (with the tone term) of every evaluation of the $K_2$ search against $k_2$, coloured by
+evaluation number; dashed: the $K_2=0$ fit (v5), dotted: the final $K_2$-free fit. Both final evaluations: 13.17.}
+\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash}:\\
+fit: \texttt{simulations\textbackslash thermal\_duffing\_fit.py TD2flat7 rows=552,795,1145,1648,2374,4102,5907 bg=flat k2}\\
+\hspace*{1em}\texttt{start=fit\_TDflat7.json chunks=3 maxiter=100 step=0.33}\\\hspace*{1em}$\rightarrow$
+\texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash out\_v1\textbackslash fit\_TD2flat7.json}\\
+figure: \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash k2\_flat\_plot.py} $\rightarrow$
+\texttt{out\_v1\textbackslash k2\_flat\_history.png}}
+\end{document}

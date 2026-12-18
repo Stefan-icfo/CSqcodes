@@ -1,0 +1,71 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: noise level rising with drive, flat background}\\[3pt]
+{\small 16 December 2026 (companions: \texttt{curved\_2wj\_lines\_v5.pdf}, one noise level, flat background;
+\texttt{noise\_level\_fit.pdf}, the same as here with the smooth background)}\end{center}
+
+\section*{What changes}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The noise level of the mode (the thermal occupation $n_T$ of its white, isotropic force noise) scales with drive as
+$\tau=(V/2.37\,\text{mV})^{p}$, $p$ free; $\tau=1$ at 2.37\,mV. Everything else as in v5: $K_2=0$, the same seven fitted slices,
+one constant background per slice, masks and tone-power constraint. Started from the v5 parameters with $p=0.4$.
+\end{itemize}
+
+\section*{Result}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lccccccc@{}}\toprule
+ & $\delta$ (kHz) & $k_1$ (kHz) & $\gamma$ (kHz) & $c$ (kHz/mV) & $p$ & $A_T$ (k\,fW) & misfit per bin\\\midrule
+one noise level (v5) & +2.04 & 6.07 & 0.075 & 1.23 & 0 (fixed) & 93 & 12.5\\
+noise level $\propto V^{p}$ & +2.06 & 6.32 & 0.081 & 1.21 & 0.13 & 98 & 11.4\\\bottomrule
+\end{tabular}\\[6pt]
+\begin{tabular}{@{}lccccccc@{}}\toprule
+drive (mV) & 0.55 & 0.80 & 1.15 & 1.65 & 2.37 & 4.10 & 5.91\\\midrule
+noise level $\tau$ & 0.82 & 0.86 & 0.91 & 0.95 & 1.00 & 1.08 & 1.13\\
+misfit per bin, one noise level & 14.2 & 14.0 & 11.3 & 10.8 & 9.8 & 10.3 & 17.3\\
+misfit per bin, noise level $\propto V^{p}$ & 13.1 & 12.8 & 11.1 & 10.9 & 10.1 & 9.4 & 12.2\\
+tone power model/data, one noise level & 0.30 & 0.31 & 0.37 & 0.43 & 0.48 & 0.60 & 0.70\\
+tone power model/data, noise level $\propto V^{p}$ & 0.34 & 0.35 & 0.39 & 0.44 & 0.47 & 0.55 & 0.63\\\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-8pt}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{A modest gain}: the misfit of the seven fitted slices drops from 12.5 to 11.4 per bin (per pair of 70.4-Hz bins, without the
+tone term; 0.5 = noise only), mostly at 5.91\,mV (17.3 to 12.2) and 0.55--0.80\,mV. The tone stays too weak (0.34--0.63).
+\item \textbf{The noise level rises much less than with the smooth background}: $\tau$ grows by a factor 1.37 from 0.55 to 5.91\,mV
+($p=0.13$), against a factor of about 3 ($p=0.48$) in \texttt{noise\_level\_fit.pdf}. With a flat background the mode itself has to make
+the broad hump, which leaves little room for a noise level that changes with drive.
+\item \textbf{This agrees with the $\theta$ test}: applied to the stochastic model with a constant noise level, the sideband-temperature
+estimator of the earlier sideband memos rises with drive just like the data; data over this no-heating reference changes by only $-12$ to
+$+37$\,\% over the ladder (\texttt{finite\_exc\textbackslash out\_v1\textbackslash theta\_expected\_noheat\_1.png}).
+\item \textbf{The power law does not carry outside the fitted range} (Fig.~\ref{fig:all}): it gives too little noise at low drive. The
+undriven slices (10--30\,$\mu$V, $\tau\approx0.5$) come out with a line that falls off far too quickly (misfit 50--108 per bin, against
+6.4--14.9 in v5), and 0.15--0.22\,mV gives 23--33 (v5: 8.9--9.9). A noise level that rises with drive would need a floor at low drive.
+At the top it helps: 7.09\,mV 30.5 (v5: 44.1), 8.51\,mV 87.5 (v5: 111.7).
+\item \textbf{Conclusion}: with the flat background a noise level that rises with drive helps a little within the fitted range; a strong
+rise as found with the smooth background is not supported.
+\end{itemize}
+
+\begin{figure}[p]\centering\includegraphics[width=0.92\textwidth]{slices_all_TDnflat7_p1.png}\vspace{-6pt}
+\caption{\label{fig:all}\#1, all slices from 10\,$\mu$V to 8.5\,mV (3.42\,mV left out), on this and the next five pages, with the noise
+level $\propto V^{0.13}$ and the flat background; parameters fitted to the seven bold slices, the same for all slices. Black: data minus $N$
+and floor; red: the model minus $N$ and floor; blue dashed: the flat background; grey: masked. Misfit per pair of 70.4-Hz bins: 0.5 = noise
+only. New evaluation with 2000 trajectories per slice.}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDnflat7_p2.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDnflat7_p3.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDnflat7_p4.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDnflat7_p5.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDnflat7_p6.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash}:\\
+fit: \texttt{simulations\textbackslash thermal\_duffing\_fit.py TDnflat7 rows=552,795,1145,1648,2374,4102,5907 bg=flat noise}\\
+\hspace*{1em}\texttt{start=fit\_TDflat7.json p\_pn=0.4 chunks=3 maxiter=100 step=0.33}\\
+\hspace*{1em}$\rightarrow$ \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash out\_v1\textbackslash fit\_TDnflat7.json}, \texttt{fit\_TDnflat7\_search.log}\\
+all slices: \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash slices\_all.py run TDnflat7}, then \texttt{plot TDnflat7}\\
+\hspace*{1em}$\rightarrow$ \texttt{out\_v1\textbackslash slices\_all\_TDnflat7\_p1..p6.png}, \texttt{all\_TDnflat7.json}}
+\end{document}

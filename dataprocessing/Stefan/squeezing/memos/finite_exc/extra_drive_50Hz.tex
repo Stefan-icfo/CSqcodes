@@ -1,0 +1,73 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: the 50\,Hz lines around the drive as extra drive}\\[3pt]
+{\small 16 December 2026 (companion of \texttt{curved\_2wj\_lines.pdf}, the fit with one noise level, \texttt{K2\_fit.pdf} and
+\texttt{noise\_level\_fit.pdf})}\end{center}
+
+\section*{The lines}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{\#4} is stored in 3.35-Hz bins and resolves them (Fig.~\ref{fig:d50}, top left): the tone carries lines at every multiple of
+50\,Hz, out to beyond $\pm400$\,Hz. At every drive from 0.15 to 5.9\,mV the $-50$\,Hz line holds 0.50--0.58 of the tone peak and the
+$+50$\,Hz line 0.57--0.84 (more at low drive); the $\pm100$\,Hz lines hold 0.06 at 5.9\,mV and up to 0.17/0.34 at 0.15\,mV. They are
+absent in the undriven run, and much weaker (0.07) in run 115, taken at 25\,mV drive at a different sensor working point.
+\item \textbf{\#1} is stored in 70.4-Hz bins, so its lines are not resolved (top right). Its tone sits 10\,Hz below the centre of its bin:
+the $-50$\,Hz line falls into the next bin down, the $+50$ and $+100$\,Hz lines into the next bin up. These bins hold 0.54--0.61 and
+0.63--0.93 of the centre bin (the upper one more at low drive), and a pedestal of 3--23\,\% per bin continues to $\pm400$\,Hz.
+\item At high drive the $\pm50$ and $\pm100$\,Hz lines are exactly those of a \textbf{phase modulation of the tone by 1.19\,rad at
+50\,Hz} (Bessel functions: $J_1^2/J_0^2=0.54$, $J_2^2/J_0^2=0.054$; black marks). In \#1's bins the same modulation gives 0.54 and 0.59.
+\end{itemize}
+
+\section*{The lines as extra drive}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Model: the drive of the one-noise-level fit times $(1+a_m\sin\theta)\,e^{\,i p_m\sin\theta}$, with $\theta=2\pi\cdot50\,\text{Hz}\cdot t$
+plus a random phase per trajectory. That is the main drive plus extra drive tones at $f_d\pm50$, $\pm100,\dots$\,Hz: $p_m$ is a phase
+modulation, $a_m$ an amplitude modulation of the drive. Everything else as in \texttt{curved\_2wj\_lines.pdf}.
+\end{itemize}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lccl@{}}\toprule
+drive modulation & misfit per bin (7 slices) & 5.91\,mV slice & \\\midrule
+none (the one-noise-level fit) & 6.05 & 12.7 & its parameters, gain re-fitted\\
+phase 1.19\,rad & 6.09 & 12.4 & same\\
+amplitude 3\,\% & 6.11 & 12.7 & same\\
+amplitude 10\,\% & 10.2 & 26.8 & same\\
+amplitude 30\,\% & 23.4 & 50.0 & same\\
+phase 1.19\,rad, amplitude fitted & 6.09 & 12.4 & all fitted: $a_m=0.028$, others unchanged\\\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-8pt}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Phase modulation changes nothing.} The simulated tone gets the measured lines, but the sidebands stay as they are
+(Fig.~\ref{fig:d50}, bottom, red dashed on green). The lines are slow ($\le400$\,Hz against $\omega_j/2\pi=2$--11\,kHz), so the mode
+follows the drive phase, and the whole spectrum is only smeared by the $\pm50$--100\,Hz line pattern, too little to see on sidebands
+0.7--0.9\,kHz wide.
+\item \textbf{Amplitude modulation would change the sidebands, but makes them worse.} It makes the driven amplitude, and with it
+$\omega_j$, swing at 50\,Hz, which smears the sidebands, the more the higher the drive (orange). The fit with $a_m$ free stays at
+$a_m\approx3$\,\%, where it has no effect: misfit 6.09 against 6.05--6.12 without modulation, and the tone trend (model/data 0.45 at
+0.55\,mV to 1.29 at 5.91\,mV) is unchanged.
+\item \textbf{The measured lines are phase modulation, not amplitude modulation.} The strongly driven mode compresses changes of the drive
+amplitude about threefold, so even 30\,\% amplitude modulation gives tone lines of only 0.002, far below the measured 0.56.
+\item \textbf{Conclusion:} the 50\,Hz lines cannot account for the sideband shape. Since they hardly depend on drive and are much weaker at
+another sensor working point, they probably come from the detection rather than from the drive; a modulation of the detection would
+also only smear the spectrum by $\pm50$--100\,Hz.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{drive50.png}\vspace{-6pt}
+\caption{\label{fig:d50}Top left: lines around the tone in \#4 at two drives, relative to the tone peak, with the lines of a 1.19-rad phase
+modulation (black). Top right: the 70.4-Hz bins around the tone in \#1, relative to the centre bin, with the same modulation in these bins
+(black). Bottom: three \#1 slices, data (black) and the one-noise-level model without modulation (green), with 1.19-rad phase
+modulation (red dashed) and with 10\,\% amplitude modulation (orange).}
+\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing}:\\
+model: \texttt{simulations\textbackslash thermal\_duffing\_fit.py} (point 8: options \texttt{p\_am=}, \texttt{p\_pm=}, \texttt{fm=50}, flag
+\texttt{am})\\
+fixed-parameter variants and figure: \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash drive50.py run}, then
+\texttt{plot} $\rightarrow$ \texttt{out\_v1\textbackslash drive50.json}, \texttt{drive50.png}\\
+fit: \texttt{simulations\textbackslash thermal\_duffing\_fit.py TDam\_bg7 rows=552,795,1145,1648,2374,4102,5907 bg=5
+\\\hspace*{1em}start=fit\_TD\_bg7.json p\_am=0.02 p\_pm=1.19 chunks=3 maxiter=100 step=0.33 am}\\\hspace*{1em}$\rightarrow$ \texttt{out\_v1\textbackslash fit\_TDam\_bg7.json}}
+\end{document}

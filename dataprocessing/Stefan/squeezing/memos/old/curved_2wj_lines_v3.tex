@@ -1,0 +1,60 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: stochastic Duffing fit of whole slices}\\[3pt]
+{\small 10 December 2026 (short version; details and earlier fits in \texttt{memos\textbackslash old\textbackslash curved\_2wj\_lines\_v2})}\end{center}
+
+\section*{Lines near $2\omega_j$}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Beyond the strong sideband, \#1 (weakly), \#4 and \#7 (clearly) show a line that bends with drive like $2\omega_j$. It is real (after
+masking the fixed noise lines at 15\,kHz multiples and $\approx6.6$\,kHz offsets), on the strong side only, and slightly below $2\omega_j$
+(\#4: 4--6\,\%, \#7: 1\,\%). In \#1 it is visible at 4.1 and 5.9\,mV in Fig.~\ref{fig:slices} (near 17 and 22\,kHz).
+\end{itemize}
+
+\section*{Model}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item One driven Duffing mode with damping and thermal noise (handoff Eq.~4, $K_2=0$), simulated with the integrator of
+\texttt{thermal\_duffing.py}. Five parameters, the same for all seven drives: detuning $\delta$, Kerr $k_1=Kn_T/2\pi$, damping
+$\gamma=\Gamma/2\pi$, drive scale $c$ (drive $=cV$), and the gain.
+\item Each slice also gets a smooth background (five broad bumps 11\,kHz apart, dashed in Fig.~\ref{fig:slices}). It cannot make anything
+narrower than $\approx5$\,kHz: peaks, shoulders and the $2\omega_j$ line must come from the mode.
+\item Masked (grey): the tone ($|x|<0.7$\,kHz) and the fixed noise lines. Fitted range $-15<x<30$\,kHz.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.93\textwidth]{slices_TD_bg7.png}\vspace{-6pt}
+\caption{\label{fig:slices}\#1, seven drives: data (black) and the model with one parameter set (red); the smooth background is part
+of the model (blue dashed). Misfit per bin: 0.5 would be noise only.}
+\end{figure}
+
+\section*{Result}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+ & $\delta$ (kHz) & $k_1$ (kHz) & $\gamma$ (kHz) & $c$ (kHz/mV) & gain (k\,fW)\\\midrule
+whole slices (Fig.~\ref{fig:slices}) & +1.13 & 3.60 & 0.113 & 1.56 & 80\\
+windows around the peaks only & +1.00 & 3.61 & 0.101 & 1.55 & 85\\\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-8pt}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{One parameter set fits all slices} reasonably: misfit 3.4--6.7 per bin, 12.7 at 5.91\,mV. The parameters agree with the
+earlier fit restricted to windows around the peaks.
+\item \textbf{Reproduced}: the positions of both sidebands at all drives, the broad shoulder outside the strong sideband, and the $2\omega_j$
+line at 4.1 and 5.9\,mV.
+\item \textbf{Off}: at 0.55--1.15\,mV the strong sideband is too low and too broad and the weak one too weak; at 5.91\,mV the strong peak
+and the $2\omega_j$ line are too high. The tone power grows faster with drive in the model (model/data 0.45 at 0.55\,mV, 1.29 at 5.91\,mV).
+\item \textbf{The smooth background is needed}: without it the model has to make the broad hump under all slices, gives up the sidebands
+and becomes one broad line ($\gamma\approx10$\,kHz, misfit 34 per bin).
+\item \textbf{Regime}: the mode holds 1.2--2.3 thermal quanta, of which only 0.04--0.9 are coherent: the sidebands come from
+noise-dominated motion.
+\item \textbf{Next}: $K_2\neq0$ (handoff model D2) or a noise level that changes with drive could fix the low/high-drive trend.
+\end{itemize}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing}:\\
+fit: \texttt{simulations\textbackslash thermal\_duffing\_fit.py TD\_bg7 rows=552,795,1145,1648,2374,4102,5907 bg=5}\\
+figure: \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash slices.py TD\_bg7}\\
+result: \texttt{Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash out\_v1\textbackslash fit\_TD\_bg7.json} (without background: \texttt{fit\_TD\_full7.json})}
+\end{document}

@@ -1,0 +1,156 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}{../../../../simulations/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Curved lines near $2\omega_j$ in \#1, \#4 and \#7}\\[3pt]
+strong side only, slightly below $2\omega_j$; fixed noise lines masked; reproduced by a stochastic Duffing fit at high drive\\[2pt]
+{\small 9 December 2026, fit section revised 10 December}\end{center}\vspace{-1em}
+
+\section*{Question}
+Beyond the strong sideband, the ladder maps of \#1 (weakly), \#4 and \#7 (clearly) show extra lines that bend with drive like
+$2\omega_j$. Are they real, and are they exactly at $2\omega_j$? They have to be separated from the noise lines, whose frequency does not
+depend on drive.
+
+\section*{Data and method}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \#1 (v2 951--1025, fridge 34\,mK), \#4 (v4 152--224, 34\,mK), \#7 (v8 1074--1154, group B, 131--136\,mK); background-subtracted
+spectra on 70\,Hz bins; $\omega_j$ = tracked strong sideband of the main-text rows ($\omega_j\ge2$\,kHz). 3.42\,mV excluded in \#1 and \#4.
+\item \textbf{Fixed lines} (Fig.~\ref{fig:fixed}): narrow excess at the same $x=f-f_F$ in many rows while the sidebands move. In \#1: the
+15\,kHz comb ($\pm15$, $\pm30$, $\pm45$, $\pm60$, $-75$\,kHz) and a family offset by $\approx6.6$\,kHz ($\pm6.6$, 21.7, $-23.5$, 38.4\,kHz),
+plus +4, $\pm14.3/14.6$ and the background line at 17.1\,kHz. All are masked. (The earlier ``2$\omega_j$ at 5.9\,mV'' of the per-row screen
+was the 21.7\,kHz line.)
+\item \textbf{Stack}: per row the high-pass signal $r$ = (spectrum $-$ running median over 2.9\,kHz)/local noise, rows interpolated onto the
+scaled offset $u=x/\omega_j$ and averaged. A line that follows $m\,\omega_j$ adds up at $u=m$; a fixed line moves in $u$ from row to row and
+averages out. The per-row screen was not sensitive enough for \#1; the stack is.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.92\textwidth]{fixed_lines_1.png}\vspace{-6pt}
+\caption{\label{fig:fixed}\#1: narrow excess $>4\sigma$ per row (ticks). The curved sidebands follow $\pm\omega_j$ (red/blue); the fixed lines
+(green) stay at constant $x$ and are masked.}
+\end{figure}
+
+\section*{Results}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+ & rows & $u=-3$ & $-2$ & $-1$ & $+1$ & $+2$ & $+3$ & off-peak noise\\\midrule
+\#7 & 18 & 0.3 & 0.7 & 23.6 & 28.0 & \textbf{5.4} & 0.2 & 0.40\\
+\#4 & 13 & 0.4 & 0.1 & 9.5 & 10.6 & \textbf{2.9} & 0.1 & 0.73\\
+\#1 & 13 & 0.3 & 0.3 & 8.1 & 10.5 & \textbf{1.7} & 0.1 & 0.37\\\bottomrule
+\end{tabular}
+\caption{\label{tab:stack}Stacked high-pass signal at $u=m$ (mean over rows, in units of one row's noise). The line at $u=+2$ is 13, 4 and
+5 times the off-peak noise; nothing at $u=-2$ (\#7: marginal, 2$\times$) or $\pm3$.}
+\end{table}
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}llp{12.2cm}@{}}\toprule
+ & drive (mV) & $u_2/u_1$: line near $2\omega_j$ over the main peak, both located by the same peak search\\\midrule
+\#7 & 1.6--20.5, per row & 1.950, 1.985, 1.990, 2.035, 1.980, 1.960, 1.975, 2.010, 2.000, 1.980, 1.975, 1.975, 1.995, 1.980, 1.975: mean 1.98\\
+    & 24.6--35.4 & line too weak (1.6--2.8\,$\sigma$)\\
+\#4 & groups of three rows & 1.889 (0.55--0.80), 1.891 (0.95--1.37), 1.895 (1.65--2.37), 1.925 (2.85, 4.10, 4.92)\\
+\#1 & groups of three rows & 1.968 (0.55--0.80), not significant (0.95--1.37), 2.005 (1.65--2.37), 1.970 (2.85, 4.10, 4.92)\\\bottomrule
+\end{tabular}
+\caption{\label{tab:off}Offset test $f_2-f_F=2(f_1-f_F)$. Heights per row or group: \#7 3--11\,$\sigma$, \#4 3--4.5\,$\sigma$, \#1 2--3\,$\sigma$.
+One bin is 0.035 in $u$ at $\omega_j=2$\,kHz, 0.007 at 10\,kHz.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Real and curved}: the line follows $2\omega_j$ over the whole resolved range (\#7 from 1.6 to $\approx20$\,mV), as the maps show
+(Figs.~\ref{fig:h7}--\ref{fig:h1}, left: cyan dashed), and it lands at $u\approx2$ in every row (middle panels).
+\item \textbf{Strong side only}: no counterpart at $-2\omega_j$ (\#7 at most 0.7\,$\sigma$ against 5.4) and no $\pm3\omega_j$.
+\item \textbf{Slightly below $2\omega_j$}: \#4 by 4--6\,\%, moving towards 2 with drive; \#7 by $\approx1$\,\%; \#1 within 2\,\%. Finite
+excursions predict this sign: larger orbits around the driven state rotate more slowly (orbit library: $\nu=6.74$ against
+$\omega_j=7.02$\,kHz for a medium orbit at 2.37\,mV), and the second harmonic is weighted towards large orbits, the main peak towards small ones.
+The fitted D model below shows the same: its line sits at $u_2/u_1=1.84$--1.91 for 0.55--1.65\,mV and 1.95--1.98 for 2.37--5.91\,mV
+(seven-drive fit; three-drive fit 1.90, 1.98, 1.98 at 2.37, 4.10, 5.91\,mV), below 2 and approaching 2 with drive, as in \#4 and \#7.
+\#1's own offsets are too noisy to test this (2.005 at 1.65--2.37\,mV against the model's 1.89--1.95).
+\end{itemize}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{harmonics_7.png}\vspace{-6pt}
+\caption{\label{fig:h7}\#7: left, high-pass signal/noise against $x$ and drive (fixed lines masked, cyan: $\pm2\omega_j$ dashed, $\pm3\omega_j$
+dotted); middle, resolved rows against $u=x/\omega_j$; right, the stack.}
+\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{harmonics_4.png}\vspace{-6pt}
+\caption{\label{fig:h4}\#4, as Fig.~\ref{fig:h7}.}
+\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{harmonics_1.png}\vspace{-6pt}
+\caption{\label{fig:h1}\#1, as Fig.~\ref{fig:h7}.}
+\end{figure}
+
+\section*{Stochastic Duffing fit of \#1 (revised 10 December)}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Model and method}: handoff Eq.~4 with $K_2=0$ (``D''): Kerr term, positive damping, thermal-like noise; the noise occupation
+$n_T=1$ sets the unit. Integrated with the scheme of \texttt{thermal\_duffing.py} (symmetric splitting, exact Ornstein--Uhlenbeck step),
+many trajectories at once (\texttt{thermal\_duffing\_fit.py}); spectrum of $b^*-\langle b^*\rangle$ on the 70\,Hz data bins. Fitted in windows
+around $+\omega_j$, $-\omega_j$ and $+2\omega_j$ with a local linear baseline per window; fixed lines and the tone window masked, the
+tone-window power as a 3\,\% constraint; gain profiled; Nelder--Mead over $\delta=(\omega_F-\omega_0)/2\pi$, $k_1=Kn_T/2\pi$,
+$\gamma=\Gamma/2\pi$ and the drive scale $c$ ($\epsilon=cV$), all in kHz.
+\item \textbf{Correction to the first version}: its D fit (25 per bin, ``peak heights wrong'') was searched with a first-order step and only
+evaluated with the second-order one. With 11\,kHz sidebands the two differ strongly: at the same parameters the deviance is 1870 against
+3400 and the strong peak 87 against 57\,fW/Hz (Fig.~\ref{fig:check}, middle), so the search optimised a different model. The new code uses one
+integrator throughout. Halving its step changes the deviance by 3 (of 3400); it agrees with the old code's second-order step and with
+\texttt{thermal\_duffing.py} (Fig.~\ref{fig:check}, left). The whole-window fits of the first version (driven ladder 32, undriven line 80 per
+bin) were searched the same way and are not reliable either.
+\item \textbf{Three high drives} (2.37, 4.10, 5.91\,mV, Fig.~\ref{fig:fit3}): deviance 5.75 per bin (rows, windows only: 5.6, 3.3, 7.5; search 1063,
+final evaluation with new seeds 1105) at $\delta=+0.55$, $k_1=3.74$, $\gamma=0.124$, $c=1.50$\,kHz/mV, gain 88.6\,k\,fW. One parameter set
+reproduces the strong sideband with its outward shoulder, the weak sideband and the $2\omega_j$ line. Off: the 2.37\,mV strong peak is 30\,\%
+too low (data 50, model 35\,fW/Hz); the tone window is 20\,\% low at 2.37 and 23\,\% high at 5.91\,mV.
+\item \textbf{Seven drives} (0.55--5.91\,mV, Table~\ref{tab:fit7}, Figs.~\ref{fig:fit7z}, \ref{fig:fit7}): one parameter set does
+\emph{not} cover the ladder. Best fit $\delta=+1.00$, $k_1=3.61$, $\gamma=0.101$, $c=1.55$\,kHz/mV, gain 84.8\,k\,fW; deviance 10.5 per bin
+(search 4304, final evaluation 4388 over 417 pair-bins). The four middle drives (1.15--4.10\,mV) fit as well as the three-drive fit
+(4.8--6.2 per bin), the ends do not (0.55 and 0.80\,mV: 15--17; 5.91\,mV: 15).
+\item \textbf{One trend with drive}: the model's strong peak and tone-window power grow faster than the data's. At 0.55--0.80\,mV the model
+sidebands are about half as high and twice as broad (FWHM 1.2--1.55 against 0.6--0.85\,kHz), at 4.10--5.91\,mV the strong peak is 15--23\,\%
+too high. The
+tone window grows as $V^{0.55}$ in the data and as $V^{1.0}$ in the model; strong-peak and tone ratios move together (0.45--0.58 at 0.55\,mV,
+1.23--1.33 at 5.91\,mV). The positions agree: main peak within 5\,\% of the tracked sideband at all drives, within 1\,\% from 1.65\,mV.
+\item \textbf{Possible reading} (not tested): a noise level that rises with drive would give narrower lines and a more coherent tone at low drive
+and the reverse at high drive; with one noise level and $K_2=0$ the model cannot do this.
+\item \textbf{Regime}: the driven state holds $\langle|b|^2\rangle=1.2$--2.3 thermal quanta (three-drive fit 1.5--2.1), of which only
+0.04--0.9 are coherent: the sidebands come from noise-dominated motion. The response is two-valued only at 0.03--0.13\,mV (three-drive fit
+0.03--0.06\,mV), below all fitted drives, so the code's high-branch restriction never acts.
+\item \textbf{Not tested}: the broad background under the lines (absorbed by the local baselines), $K_2$, and a noise level that changes with
+drive (\texttt{d2fit.py} has a per-row noise parameter \texttt{tau}).
+\end{itemize}
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lccccccc@{}}\toprule
+drive (mV) & 0.55 & 0.80 & 1.15 & 1.65 & 2.37 & 4.10 & 5.91\\\midrule
+deviance per bin (windows) & 15.4 & 16.7 & 6.2 & 4.8 & 4.9 & 4.9 & 14.7\\
+strong peak, data (fW/Hz) & 26.2 & 36.1 & 35.6 & 41.1 & 49.8 & 60.3 & 71.0\\
+strong peak, model/data & 0.58 & 0.53 & 0.68 & 0.80 & 0.92 & 1.15 & 1.23\\
+tone window, data (k\,fW) & 17.6 & 20.8 & 24.1 & 29.3 & 37.3 & 53.0 & 65.1\\
+tone window, model/data & 0.45 & 0.53 & 0.66 & 0.79 & 0.91 & 1.14 & 1.33\\
+main-peak position, model/data & 1.05 & 1.04 & 0.97 & 0.99 & 0.99 & 0.99 & 1.00\\
+$\langle|b|^2\rangle$, $|\langle b\rangle|^2$ & 1.18, 0.04 & 1.24, 0.07 & 1.32, 0.11 & 1.43, 0.18 & 1.58, 0.29 & 1.92, 0.59 & 2.26, 0.89\\\bottomrule
+\end{tabular}
+\caption{\label{tab:fit7}\#1, seven-drive D fit per row. Peak: highest unmasked bin in the strong window (model including its local
+baseline); position: model peak over the tracked sideband $\omega_j$ (\texttt{stageA\_1.json}).}
+\end{table}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{thermal_duffing_fit_check.png}\vspace{-6pt}
+\caption{\label{fig:check}Integrator checks. Left: \texttt{thermal\_duffing.py} at its default settings (one trajectory, grey) and the
+vectorised version (red). Middle and right: the old fit's parameters at 5.91\,mV; new integrator at two step sizes (red, black dashed), old code
+with its second-order step (blue) and with the first-order search step (green); legend: deviance over the three rows.}
+\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{fit_TD_sb_rows.png}\vspace{-6pt}
+\caption{\label{fig:fit3}\#1, D fit of the three high drives in the sideband windows: data (black), model plus local baselines in the fitted
+windows (red), residuals (right, orange: $2\sigma$). Grey: masked fixed lines and tone window; vertical lines $\pm\omega_j$, $\pm2\omega_j$.}
+\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{fit_TD_sb7_zoom.png}\vspace{-6pt}
+\caption{\label{fig:fit7z}\#1, D fit of seven drives: main pair on a linear scale (black data, red model plus local baselines in the fitted
+windows). Up to 1.65\,mV the model peak is too low and too broad, at 4.10 and 5.91\,mV too high.}
+\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{fit_TD_sb7_rows.png}\vspace{-6pt}
+\caption{\label{fig:fit7}\#1, D fit of seven drives, as Fig.~\ref{fig:fit3}.}
+\end{figure}
+
+{\small\sloppy\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash finite\_exc}:
+\texttt{lines.py} (fixed lines, Fig.~\ref{fig:fixed}), \texttt{harmonics.py 1 4 7} (Figs.~\ref{fig:h7}--\ref{fig:h1}, Table~\ref{tab:stack},
+\texttt{out\_v1\textbackslash harmonics.json}), \texttt{harm\_offsets.py 1 4 7} (Table~\ref{tab:off}, \texttt{harm\_offsets.json}),
+\texttt{d2plot.py} (fit figures), \texttt{d2fit.py} (data, masks, likelihood), \texttt{out\_v1\textbackslash fit\_TD\_sb.json},
+\texttt{fit\_TD\_sb7.json}, \texttt{fit\_offsets.py TD\_sb TD\_sb7} (model peak positions, \texttt{fit\_NAME\_offsets.json}); in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash simulations}:
+\texttt{thermal\_duffing\_fit.py} (simulation and fit; \texttt{check}: Fig.~\ref{fig:check}). First version: \texttt{memos\textbackslash old\textbackslash curved\_2wj\_lines\_v1}.}
+\end{document}

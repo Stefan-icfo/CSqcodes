@@ -1,0 +1,100 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Curved lines near $2\omega_j$ in \#1, \#4 and \#7}\\[3pt]
+strong side only, slightly below $2\omega_j$; fixed noise lines masked\\[2pt]
+{\small 9 December 2026}\end{center}\vspace{-1em}
+
+\section*{Question}
+Beyond the strong sideband, the ladder maps of \#1 (weakly), \#4 and \#7 (clearly) show extra lines that bend with drive like
+$2\omega_j$. Are they real, and are they exactly at $2\omega_j$? They have to be separated from the noise lines, whose frequency does not
+depend on drive.
+
+\section*{Data and method}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \#1 (v2 951--1025, fridge 34\,mK), \#4 (v4 152--224, 34\,mK), \#7 (v8 1074--1154, group B, 131--136\,mK); background-subtracted
+spectra on 70\,Hz bins; $\omega_j$ = tracked strong sideband of the main-text rows ($\omega_j\ge2$\,kHz). 3.42\,mV excluded in \#1 and \#4.
+\item \textbf{Fixed lines} (Fig.~\ref{fig:fixed}): narrow excess at the same $x=f-f_F$ in many rows while the sidebands move. In \#1: the
+15\,kHz comb ($\pm15$, $\pm30$, $\pm45$, $\pm60$, $-75$\,kHz) and a family offset by $\approx6.6$\,kHz ($\pm6.6$, 21.7, $-23.5$, 38.4\,kHz),
+plus +4, $\pm14.3/14.6$ and the background line at 17.1\,kHz. All are masked. (The earlier ``2$\omega_j$ at 5.9\,mV'' of the per-row screen
+was the 21.7\,kHz line.)
+\item \textbf{Stack}: per row the high-pass signal $r$ = (spectrum $-$ running median over 2.9\,kHz)/local noise, rows interpolated onto the
+scaled offset $u=x/\omega_j$ and averaged. A line that follows $m\,\omega_j$ adds up at $u=m$; a fixed line moves in $u$ from row to row and
+averages out. The per-row screen was not sensitive enough for \#1; the stack is.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=0.92\textwidth]{fixed_lines_1.png}\vspace{-6pt}
+\caption{\label{fig:fixed}\#1: narrow excess $>4\sigma$ per row (ticks). The curved sidebands follow $\pm\omega_j$ (red/blue); the fixed lines
+(green) stay at constant $x$ and are masked.}
+\end{figure}
+
+\section*{Results}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+ & rows & $u=-3$ & $-2$ & $-1$ & $+1$ & $+2$ & $+3$ & off-peak noise\\\midrule
+\#7 & 18 & 0.3 & 0.7 & 23.6 & 28.0 & \textbf{5.4} & 0.2 & 0.40\\
+\#4 & 13 & 0.4 & 0.1 & 9.5 & 10.6 & \textbf{2.9} & 0.1 & 0.73\\
+\#1 & 13 & 0.3 & 0.3 & 8.1 & 10.5 & \textbf{1.7} & 0.1 & 0.37\\\bottomrule
+\end{tabular}
+\caption{\label{tab:stack}Stacked high-pass signal at $u=m$ (mean over rows, in units of one row's noise). The line at $u=+2$ is 13, 4 and
+5 times the off-peak noise; nothing at $u=-2$ (\#7: marginal, 2$\times$) or $\pm3$.}
+\end{table}
+
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}llp{12.2cm}@{}}\toprule
+ & drive (mV) & $u_2/u_1$: line near $2\omega_j$ over the main peak, both located by the same peak search\\\midrule
+\#7 & 1.6--20.5, per row & 1.950, 1.985, 1.990, 2.035, 1.980, 1.960, 1.975, 2.010, 2.000, 1.980, 1.975, 1.975, 1.995, 1.980, 1.975: mean 1.98\\
+    & 24.6--35.4 & line too weak (1.6--2.8\,$\sigma$)\\
+\#4 & groups of three rows & 1.889 (0.55--0.80), 1.891 (0.95--1.37), 1.895 (1.65--2.37), 1.925 (2.85, 4.10, 4.92)\\
+\#1 & groups of three rows & 1.968 (0.55--0.80), not significant (0.95--1.37), 2.005 (1.65--2.37), 1.970 (2.85, 4.10, 4.92)\\\bottomrule
+\end{tabular}
+\caption{\label{tab:off}Offset test $f_2-f_F=2(f_1-f_F)$. Heights per row or group: \#7 3--11\,$\sigma$, \#4 3--4.5\,$\sigma$, \#1 2--3\,$\sigma$.
+One bin is 0.035 in $u$ at $\omega_j=2$\,kHz, 0.007 at 10\,kHz.}
+\end{table}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Real and curved}: the line follows $2\omega_j$ over the whole resolved range (\#7 from 1.6 to $\approx20$\,mV), as the maps show
+(Figs.~\ref{fig:h7}--\ref{fig:h1}, left: cyan dashed), and it lands at $u\approx2$ in every row (middle panels).
+\item \textbf{Strong side only}: no counterpart at $-2\omega_j$ (\#7 at most 0.7\,$\sigma$ against 5.4) and no $\pm3\omega_j$.
+\item \textbf{Slightly below $2\omega_j$}: \#4 by 4--6\,\%, moving towards 2 with drive; \#7 by $\approx1$\,\%; \#1 within 2\,\%. Finite
+excursions predict this sign: larger orbits around the driven state rotate more slowly (orbit library: $\nu=6.74$ against
+$\omega_j=7.02$\,kHz for a medium orbit at 2.37\,mV), and the second harmonic is weighted towards large orbits, the main peak towards small ones.
+This is qualitative; the fits below are the quantitative test.
+\end{itemize}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{harmonics_7.png}\vspace{-6pt}
+\caption{\label{fig:h7}\#7: left, high-pass signal/noise against $x$ and drive (fixed lines masked, cyan: $\pm2\omega_j$ dashed, $\pm3\omega_j$
+dotted); middle, resolved rows against $u=x/\omega_j$; right, the stack.}
+\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{harmonics_4.png}\vspace{-6pt}
+\caption{\label{fig:h4}\#4, as Fig.~\ref{fig:h7}.}
+\end{figure}
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{harmonics_1.png}\vspace{-6pt}
+\caption{\label{fig:h1}\#1, as Fig.~\ref{fig:h7}.}
+\end{figure}
+
+\section*{Status of the model fits (\#1, preliminary)}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Stochastic Duffing with positive damping and thermal noise (handoff Eq.~4), $K_2=0$ (``D''), 2.37, 4.10, 5.91\,mV, fitted only in
+windows around $+\omega_j$, $-\omega_j$ and $+2\omega_j$ with a local linear baseline per window (Fig.~\ref{fig:dfit}). Positions and the outward
+shoulder of the strong sideband come out right; the peak heights do not (strong peak up to 2$\times$ too low, tone window 22--39\,\% too high at
+4.1--5.9\,mV): deviance 25 per bin (0.5 = noise). Best: $\delta=-0.08$, $K n_T=1.56$, $\Gamma/2\pi=0.24$\,kHz, coherent $n_s=1.1$--2.9
+(noise $n_T=1$).
+\item Whole-window fits fail more strongly: one noise level cannot give both the sharp sidebands and the broad thermal-like background
+(D2 driven ladder 32 per bin, undriven line alone 80 per bin).
+\end{itemize}
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{fit_DhighSB_rows.png}\vspace{-6pt}
+\caption{\label{fig:dfit}\#1, D fit in the sideband windows: data (black), model plus local baselines in the fitted windows (red),
+residuals (right, orange: $2\sigma$). Grey: masked fixed lines and tone window.}
+\end{figure}
+
+{\small\sloppy\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash finite\_exc}:
+\texttt{lines.py} (fixed lines, Fig.~\ref{fig:fixed}), \texttt{harmonics.py 1 4 7} (Figs.~\ref{fig:h7}--\ref{fig:h1}, Table~\ref{tab:stack},
+\texttt{out\_v1\textbackslash harmonics.json}), \texttt{harm\_offsets.py 1 4 7} (Table~\ref{tab:off}, \texttt{harm\_offsets.json}),
+\texttt{d2fit.py}, \texttt{d2model.py}, \texttt{d2plot.py} (Fig.~\ref{fig:dfit}, \texttt{fit\_DhighSB.json}).}
+\end{document}

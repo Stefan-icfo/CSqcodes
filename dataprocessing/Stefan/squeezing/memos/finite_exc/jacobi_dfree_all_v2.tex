@@ -1,0 +1,122 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_jacobi/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: every slice with the detuning per slice, and where the drive is bistable}\\[3pt]
+{\small 19 December 2026, v2. Corrects v1 on the role of the damping in the bistable range and on the side-peak heights, which are now
+measured as real peaks (v1 took the maximum over a window, which at the lowest drives was the broad line, not a peak). Companions:
+\texttt{jacobi\_dfree\_v2.pdf} (the fits to the seven slices), \texttt{delta\_free\_fit\_v2.pdf} (the stochastic fit with the detuning per
+slice), \texttt{stoch\_peakpar.pdf} (the stochastic model at the orbit fit's parameters)}\end{center}
+
+\section*{Where the drive is bistable}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The rule without damping.} In the frame rotating at the drive the mode moves on lines of constant quasienergy
+$h=k_1r^4/4-\delta r^2/2-ex$ ($b=x+iy$ in thermal units, $\delta$ = drive frequency minus $f_0$, $e=cV$). Its stationary points lie on the
+$x$ axis, where $k_1x^3-\delta x=e$. There are three of them (the large-amplitude state, a minimum of $h$; the small-amplitude state, a
+maximum; a saddle between them) when the drive is above the mode and weak enough:
+\[\delta>0\quad\text{and}\quad e<e_b=\tfrac23\,\delta\sqrt{\delta/(3k_1)},\qquad\text{i.e.}\quad \beta=k_1e^2/\delta^3<4/27 .\]
+$\beta$ is the scaled field of the RIFF PRL, Eq.~(11); their Fig.~1 is at $\beta=2/27$. In drive voltage: three stationary points below
+$V_b=2\delta^{3/2}/(3c\sqrt{3k_1})$; at a given drive, for $\delta>\delta_b(V)=(27k_1c^2V^2/4)^{1/3}$. With the drive below the mode
+($\delta\le0$) this hardening mode never has them. This separatrix structure of $h$ is what limits the orbit ensemble (below).
+\item \textbf{With damping} the mode itself has two steady states only for $e_\text{low}<e<e_b$. The damping raises $e_b$ by
+$\tfrac98(\gamma/\delta)^2$ (0.15\,\% at the v5 $\delta$, at most 0.9\,\% here), and it adds a lower bound: the large-amplitude state needs a
+drive that sustains it against the damping, $e_\text{low}\approx\gamma\sqrt{\delta/k_1}$, i.e.\ $V_\text{low}=23$--51\,$\mu$V here
+($\gamma=0.075$\,kHz). Below it the damped mode has a single steady state, although $h$ still has three stationary points.
+\item \textbf{The onset moves with the detuning}, as $\delta^{3/2}$. With $k_1=6.07$\,kHz, $c=1.23$\,kHz/mV (stochastic fits; the orbit fit with V
+populations gives the same within 1\,\%):
+\begin{center}\small\begin{tabular}{@{}lccccc@{}}\toprule
+$\delta$ (kHz) & 1.5 & 2.0 & 2.04 (v5) & 2.5 & 3.0\\
+three stationary points below (mV) & 0.23 & 0.36 & 0.37 & 0.50 & 0.66\\\bottomrule\end{tabular}\end{center}
+\item \textbf{For the data.} With each slice's own $\delta$ (stochastic fit, 0.8--4.2\,kHz below 0.66\,mV), $h$ has three stationary points at every
+slice up to 0.552\,mV and none from 0.662\,mV up (Fig.~\ref{fig:delta}, left). With the damping, the mode itself is bistable at the slices from
+52\,$\mu$V to 0.552\,mV; the 10--43\,$\mu$V slices lie below their $V_\text{low}$. With the common $\delta$ of v5 ($V_\text{low}=35\,\mu$V,
+$V_b=0.37$\,mV): three stationary points at every slice up to 0.32\,mV, bistable at the slices from 36\,$\mu$V to 0.32\,mV.
+\item \textbf{Below the noise.} Wherever there are two states, the barrier between them is smaller than the noise: the barrier of the
+large-amplitude state, $h(\text{saddle})-h(\text{state})$, is at most 0.40 times its local noise temperature $T_0=(2k_1x_0^2-\delta)/2$ (0.05--0.40
+over the damped-bistable slices, rising with drive overall, 0.40 at 0.552\,mV), that of the small-amplitude state at most 0.30 times its
+own. So, with these parameters, the noise carries the mode across the saddle and no two separate states are expected. The stochastic
+simulation contains all orbits; the orbit ensemble used here contains only the orbits around the large-amplitude state, so it applies only
+where $h$ has a single stationary point.
+\end{itemize}
+
+\section*{What the figures show}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{All 37 slices} (3.42\,mV excluded), whole spectrum and a zoom (Fig.~\ref{fig:all}, six pages). Red: the stochastic fit with $\delta$
+per slice (\texttt{delta\_free\_fit\_v2.pdf}), at every slice. Blue and green: the orbit ensemble with V populations, plain and with the
+side peaks weighted ten times (\texttt{jacobi\_dfree\_v2.pdf}). The figures are those of v1.
+\item \textbf{Orbit curves for the other slices}: the seven fitted slices keep their $\delta$; every other slice gets its own $\delta$, with the shared
+parameters and the gain fixed and $\delta$ below 0.99\,$\delta_b$; side-peak weights only where a side peak is tracked (orange, from
+0.32\,mV up). Where the best $\delta$ ends at that bound (within 3\,\%) or within 0.05\,kHz of the search limit ($-1$\,kHz), the orbit curve
+is left out (label ``at $\delta_b$'' or ``at limit $-1$'').
+\end{itemize}
+
+\section*{Result}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Slices with three stationary points (30\,$\mu$V--0.55\,mV, at the stochastic $\delta$).} The plain orbit fit can't follow: its $\delta$
+ends at the bound at every one of them (also at the fitted 0.552\,mV slice, as in \texttt{jacobi\_dfree\_v2}). The peak-weighted fit ends at the
+bound from 30\,$\mu$V to 0.128\,mV, but finds a $\delta$ with a single stationary point (0.3--1.4\,kHz) from 0.154\,mV up. The stochastic
+fit reaches 3.9--13.7 per bin on these slices.
+\item \textbf{Lowest-drive slices (10--25\,$\mu$V; the nominally undriven 30\,$\mu$V slice behaves like the driven ones in the orbit fits).} The
+stochastic $\delta$ there (0.8--1.3\,kHz) gives $h$ three stationary points. The plain orbit fit's best alternative is $\delta\approx-0.9$\,kHz, the
+drive below the mode: 14.7--17.7 per bin against 6.6--7.9, and it misses the steep edge of the line just above the tone. The peak-weighted
+fit ends at the search limit there, and also at 8.5\,mV.
+\item \textbf{From 0.55\,mV up}, plain orbits and stochastic fit agree in misfit (Fig.~\ref{fig:delta}, right): 8.8--18.1 and 8.5--17.6 per bin up to
+5.9\,mV, 39 and 44 at 7.1\,mV, 92 and 99 at 8.5\,mV. Their $\delta$ differ by up to 0.65\,kHz at single slices.
+\item \textbf{Side peaks.} A side peak here is the highest local maximum within 1\,kHz of the tracked position (untracked, below 0.32\,mV:
+0.8--2.5\,kHz from the tone; 3-bin mean over the unmasked bins) that drops by at least 5\,\% on both sides (data: at least 3\,$\sigma$ of the
+noise): within the next 1.5\,kHz away from the tone (the ``dip'' below), and towards the tone before the curve rises above it again. Its
+height is compared with the data's. The data have a side peak above the tone at every slice from 0.15\,mV (1.35--2.0\,kHz up to
+0.46\,mV) and, from 0.32\,mV, a smaller one below it. Height model/data, and in brackets the dip beyond the peak:
+\begin{center}\footnotesize\begin{tabular}{@{}llccc@{}}\toprule
+ & & 0.15--0.22\,mV & 0.27--0.46\,mV & 0.55--2.4\,mV\\\midrule
+strong & data (dip) & (19--31\,\%) & (44--56\,\%) & (60--76\,\%)\\
+ & stochastic, $\delta$ per slice & no peak & none to 0.38\,mV; 0.36 at 0.46 (7\,\%) & 0.32--0.52 (12--60\,\%)\\
+ & orbits V, plain & -- & -- & 0.35--0.51 (34--61\,\%)\\
+ & orbits V, side peaks $\times10$ & 0.84--0.89 (7--17\,\%) & 0.73--0.76 (21--41\,\%) & 0.74--0.94 (47--68\,\%)\\\midrule
+weak & data (dip) & no peak & (52--54\,\%), from 0.32\,mV & (50--59\,\%)\\
+ & stochastic, $\delta$ per slice & no peak & no peak & 0.54--0.68; none at 0.55--0.66\\
+ & orbits V, plain & -- & -- & 0.59--0.97\\
+ & orbits V, side peaks $\times10$ & no peak & 0.97--1.05 & 0.73--0.97\\\bottomrule\end{tabular}\end{center}
+Strong side at 1.15, 1.37 and 2.37\,mV left out: a masked fixed line lies within 0.25\,kHz of the peak. Plain orbits only where they apply,
+from 0.66\,mV (at 0.55\,mV their $\delta$ is at the bound); at 1.65\,mV their peak lies next to a masked line and is not counted.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item The stochastic fit has no strong side peak up to 0.38\,mV and no weak one up to 0.66\,mV (its $\delta$, 1.6--3.0\,kHz, gives $h$ three
+stationary points up to 0.55\,mV), and reaches only a third to a half of the strong side peak above.
+\item The peak-weighted orbit fit has a strong side peak at every slice from 0.15\,mV, at 0.73--0.94 of the data's height, but at 0.15--0.22\,mV
+it is small (dip 7--17\,\% against 19--31\,\%; at 0.15--0.19\,mV a small local maximum on a curve that rises again to the broad line) and
+0.2--0.4\,kHz closer to the tone than the data's (the data's top at 0.15\,mV is flat, so about $\pm0.3$\,kHz there). Its $\delta$ there is
+0.3--0.45\,kHz.
+\item Its price is the rest of the spectrum: too high at 3--10\,kHz and in the floor below the tone, too low beyond about 15\,kHz (17--63 per bin
+from 0.15 to 7.1\,mV, against 8--44 for the stochastic fit on the same slices).
+\end{itemize}
+\item \textbf{The stochastic model at the peak-weighted orbit parameters}: see \texttt{stoch\_peakpar.pdf}.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{jacobi_all_delta.png}\vspace{-6pt}
+\caption{\label{fig:delta}Left: detuning per slice; shaded, the region $\delta>\delta_b(V)$ where $h$ has three stationary points (dashed: stochastic
+parameters; dotted: the peak-weighted orbit fit; labelled ``bistable'' in the figure, the damping is not included); crosses, orbit slices whose
+best $\delta$ sits at the bound or the search limit (no curve drawn). Right: misfit per slice where each fit applies (per pair of 70.4-Hz bins;
+0.5 = noise only).}
+\end{figure}
+
+\begin{figure}[p]\centering\includegraphics[width=0.97\textwidth]{jacobi_all_p1.png}\vspace{-4pt}
+\caption{\label{fig:all}Every slice. Black: data minus measured background and floor; red: stochastic fit, $\delta$ per slice; blue: orbits V,
+$\delta$ per slice; green: the same with the side peaks weighted ten times. Model curves include their flat background. Bold: the seven
+fitted slices. Label: $\delta$ (kHz) and misfit per bin, red / blue / green; ``(bistable)'': $h$ has three stationary points at the stochastic
+slice's $\delta$ (without damping). Grey: masked; orange: tracked side-peak windows. Pages 2--6 follow.}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.97\textwidth]{jacobi_all_p2.png}\\[2pt]\small Fig.~\ref{fig:all}, page 2 of 6.\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.97\textwidth]{jacobi_all_p3.png}\\[2pt]\small Fig.~\ref{fig:all}, page 3 of 6.\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.97\textwidth]{jacobi_all_p4.png}\\[2pt]\small Fig.~\ref{fig:all}, page 4 of 6.\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.97\textwidth]{jacobi_all_p5.png}\\[2pt]\small Fig.~\ref{fig:all}, page 5 of 6.\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.97\textwidth]{jacobi_all_p6.png}\\[2pt]\small Fig.~\ref{fig:all}, page 6 of 6.\end{figure}
+
+{\small\textbf{Files}, in \texttt{dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash}:\\
+\texttt{jacobi\_dfree.py all V} and \texttt{all V\_peaks} $\rightarrow$ \texttt{out\_jacobi\textbackslash all\_JBd\_V.json},
+\texttt{all\_JBd\_V\_peaks.json};\\
+\texttt{jacobi\_dfree.py plot\_all} $\rightarrow$ \texttt{out\_jacobi\textbackslash jacobi\_all\_p1-6.png}, \texttt{jacobi\_all\_delta.png};\\
+side peaks: \texttt{stoch\_peakpar.py} (functions \texttt{sidepk}, \texttt{sidepeaks}); stochastic spectra: \texttt{out\_v1\textbackslash all\_TDflatd.json}}
+\end{document}

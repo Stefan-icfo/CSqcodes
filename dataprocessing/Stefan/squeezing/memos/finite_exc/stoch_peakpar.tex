@@ -1,0 +1,94 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_jacobi/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 side peaks: the stochastic model at the parameters of the peak-weighted orbit fit}\\[3pt]
+{\small 19 December 2026. Follows the side-peak result of \texttt{jacobi\_dfree\_all\_v2.pdf}}\end{center}
+
+\section*{Question}
+The orbit ensemble with the side peaks weighted ten times ($k_1=3.68$\,kHz, $c=1.52$\,kHz/mV, $\delta$ per slice, a single stationary point)
+has a strong side peak at every slice from 0.15\,mV, at 0.73--0.94 of the data's height up to 2.4\,mV (\texttt{jacobi\_dfree\_all\_v2.pdf})
+and 0.97--1.01 at 4.1--5.9\,mV (below). The stochastic fit ($k_1=6.07$\,kHz) has none up to 0.38\,mV and reaches 0.32--0.52 up to 2.4\,mV and
+0.70--0.78 at 4.1--5.9\,mV. Is that the orbit picture, or its parameters, and if the parameters: $k_1=Kn_T$, or only $\delta$?
+
+\section*{What was run}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The stochastic simulation} of all the stochastic fits (all trajectories kept, flat background per slice) on the 21 slices where the
+orbit fit applies (0.154--7.088\,mV), damping 0.075\,kHz, at two Kerr spreads: $k_1=3.68$\,kHz with $c=1.52$\,kHz/mV (the orbit fit) and
+$k_1=6.07$\,kHz with $c=1.23$\,kHz/mV (v5). $c\sqrt{k_1}$, the drive in Kerr units, agrees within 4\,\%. For both, $\delta$ of every slice is
+taken from the same grid ($-1$ to 4.4\,kHz in 0.3\,kHz, then $\pm0.2$ in 0.1) under the orbit fit's objective (side peaks weighted ten
+times where tracked, from 0.32\,mV; below, without a tracked peak, the plain objective), and the gain is profiled the same way on the
+seven fitted slices: 85.4 for $k_1=3.68$ and 109.0 for $k_1=6.07$\,kHz (v5: 92.6).
+\item \textbf{Damping}: the orbit fit's $\gamma$ (0.229\,kHz) is a line width, not a damping. At the orbit fit's $\delta$ the objective is lowest at
+0.075\,kHz (96.1k, against 101.7k at 0.15 and 123.9k at 0.229\,kHz). Re-scanning $\delta$, done only at 0.075\,kHz, lowers it to 75.0k: more
+than the difference to 0.15\,kHz (5.6k), not to 0.229\,kHz (27.8k). So the test does not decide between 0.075 and 0.15\,kHz (0.075\,kHz is the
+v5 value). That first run, with $\delta$ re-scanned locally from the orbit fit's values, agrees with the $k_1=3.68$ run below (74.8k).
+\item \textbf{Side peak} as in \texttt{jacobi\_dfree\_all\_v2}: the highest local maximum within 1\,kHz of the tracked position (untracked,
+below 0.32\,mV: 0.8--2.5\,kHz from the tone; 3-bin mean over the unmasked bins) that drops by at least 5\,\% on both sides (data: at least
+3\,$\sigma$ of the noise): within the next 1.5\,kHz away from the tone, and towards the tone before the curve rises above it again. Strong side
+at 1.15, 1.37, 2.37 and 2.85\,mV and weak side at 2.85\,mV left out: a masked line lies within 0.25\,kHz of the peak.
+\end{itemize}
+
+\section*{Result}
+Strong side peak, height model/data (``--'': no peak), the side-peak objective on the seven fitted slices, and the misfit per bin (per pair of 70.4-Hz bins; 0.5 = noise only; stochastic v5: $\delta$ from the unweighted fit):
+\begin{center}\footnotesize\begin{tabular}{@{}lccccc@{}}\toprule
+drive (mV) & data: dip & orbits, peaks & \multicolumn{2}{c}{stochastic, $\delta$ by side-peak objective} & stochastic v5\\\cmidrule{4-5}
+ & beyond peak & $\times10$ ($k_1$ 3.68) & $k_1$ 3.68 & $k_1$ 6.07 & ($k_1$ 6.07)\\\midrule
+0.15--0.22 & 19--31\,\% & 0.84--0.89 & -- & -- & --\\
+0.27--0.32 & 44--47\,\% & 0.73--0.74 & -- at 0.27; 0.66 at 0.32 & -- & --\\
+0.38--0.80 & 52--63\,\% & 0.74--0.82 & 0.65--0.70 & 0.36--0.40 (-- at 0.38) & 0.32--0.36 (-- at 0.38)\\
+0.95--2.0  & 66--76\,\% & 0.85--0.94 & 0.79--0.98 & 0.44--0.60 & 0.38--0.52\\
+4.1--5.9   & 82--83\,\% & 0.97--1.01 & 1.29--1.39 & 0.82--0.89 & 0.70--0.78\\
+7.1        & 72\,\%     & 1.51 & 2.18 & 1.42 & 1.23\\\midrule
+objective, 7 fitted & & 66.2k & 74.8k & 96.7k & \\
+misfit 0.15--0.32 & & 34--36 & 27--33 & 11--21 & 8--13\\
+misfit 0.38--2.85 & & 17--32 & 15--26 & 8--23 & 9--14\\
+misfit 4.1--5.9 & & 17--31 & 21--38 & 6--12 & 10--18\\\bottomrule\end{tabular}\end{center}
+Weak side peak (Fig.~\ref{fig:sum}, bottom left; in the data from 0.32\,mV): the orbits have it from 0.32\,mV (0.81--1.05 up to 0.8\,mV),
+the stochastic model only from 0.55\,mV with $k_1=3.68$ and from 0.66\,mV with $k_1=6.07$\,kHz (v5 from 0.8\,mV). From 0.55 to 2.4\,mV
+$k_1$ 3.68 gives 0.68--0.89, $k_1$ 6.07 0.50--0.86 and the orbits 0.73--0.97; at 4.1--5.9\,mV 1.02--1.05, 0.78--0.81 and 0.79--0.86.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{0.15--0.22\,mV: the orbit picture.} At the detuning the plain objective prefers there (at 0.154\,mV exactly the orbit fit's own,
+0.38\,kHz), the stochastic model has no side peak at either $k_1$: its spectrum rises smoothly from the tone to the broad line (local maxima
+with drops of at most 1.4\,\%). The orbit model has small ones (drops of 7--17\,\% against 19--31\,\% in the data, 0.2--0.4\,kHz closer to the
+tone). So at the lowest drives the orbit average makes a peak that the full simulation smears out, as in \texttt{jacobi\_populations\_v2},
+where the orbit average missed the rounding of the peaks.
+\item \textbf{0.27--0.80\,mV: onset.} With $k_1=3.68$\,kHz the stochastic peak appears gradually: a 4.9\,\% drop at 0.27\,mV (just below the cut),
+then 0.65--0.70 of the height from 0.32 to 0.80\,mV with drops growing from 10 to 47\,\%. It stays about 0.1 below the orbits (0.73--0.82,
+drops 21--55\,\%), so there part of the orbit model's advantage is still the orbit average.
+\item \textbf{0.38--2.0\,mV: $k_1$ sets the height.} With the same $\delta$ search and objective, $k_1=3.68$\,kHz gives 0.65--0.98 of the strong
+side peak, $k_1=6.07$\,kHz 0.36--0.60. v5 is lower (0.32--0.52) mostly through its smaller gain: its spectra at the gain 109.0 give the
+$k_1=6.07$ heights within 0.02. At $k_1=6.07$\,kHz the $\delta$ search lowers the side-peak objective only from 97.1k (v5 spectra at that gain) to
+96.7k, although most of it lies in the side-peak windows: no detuning raises the peaks.
+\item \textbf{With drive}: $k_1$ rescales the heights almost uniformly (by 1.6--1.8 between the two runs), and the rise of model/data with drive,
+a factor 2.1--2.2 from 0.46 to 5.9\,mV, is the same at both $k_1$ and in v5. So at this damping no single $k_1$ gives the side peaks at all
+drives ($k_1=3.68$\,kHz overshoots from 4.1\,mV, 6.07\,kHz is low below 2\,mV), but the trend with drive is not a $k_1$ effect. The orbit model,
+whose line width is three times the damping, has a much flatter trend (factor 1.3) and is right at 4.1--5.9\,mV (0.97--1.01); that points to the
+line width, i.e.\ the damping, rather than $k_1$. Not tested.
+\item \textbf{The rest of the spectrum} prefers $k_1=6.07$\,kHz: its plain misfit is lower or equal at every slice. On the side-peak objective
+the orbit fit stays best (66.2k against 74.8k and 96.7k).
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{stoch_peakpar_summary.png}\vspace{-6pt}
+\caption{\label{fig:sum}Top left: strong side-peak height, model/data (crosses near 0: no peak in that model); top right: dip beyond the strong
+peak (black: data); bottom left: weak side peak; bottom right: misfit per slice. Red: stochastic v5 ($k_1$ 6.07, $\delta$ from the unweighted
+fit); green: orbits, side peaks $\times10$ ($k_1$ 3.68); purple: stochastic, $k_1$ 3.68; brown: stochastic, $k_1$ 6.07 (both $\delta$ under the
+side-peak objective). Slices with the peak top masked left out. Off the scale: 7.1\,mV purple, strong 2.18 and weak 1.84.}
+\end{figure}
+
+\begin{figure}[p]\centering\includegraphics[width=0.97\textwidth]{stoch_peakpar_p1.png}\vspace{-4pt}
+\caption{\label{fig:all}The 21 slices. Black: data minus measured background and floor; colours as in Fig.~\ref{fig:sum}. Label: $\delta$
+(kHz) and misfit per bin, red / green / purple / brown. Orange: tracked side-peak windows; grey: masked. Pages 2 and 3 follow.}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.97\textwidth]{stoch_peakpar_p2.png}\\[2pt]\small Fig.~\ref{fig:all}, page 2 of 3.\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.97\textwidth]{stoch_peakpar_p3.png}\\[2pt]\small Fig.~\ref{fig:all}, page 3 of 3.\end{figure}
+
+{\small\textbf{Files}, in \texttt{dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash}:\\
+\texttt{stoch\_peakpar.py run} $\rightarrow$ \texttt{out\_jacobi\textbackslash stoch\_peakpar.json} (damping scan and the first run; log
+\texttt{stoch\_peakpar\_run.log});\\
+\texttt{stoch\_peakpar.py ctrl} $\rightarrow$ \texttt{out\_jacobi\textbackslash stoch\_peakpar\_ctrl.json} (the two $k_1$; log \texttt{stoch\_peakpar\_ctrl.log});\\
+\texttt{stoch\_peakpar.py table}, \texttt{plot} $\rightarrow$ \texttt{out\_jacobi\textbackslash stoch\_peakpar\_p1-3.png}, \texttt{stoch\_peakpar\_summary.png}}
+\end{document}

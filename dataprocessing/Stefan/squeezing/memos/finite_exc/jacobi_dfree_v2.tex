@@ -1,0 +1,93 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_jacobi/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sidebands: orbit-ensemble fits with the detuning free per slice, plain and with the side peaks weighted}\\[3pt]
+{\small 19 December 2026, v2: corrections from an independent check; all four fits rerun with one bifurcation margin in every step and a
+stricter convergence test (v1: \texttt{jacobi\_dfree.pdf}). Companions: \texttt{jacobi\_fit\_v2.pdf}, the orbit ensemble with one detuning;
+\texttt{delta\_free\_fit\_v2.pdf}, the stochastic fit with the detuning per slice; \texttt{jacobi\_populations\_v2.pdf}, the occupation laws B and V}\end{center}
+
+\section*{What was fitted}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Model as in \texttt{jacobi\_fit\_v2.pdf}}: thermal ensemble of the exact (Jacobi) orbits, every line a Lorentzian of half
+width $|\ell|\gamma$, one constant background per slice, masks, tone-power constraint, Whittle likelihood, the seven slices 0.55--5.91\,mV.
+\item \textbf{New: the detuning $\delta$ free per slice}, so the mode may drift between slices as in the stochastic fit of
+\texttt{delta\_free\_fit\_v2.pdf}; $k_1$, $\gamma$, $c$ and the gain shared. Every slice is kept below 0.99 of its bifurcation detuning
+$\delta_b$ (monostable) in every step of the search.
+\item \textbf{Orbit populations}: B (Dykman's local $T_0$ through the well, as in the fit you looked at) and V (the flux-balance law that the
+simulated populations follow, \texttt{jacobi\_populations\_v2.pdf}).
+\item \textbf{Two objectives}: plain; and with the side peaks emphasised: pairs of bins within $\pm1$\,kHz of the strong and the weak side
+peak (positions tracked in the data, orange in the figures, about 10\% of the bins) count ten times in the Whittle sum, so the long tail
+counts correspondingly less.
+\item \textbf{Search}: alternating between the $\delta$ of each slice (grid $\pm1.5$\,kHz plus refinement, accepted only if better) and a
+Nelder--Mead step on $k_1$, $\gamma$, $c$ and a common shift of all $\delta$ (the slices drift together), gain profiled; 4000 orbits in the
+search, 8000 in the final evaluation (they agree to 0.1\%, and with 16\,000). Stopped after two quiet rounds in a row (deviance change
+below 2, all $\delta$ changes below 0.005\,kHz) or after 15 rounds.
+\end{itemize}
+
+\section*{Result}
+\begin{table}[h!]\centering\small
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+fit & $k_1$ & $\gamma$ & $c$ & $A_T$ & $\delta$ per slice & \multicolumn{3}{c}{misfit per bin: all / peak bins / rest}\\
+ & (kHz) & (kHz) & (kHz/mV) & (k\,fW) & (kHz) & all & peaks & rest\\\midrule
+stochastic, common $\delta$ (v5) & 6.07 & 0.075 & 1.23 & 93 & 2.04 & 12.5 & 52 & 8.2\\
+stochastic, $\delta$ per slice & 6.07 & 0.075 & 1.23 & 93 & 1.64--2.94 & 12.4 & 51 & 8.2\\
+orbits B, common $\delta$ & 12.07 & 0.32 & 0.91 & 127 & 2.73 & 20.9 & 83 & 14.2\\\midrule
+orbits B, $\delta$ per slice & 12.19 & 0.31 & 0.91 & 126 & 2.53--3.47 & 20.7 & 82 & 14.0\\
+orbits B, $\delta$ per slice, peaks $\times10$ & 4.87 & 0.22 & 1.33 & 113 & 0.28--0.91 & 35.3 & 12.4 & 37.8\\
+orbits V, $\delta$ per slice & 6.06 & 0.25 & 1.24 & 93 & 1.44--2.93 & 12.6 & 55 & 8.1\\
+orbits V, $\delta$ per slice, peaks $\times10$ & 3.68 & 0.23 & 1.52 & 94 & 0.12--1.01 & 24.1 & 11.7 & 25.5\\\bottomrule
+\end{tabular}\vspace{-4pt}
+\caption{\label{tab:fits}All fits to the same seven slices. Misfit: unweighted Whittle deviance per pair of 70.4-Hz bins (0.5 = noise
+only), over all bins, the peak bins ($\pm1$\,kHz around the two side peaks) and the rest. The stochastic fit with $\delta$ per slice
+kept the shared parameters of v5 (\texttt{delta\_free\_fit\_v2.pdf}).}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{With V populations and $\delta$ per slice the orbit ensemble is as good as the stochastic fits} (12.6 against 12.5 and 12.4
+per bin), and it lands on the same parameters: $k_1$ 6.06 against 6.07, $c$ 1.24 against 1.23, gain 93 against 93, and a similar $\delta$
+per slice (Fig.~\ref{fig:delta}). Only $\gamma$ differs (0.25 here, an effective line width; the stochastic damping is 0.075). The gain over
+the B fits (20.7) comes from the populations; whether V needs the $\delta$ freedom was not tested (for B it gains 0.2 per bin).
+\item \textbf{Your observation holds for the weak side peak at low drive}: at 0.55--0.8\,mV the orbit fits reach 79--105\% of its height, the
+stochastic fits 58--92\%; above 1.6\,mV the plain orbit fits are no better (48--65\% against 57--76\%). \textbf{The strong side peak} at
+0.55--1.6\,mV is far too low in all plain fits, stochastic or orbit: 24--46\% of its height (misfit in the two peak windows 46--97 per bin
+at these drives).
+\item \textbf{With the side peaks emphasised} both orbit fits come much closer to both side peaks (peak windows 12.4 and 11.7 per bin, against
+82 and 55 without). The strong peak reaches 74--80\% of its height at 0.55--0.8\,mV, 85--91\% at 1.1--2.4\,mV and the full height from
+4.1\,mV; the weak peak 77--105\%. The price is the rest of the spectrum (37.8 and 25.5 per bin against 14.0 and 8.1): both fits lie above the
+data on the weak side (B by 20--70\%, V by 10--45\%) and beyond the strong peak out to about 8--14\,kHz, and 20--45\% below it further
+out; V stays closer except at 5.9\,mV. To get there both fits move close to resonance ($\delta$ 0.1--1.0\,kHz), with a smaller $k_1$
+(4.9 and 3.7) and a larger $c$ (1.33 and 1.52); the tone power improves (model over data 0.43--1.05 and 0.47--1.26, against 0.20--0.33 and
+0.35--0.66).
+\item \textbf{So the side peaks and the tail pull the parameters apart}: with one set of $k_1$, $\gamma$, $c$ for the ladder (and $\delta$ per
+slice), the orbit ensemble gets either the sharp side peaks (near resonance, small $k_1$) or the broad tail (larger $\delta$ and $k_1$), not
+both. The same tension is visible in the stochastic fit, whose strong peak is also too low at low drive.
+\item \textbf{Caveats}: in both plain orbit fits the lowest drive ends at the 0.99\,$\delta_b$ margin (for B also the second lowest). B
+genuinely prefers the bifurcation there; for V a finer orbit grid puts the optimum just below the bound, and the margin changes the misfit
+by less than 0.1\%. Near the bound the orbit ensemble needs many orbits: in v1 the margin was applied in only one of the two search steps,
+and the V fit was steered onto the bound by the 4000-orbit quadrature (search value 1.5\% low, 7\% for the 0.552-mV slice); that fit is
+superseded. The peak-weighted fits converged (two quiet rounds); the plain fits stopped after 15 rounds, with the deviance changing by less
+than 2 per round and single $\delta$ values by up to 0.03\,kHz. The weight 10 and the $\pm1$\,kHz windows are a choice; a different
+weighting would land elsewhere along the same trade-off.
+\end{itemize}
+
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{jacobi_dfree_V.png}\vspace{-6pt}
+\caption{\label{fig:V}V populations. Left: whole spectrum; right: zoom on the side peaks. Black: data minus measured background and floor;
+red: stochastic fit v5 (common $\delta$); blue: orbits, $\delta$ per slice; green: the same with the side peaks weighted ten times (orange:
+the $\pm1$\,kHz peak windows). All model curves include their flat background. Text: $\delta$ and misfits for blue / green.}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{jacobi_dfree_B.png}\vspace{-6pt}
+\caption{\label{fig:B}As Fig.~\ref{fig:V}, with B populations.}
+\end{figure}
+\begin{figure}[h!]\centering\includegraphics[width=0.7\textwidth]{jacobi_dfree_delta.png}\vspace{-6pt}
+\caption{\label{fig:delta}Fitted detuning per slice; red crosses: at the 0.99\,$\delta_b$ margin.}
+\end{figure}
+
+{\small\textbf{Files} in \texttt{C:\textbackslash Users\textbackslash sforstner\textbackslash csqcodes\textbackslash dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash}:\\
+\texttt{jacobi\_dfree.py fit B|V [peaks] [start=...]}, \texttt{jacobi\_dfree.py plot} $\rightarrow$ \texttt{out\_jacobi\textbackslash}:\\\hspace*{1em}
+\texttt{fit\_JBd\_B.json}, \texttt{fit\_JBd\_B\_peaks.json}, \texttt{fit\_JBd\_V.json}, \texttt{fit\_JBd\_V\_peaks.json}\\\hspace*{1em}
+(logs \texttt{*\_guard.log}; earlier stages \texttt{*\_r5.json}, \texttt{*\_r17.json}, \texttt{*\_prev.json}),\\\hspace*{1em}
+\texttt{jacobi\_dfree\_B.png}, \texttt{jacobi\_dfree\_V.png}, \texttt{jacobi\_dfree\_delta.png}}
+\end{document}

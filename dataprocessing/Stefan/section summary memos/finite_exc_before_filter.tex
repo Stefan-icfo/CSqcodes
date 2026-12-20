@@ -1,0 +1,86 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}\sloppy
+\begin{center}{\Large \#1 finite-excursion and side-peak fits: restore point before the readout-filter correction}\\[3pt]
+{\small 20 December 2026. Everything below is the state to return to if the change of the background treatment goes wrong.}\end{center}
+
+\section*{How to return}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Code, outputs and memos}: git commit \texttt{ad8298f} on branch \texttt{analysis\_2026} (pushed; local tag
+\texttt{before-filter-shape}). To restore the fitting code and its outputs:\\
+{\footnotesize\texttt{git checkout ad8298f -- dataprocessing/Stefan/squeezing/finite\_exc dataprocessing/simulations}}\\
+The data cache \texttt{finite\_exc\textbackslash out\_v1\textbackslash cache\_1.npz} is built from the database and does not depend on
+the background treatment.
+\item \textbf{Rules for the change}, so that this point stays reachable: the filter correction is added as an option that is off by default (the
+current method stays the default); its outputs go to a new folder (\texttt{finite\_exc\textbackslash out\_filter}) and its memos are new files;
+nothing in \texttt{out\_v1}, \texttt{out\_jacobi} or the memos listed below is overwritten.
+\end{itemize}
+
+\section*{The current background method}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Data} (\texttt{fe\_data.py}): $P$ = PSD of the 1D slice runs 951--1025 (odd ids, CD12\_B5\_F4v2.db) in fW/Hz on 70.4-Hz bins,
+$x=f-f_F$ in kHz with $f_F=137.977$\,MHz; bursts (even ids) give the number of averages $M$ per bin.
+\item \textbf{Background} $N$: background run 1187, the same for every slice (probe moved from 136.727 to 136.55\,MHz, so the drive and probe
+mix outside the readout band). \textbf{floor}: median of $P-N$ at $90<|x|<110$\,kHz, 0.017--0.021\,fW/Hz.
+\item \textbf{Model} (\texttt{d2fit.py}, \texttt{mu\_of}): $\mu(x)=N(x)+\text{floor}+A_T\,S(x)+b(x)$, with $S$ the model spectrum (stochastic
+simulation, \texttt{thermal\_duffing\_fit.py}, or orbit ensemble, \texttt{jacobi\_fit.py}, \texttt{jacobi\_dfree.py}) on the data bins, $A_T$ the
+gain, and $b$ either one constant per slice (``flat'', v5 and later) or five Gaussians 11\,kHz apart (``smooth'', v4/v6), fitted by weighted
+least squares. Whittle deviance on pairs of bins with variance $P^2/M+N^2/M_N$; tone window $|x|<0.7$\,kHz only as a total-power
+constraint (3\,\%); fixed lines masked (\texttt{fixed\_lines\_1.json} and 17.12\,kHz); window $-15<x<30$\,kHz.
+\item \textbf{The assumption}: the readout gain is flat across the window, i.e.\ the mechanical signal $A_TS$ and $b$ are added to $N$ without the
+readout filter shape.
+\item \textbf{Same background elsewhere}: the sideband analyses in \texttt{sideband\_dk} (windowed $R$, $\theta$, $K$: \texttt{sb\_win.py},
+\texttt{sb1\_tail.py}, \texttt{slice\_shapes.py}, \texttt{burst\_view.py}, \texttt{rep\_ladder.py}) and \texttt{finite\_exc\textbackslash stageA.py},
+\texttt{theta\_model.py} subtract the same background run and make the same assumption.
+\end{itemize}
+
+\section*{Baseline results with this method}
+Misfit per bin as quoted in the memos (Whittle deviance per pair of 70.4-Hz bins on the seven fitted slices 0.55--5.91\,mV; 0.5 = noise
+only). Memos in \texttt{squeezing\textbackslash memos\textbackslash finite\_exc}, outputs in \texttt{finite\_exc\textbackslash out\_v1} or
+\texttt{out\_jacobi}.
+\begin{center}\scriptsize\begin{tabular}{@{}lllcl@{}}\toprule
+fit & background & parameters (kHz; $c$ in kHz/mV) & misfit & memo; output\\\midrule
+stochastic, smooth bg & 5 Gaussians & $\delta$ 1.13, $k_1$ 3.60, $\gamma$ 0.113, $c$ 1.56 & 5.9 & \texttt{curved\_2wj\_lines\_v6}; \texttt{fit\_TD\_bg7}\\
+\textbf{stochastic v5 (baseline)} & flat & $\delta$ 2.04, $k_1$ 6.07, $\gamma$ 0.075, $c$ 1.23, $A_T$ 92.6 & 12.5 & \texttt{curved\_2wj\_lines\_v5}; \texttt{fit\_TDflat7}\\
+stochastic, $\delta$ per slice & flat & v5 shared, $\delta$ 1.6--2.9 & 12.4 & \texttt{delta\_free\_fit\_v2}; \texttt{fit/all\_TDflatd}\\
+stochastic, noise $\propto V^p$ & flat & $p$ 0.13 & 11.4 & \texttt{noise\_level\_flat\_fit\_v2}; \texttt{fit\_TDnflat7}\\
+stochastic, $K_2$ free & flat & $K_2$ 0.005 ($\approx0$) & 12.5 & \texttt{K2\_flat\_fit}; \texttt{fit\_TD2flat7}\\
+orbits V, $\delta$ per slice & flat & $k_1$ 6.06, line width 0.25, $c$ 1.24 & 12.7 & \texttt{jacobi\_dfree\_v2}; \texttt{fit\_JBd\_V}\\
+orbits V, side peaks $\times10$ & flat & $k_1$ 3.68, line width 0.23, $c$ 1.52 & 24.0 & \texttt{jacobi\_dfree\_v2}; \texttt{fit\_JBd\_V\_peaks}\\
+orbits B / B $\times10$ & flat & $k_1$ 12.1 / 4.9 & 20.7 / 35.2 & \texttt{jacobi\_dfree\_v2}; \texttt{fit\_JBd\_B(\_peaks)}\\\bottomrule\end{tabular}\end{center}
+Further results on the same footing: all 37 slices and the bistable range (\texttt{jacobi\_dfree\_all\_v2}), the side peaks and the $k_1$ control
+(\texttt{stoch\_peakpar}), the orbit populations (\texttt{jacobi\_populations\_v2}), the Jacobi fit and the RIFF supplement check
+(\texttt{jacobi\_fit\_v2}), the 50-Hz drive modulation (\texttt{extra\_drive\_50Hz}), and the smooth-background fits (\texttt{K2\_fit},
+\texttt{noise\_level\_fit}, \texttt{curved\_2wj\_lines} to \texttt{\_v4}). Standing decisions: v5 is the baseline; flat background only;
+3.42\,mV excluded; delivered memo versions are never edited.
+
+\section*{Why the background treatment changes}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The readout}: probe 136.727\,MHz and drive 137.977\,MHz mix to 1.25\,MHz in the sensor; that signal passes the RLC tank at 1.25\,MHz
+(90\,kHz bandwidth, Fig.~1d of arXiv:2607.28313) and is demodulated at 1.25\,MHz by demodulator 3 (3rd-order filter, time constant 1.623\,$\mu$s,
+i.e.\ 50\,kHz bandwidth; 219.7\,kHz rate, hence the $\pm110$\,kHz grid). Signal and noise pass both filters.
+\item \textbf{The background run is not flat} (Fig.~\ref{fig:bg}): its smoothed shape $h$, normalised at the tone, is
+\begin{center}\footnotesize\begin{tabular}{@{}lcccccccccccccc@{}}\toprule
+$x$ (kHz) & $-90$ & $-60$ & $-40$ & $-30$ & $-20$ & $-15$ & $-8$ & 0 & 10 & 20 & 30 & 40 & 60 & 90\\
+$h$ & 0.04 & 0.20 & 0.51 & 0.73 & 0.91 & 0.99 & 1.02 & 1.00 & 0.85 & 0.68 & 0.50 & 0.34 & 0.14 & 0.04\\\bottomrule\end{tabular}\end{center}
+so across the fit window the readout gain falls by a factor 2 towards the strong side, asymmetrically about the tone.
+\item \textbf{The excess over the background, divided by $h$}, is 0.2--0.4\,fW/Hz from $-60$ to $-90$\,kHz, and on the strong side about twice the raw
+excess at +30\,kHz, still 1.4--1.6\,fW/Hz at +90\,kHz (Fig.~\ref{fig:bg}, right).
+\item \textbf{First look}: with the v5 parameters and the signal and flat background multiplied by $h$ (gain re-profiled, 92.4 $\to$ 118.3, no refit),
+the misfit per slice rises from 3.9--17.7 to 20.7--42.1 up to 5.9\,mV. The fits were made without the filter, so they have to be redone.
+\item \textbf{Expected consequence for the sideband ratios}: the strong sideband at $+\omega_j$ is read with $h(+\omega_j)/h(-\omega_j)$ times the gain of
+the weak one, 0.97, 0.94, 0.90, 0.87 and 0.83 at $\omega_j$ = 2, 4, 6, 8 and 11\,kHz, so the measured $R$, and $\theta$ and $K$ derived from it, are
+biased; to be checked.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{finite_exc_before_filter_bg.png}\vspace{-6pt}
+\caption{\label{fig:bg}Left: background run 1187 and its smoothed shape $h$ (red, right axis); shaded: the fit window. Right: excess over the
+background for the 10-$\mu$V and 5.9-mV slices, raw (dashed) and divided by $h$ (solid); 41-bin running medians.}
+\end{figure}
+
+{\small\textbf{Scripts of this check} (scratch, not in the repository): the background shape, the excess divided by $h$ and the first-look
+re-evaluation were computed with \texttt{fe\_data.data}, a 41-bin running median of $N$, and \texttt{d2fit.mu\_of} with $S$ and $b$ multiplied by $h$.}
+\end{document}

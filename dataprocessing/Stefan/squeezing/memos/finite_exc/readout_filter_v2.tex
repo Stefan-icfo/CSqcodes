@@ -1,0 +1,63 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_filter/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}\sloppy
+\begin{center}{\Large \#1 readout filter: the background run, the measured tank and the lock-in}\\[3pt]
+{\small 20 December 2026, v2. New in v2: the tank response measured directly (v43 run 1537, the curve of the paper's Fig.~1d), and the
+background refitted with it. Restore point before any change of the fits: \texttt{section summary memos\textbackslash finite\_exc\_before\_filter.pdf}}\end{center}
+
+\section*{Readout chain}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The drive (137.977\,MHz) and the probe (136.727\,MHz) mix in the sensor to 1.25\,MHz $+\,x$ for every slice. That current flows into the
+parallel RLC tank and is demodulated at 1.25\,MHz by demodulator 3 (run snapshot: 3rd-order low-pass, 50\,kHz bandwidth as stored in
+\texttt{filter\_bw}; rate 219.7\,kHz, so the $\pm$rate images alias into the $\pm110$\,kHz grid). The filters are in series, so their power
+transfer functions multiply:
+\[N(x)=\sum_{k=-1,0,1}\big[A\,L(1.25\,\text{MHz}+x_k)+B\big]\,|H(x_k)|^2+c,\]
+\[L(f)=\frac{1}{1+Q^2(f/f_0-f_0/f)^2},\qquad |H(x)|^2=\big(1+(2\pi x\tau)^2\big)^{-n},\]
+$x_k=x+kF_s$; $A$: noise through the tank, $B$: noise past it, $c$: floor. The signal sees $L\,|H|^2$.
+\item \textbf{The tank, measured}: the paper's Fig.~1d is v43 run 1537 (4 Dec 2025; Zurich sweeper on the probe oscillator, demodulator 0; sensor on a
+Coulomb peak, $G\approx16\,\mu$S; identified by digitising the figure). Fit over 1.0--1.5\,MHz, with a 5\,\% coherent crosstalk term:
+$f_0=1.2392$\,MHz, FWHM of $|Z|^2$ = 90.0\,kHz ($Q$ 13.8); without the crosstalk term 1.2444\,MHz and 91.5\,kHz; peak at 1.2406\,MHz. The
+paper's ``1.25\,MHz, 90\,kHz'' is this, rounded. No such sweep exists from July to November 2025, so none from the time of \#1 (August).
+\end{itemize}
+
+\section*{Fits to the background run 1187}
+\begin{center}\scriptsize\begin{tabular}{@{}lllccc@{}}\toprule
+tank (MHz, kHz) & & lock-in & past the tank & rms & signal transfer /\\
+ & & & (tone / +30\,kHz) & & background shape\\\midrule
+free & 1.2402, 88 & order 3, 50\,kHz (snapshot) & 0 / 0 & 7.4\,\% & 0.90--1.02\\
+free & 1.2390, 98 & order 8, 50\,kHz & 2 / 4\,\% & 2.1\,\% & 0.97--1.02\\
+\textbf{measured} & \textbf{1.2392, 90} & \textbf{order 8, fitted 50.4\,kHz} & \textbf{6 / 10\,\%} & \textbf{2.6\,\%} & \textbf{0.91--1.02}\\
+measured & 1.2392, 90 & order 3, fitted 48.6\,kHz & 0 / 0 & 6.9\,\% & 0.89--1.02\\
+rounded & 1.25, 90 & order 3--8, 50\,kHz & up to 8 / 11\,\% & 16--18\,\% & 0.85--1.11\\\bottomrule\end{tabular}\end{center}
+(Last column: the range over the fit window, $-15$ to +30\,kHz.)
+With the tank at 1.25\,MHz, neither a sloped noise source nor a correlated amplifier-noise term ($\propto\text{Im}\,Z$, which makes a
+Fano-like tilt) brings the residual below 7\,\%.
+
+\section*{Result}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The asymmetry of the background is the tank}: at 1.2392\,MHz it sits 10.8\,kHz below the 1.25\,MHz demodulation frequency. The background
+of \#1 (August) gives the same centre as the sweep (December): the tank does not move.
+\item \textbf{The lock-in bandwidth follows independently}: with the measured tank fixed, the fit returns 50.4\,kHz (48.6--50.5\,kHz for orders 3--8), the
+stored value. The filter acts steeper than the recorded 3rd order (residual 6.9\,\% at order 3, 2.6\,\% at order 8).
+\item \textbf{The background is slightly broader than tank $\times$ lock-in}: either 6--10\,\% of the noise passes outside the tank, or the tank was wider
+in August (98--99\,kHz; each $\mu$S of sensor conductance adds about 0.65\,kHz with $C_p$ = 246\,pF, so about 13\,$\mu$S more than in the
+sweep). This leaves two estimates of the signal's transfer function: the background shape, or the measured tank $\times$ lock-in. They agree to
+within 2\,\% from $-15$ to +10\,kHz and part towards the strong side: 0.97 at +15, 0.96 at +20, 0.94 at +25, 0.91 at +30\,kHz (Fig.~\ref{fig:tank}).
+\item \textbf{For the correction}: the readout gain at +30\,kHz is half of that at the tone (0.46--0.50 depending on the estimate), so dividing by it
+changes the strong side by up to a factor 2; the choice between the two estimates matters by at most 9\,\%, at the edge of the fit window.
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{tank_sweep.png}\vspace{-6pt}
+\caption{\label{fig:tank}Left: the measured tank response (v43 run 1537) and its fit; dotted: the 1.25\,MHz demodulation frequency. Middle: the
+two estimates of the signal's transfer function, normalised at the tone. Right: their ratio; shaded: the fit window.}
+\end{figure}
+
+{\small\textbf{Files}, in \texttt{dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash}:
+\texttt{tank\_sweep.py} $\rightarrow$ \texttt{out\_filter\textbackslash tank\_sweep.json, .png} (both transfer functions on the data grid);
+\texttt{readout\_filter.py [order=8] [tc]} $\rightarrow$ \texttt{out\_filter\textbackslash readout\_filter\_o<order>[\_tcfree].json, .png} (tank free).
+Database search: scratch, \texttt{rlcsearch}.}
+\end{document}

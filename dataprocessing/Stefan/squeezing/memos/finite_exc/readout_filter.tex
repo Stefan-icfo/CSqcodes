@@ -1,0 +1,56 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_filter/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}\sloppy
+\begin{center}{\Large \#1 readout filter: a model of the background run (RLC tank and lock-in)}\\[3pt]
+{\small 20 December 2026. Restore point before any change of the fits: \texttt{section summary memos\textbackslash finite\_exc\_before\_filter.pdf}}\end{center}
+
+\section*{Readout chain}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The drive (137.977\,MHz) and the probe (136.727\,MHz) mix in the sensor to 1.25\,MHz $+\,x$. That current flows into the parallel RLC tank
+(arXiv:2607.28313: $L$ 66\,$\mu$H, $R$ 10\,k$\Omega$, $C_p$ 246\,pF, $f_\text{RLC}$ = 1.25\,MHz, bandwidth 90\,kHz) and is demodulated at 1.25\,MHz by
+demodulator 3 (run snapshot: 3rd-order low-pass, time constant 1.623\,$\mu$s, i.e.\ 50\,kHz bandwidth as stored in \texttt{filter\_bw}; rate
+219.7\,kHz, so the $\pm$rate images alias into the $\pm110$\,kHz grid).
+\item The two filters are in series, so their power transfer functions multiply (the convolution is the time-domain picture):
+\[N(x)=\sum_{k=-1,0,1}\big[A\,L(1.25\,\text{MHz}+x_k)+B\big]\,|H(x_k)|^2+c,\qquad x_k=x+kF_s,\]
+\[L(f)=\frac{|Z|^2}{R^2}=\frac{1}{1+Q^2(f/f_R-f_R/f)^2},\quad Q=\frac{f_R}{\Delta f},\qquad |H(x)|^2=\big(1+(2\pi x\,\tau)^2\big)^{-n}.\]
+$A$: noise that passes the tank (current noise into $Z$), $B$: noise added after it (amplifier voltage noise), $c$: a white floor after the
+filter. The signal sees $L\,|H|^2$; its transfer function, normalised at the tone, is $h_\text{sig}$. Fit of $\log N$ over all bins.
+\end{itemize}
+
+\section*{Fits to the background run 1187}
+\begin{center}\scriptsize\begin{tabular}{@{}lccccc@{}}\toprule
+lock-in filter & RLC centre & RLC width & bypassing the tank ($B$) & rms & $h_\text{sig}/h_\text{emp}$\\
+ & (MHz) & (kHz) & (at the tone / +30\,kHz) & residual & (fit window)\\\midrule
+order 3, 1.623\,$\mu$s (snapshot) & 1.2402 & 88 & 0 / 0 & 7.4\,\% & 0.90--1.02\\
+order 5, 50\,kHz & 1.2395 & 99 & 0 / 0 & 2.7\,\% & 0.98--1.02\\
+\textbf{order 8, 50\,kHz (adopted)} & \textbf{1.2390} & \textbf{98} & \textbf{2\,\% / 4\,\%} & \textbf{2.1\,\%} & \textbf{0.97--1.02}\\
+order 5 or 8, 50\,kHz; RLC fixed (paper) & -- & -- & 4--8\,\% / 5--11\,\% & 16--17\,\% & 0.85--1.11\\
+order 8, bandwidth free (42\,kHz) & 1.2305 & 103 & 30\,\% / 41\,\% & 1.3\,\% & 0.84--1.05\\\bottomrule\end{tabular}\end{center}
+($h_\text{emp}$: the background run, 41-bin running median, normalised at the tone; it is what the restore-point memo calls $h$.)
+
+\section*{Result}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The asymmetry is the tank}: its resonance sits 10--11\,kHz below the 1.25\,MHz demodulation frequency (1.239--1.240\,MHz), with a width
+of 98--99\,kHz (paper: 90\,kHz). With the nominal 1.25\,MHz the model misses by 16--17\,\%.
+\item \textbf{The lock-in acts steeper than the recorded 3rd order}: with 3rd order the residual is $\pm$7--10\,\%, W-shaped about the demodulation
+frequency; order 5--8 at the stored 50\,kHz bandwidth leaves 2--3\,\%. The measurement script that set the filter is not in \texttt{dataprocessing}.
+\item \textbf{Almost all of the background passes the tank} (at most 4\,\% bypasses it at the stored bandwidth). A 30\,\% bypass fits slightly better
+only if the lock-in bandwidth shrinks to 42\,kHz, which contradicts the stored 50\,kHz.
+\item \textbf{So the background's shape is the signal's transfer function}, to within $\pm$3\,\% in the fit window: dividing the data by it and then
+subtracting a flat background is justified. The measured shape ($h_\text{emp}$) and the model ($h_\text{sig}$, order 8) agree to 0.97--1.02 in the
+window; the model is smooth and extends to $\pm110$\,kHz. At +30\,kHz the signal is read with half the gain it has at the tone (0.49--0.50).
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{readout_filter_o8.png}\vspace{-6pt}
+\caption{Adopted model (order 8, 50\,kHz). Left: background run, model and its parts; middle: data/model; right: the signal transfer function
+$h_\text{sig}$ (red, dashed) and the measured shape $h_\text{emp}$ (black); shaded: the fit window.}
+\end{figure}
+
+{\small\textbf{Files}, in \texttt{dataprocessing\textbackslash Stefan\textbackslash squeezing\textbackslash finite\_exc\textbackslash}:
+\texttt{readout\_filter.py [order=8] [tc]} $\rightarrow$ \texttt{out\_filter\textbackslash readout\_filter\_o<order>[\_tcfree].json, .png} (the JSON holds
+$h_\text{sig}$ and $h_\text{emp}$ on the data grid); runs with order 3, 3 + free time constant, 5, 8 and 8 + free time constant are stored.}
+\end{document}

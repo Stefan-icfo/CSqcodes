@@ -9,16 +9,16 @@ z_0: Lorentzian of HWHM 2 gamma at the drive.
 usage: python jacobi_fit.py check | validate | fit | eval | plot      (outputs in out_jacobi/; inputs from out_v1/)"""
 import os, sys, json, math, time, datetime, numpy as np
 from scipy.special import ellipj, ellipk, ellipkm1, ellipkinc
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out_v1"); MODE = sys.argv[1] if len(sys.argv) > 1 else ""
-JOUT = os.path.join(HERE, "out_jacobi"); os.makedirs(JOUT, exist_ok=True)                 # all outputs of this script (inputs stay in out_v1)
+HERE = os.path.dirname(os.path.abspath(__file__)); MODE = sys.argv[1] if len(sys.argv) > 1 else ""
 ROWS7 = [552, 795, 1145, 1648, 2374, 4102, 5907]
 import fe_data as FD
+OUT, JOUT = FD.OUT, FD.JOUT                     # out_v1 / out_jacobi, or out_filter/<FE_FILTER>/v1, /jacobi
 ROWS = ROWS7 if MODE == "fit" else [r["drive_uV"] for r in FD.ladder() if r["drive_uV"] >= 400 and r["drive_uV"] != 3418]
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "..", "simulations")))
 sys.argv = ["thermal_duffing_fit.py", "JB", "rows=" + ",".join(map(str, ROWS)), "bg=flat"]
 import thermal_duffing_fit as T
 DF = T.DF
-V5 = json.load(open(os.path.join(OUT, "fit_TDflat7.json")))
+F5 = os.path.join(OUT, "fit_TDflat7.json"); V5 = json.load(open(F5)) if os.path.exists(F5) else None   # v5; None until fitted (filter mode)
 
 
 def orb(dt, ht):

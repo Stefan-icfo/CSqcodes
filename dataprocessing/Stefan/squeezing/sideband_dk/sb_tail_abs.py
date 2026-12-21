@@ -15,7 +15,7 @@ for N in (sys.argv[1:] or ["3", "1"]):
         ok &= ~((df > a_ - 0.3) & (df < b_ + 0.3))
     du = (xt - f0) * 1e3; Su = yt * 1e15; Su -= np.nanmedian(Su[np.abs(du) > 90]); bw = np.median(np.diff(du)) * 1e3
     sm = np.convolve(Su, np.ones(7) / 7, "same"); i0 = np.argmax(np.where((du > -3) & (du < 6), sm, -np.inf))
-    fe = du[np.where((du < du[i0]) & (sm < 0.5 * sm[i0]))[0][-1]]; Wu = np.sum(Su[np.abs(du) < 80]) * bw
+    fe = du[np.where((du < du[i0]) & (sm < 0.5 * sm[i0]))[0][-1]]; Wu = np.sum(Su[np.abs(du) < ((SB.SUMW if N == "1" else None) or 80)]) * bw   # #1 in filter mode: +-40 kHz
     lu = lambda a, b: np.nanmean(Su[(du - fe > a) & (du - fe < b)])
     print("#%s undriven: peak %.1f fW/Hz at f-f0 %+.1f kHz, edge %+.2f, total %.0f fW | above edge %s kHz: %s fW/Hz | weight 1-10 kHz above edge %.0f fW" % (
         N, sm[i0], du[i0], fe, Wu, "/".join("%g-%g" % w for w in W), " / ".join("%.2f" % lu(*w) for w in W), np.sum(Su[(du - fe > 1) & (du - fe < 10)]) * bw))

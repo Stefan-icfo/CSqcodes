@@ -1,0 +1,100 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/out_filter/emp/}{../../finite_exc/out_filter/emp/v1/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 sideband $R$, $\theta$ and $K$ with the readout gain divided out}\\[3pt]
+{\small 21 December 2026. The readout gain $h$: \texttt{memos/finite\_exc/readout\_filter\_v2.pdf}. The same analyses without $h$:
+\texttt{sideband\_1\_mf}, \texttt{sideband\_1\_win}, \texttt{sideband\_1\_local}, \texttt{slices\_vs\_bursts}, \texttt{freq\_noise\_summary}. The line-shape
+fits with $h$: \texttt{memos/finite\_exc/readout\_filter\_fits.pdf}. Restore point: \texttt{section summary memos/finite\_exc\_before\_filter.pdf}.
+Re-run with $h$ but not compared here: the local fits, the jitter model, the Langevin runs and the Eq.~2.1 fits (outputs in the same folder).}\end{center}
+
+\section*{What changed}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Spectra of \#1:} each spectrum minus background run 1187 has its raw far level (median at 90--110\,kHz from the tone) removed and is
+then divided by $h$. Beyond $\pm40$\,kHz, $h$ is held at its $\pm40$\,kHz value ($1/h\le2.9$). All full sums now run to $\pm40$\,kHz instead of
+$\pm80$--90\,kHz. The S/B\,$>1$ windows use the background divided by $h$, so S/B is still $(P-N)/N$. The other datasets are unchanged.
+\item \textbf{Calibration of \#1:} refitted on the corrected undriven run 1185, with the thermal fit inside $\pm40$\,kHz. $\Gamma$, the median
+satellite width of the first tracking pass, goes from 0.470 to 0.428\,kHz. That is because the pass now keeps only the 14 resolved rows; the
+satellite widths themselves are unchanged within about 2\,\%. The thermal refit with that $\Gamma$ gives $f_0$ 137.976844\,MHz (before 137.976226;
+detuning 0.17 instead of 0.78\,kHz) and a fitted thermal area of 116\,269\,fW (before 118\,998). \textbf{This refit ends on its bound}
+$\eta=\beta/\Gamma=15$ (before 12.9, free), so $f_0$, the detuning and the area are bound-limited. The DK fit of the same spectrum ($\eta\le40$,
+ends at 24) gives a detuning of 2.85\,kHz (before 1.95) and an area 38\,\% larger than before.
+\item \textbf{Tracking:} the second tracking pass is switched off for \#1 with $h$, because on the corrected spectra it locks onto 5.0\,kHz at
+4.92\,mV and loses 5.91\,mV. The tracked positions are those of the first pass, seeded from the uncorrected line, and agree with the earlier
+tracking within 0.01\,kHz.
+\item The group-A calibration and the main-text memos are untouched. 3.42\,mV is left out of the table and the figures (rule).
+\end{itemize}
+
+\section*{Results}
+\begin{table}[h!]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccccc@{}}\toprule
+ & \multicolumn{2}{c}{$R$, windows} & \multicolumn{2}{c}{$\theta$, windows} & \multicolumn{2}{c}{$R$, full sums} & \multicolumn{2}{c}{$(A_++A_-)/A_{\rm th}$} &
+ \multicolumn{2}{c}{$K$ at $\delta\omega_{\rm tone}$ (kHz)}\\
+drive (mV) & before & $h$ & before & $h$ & before & $h$ & before & $h$ & before & $h$\\\midrule
+\input{../../sideband_dk/out_filter/emp/filter_compare_table.tex}
+\bottomrule\end{tabular}
+\caption{\#1 before and with $h$ divided out (\texttt{sb\_win.py}, \texttt{sb\_mf.py}). Full sums: $\pm90$\,kHz before, $\pm40$\,kHz with $h$.
+$A_{\rm th}$ here is the summed reference of run 1185 (193\,590\,fW before, 231\,860\,fW with $h$), not the fitted thermal area.}\label{tab:res}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{$R$ rises.} In the S/B\,$>1$ windows it goes up by 4\,\% at 0.55\,mV and by 21\,\% at 5.9\,mV (7.5--11.8 becomes 7.7--13.8). The
+strong sideband at $+\omega_j$ is read with less gain than the weak one at $-\omega_j$, and more so the further out it sits. With the full sums,
+$R$ goes from 3.87--4.10 to 4.60--5.25 ($+19$ to $+28$\,\%); part of that comes from the shorter sum range.
+\item \textbf{$\theta$ with $c$ from the windowed $R$ hardly changes.} It is the same up to 1.65\,mV (0.68--0.86), 2--5\,\% higher at
+1.98--2.85\,mV and 7--12\,\% higher at 4.1--5.9\,mV (1.03--1.10 becomes 1.10--1.21). With $c$ from the full-sum $R$, $\theta$ rises by 16--31\,\%
+(0.42--0.60 becomes 0.48--0.78). The total sideband power over $A_{\rm th}$ changes by $-2$ to $+4$\,\%.
+\item \textbf{$K$ at $\delta\omega_{\rm tone}$ rises by 20\,\%,} from 2.27--2.43 to 2.72--2.92\,kHz (median 2.34 to 2.80). $P_{\rm tone}$, $\omega_j$
+and $\delta\omega_{\rm tone}$ are unchanged; the summed reference of run 1185 grows from 193\,590 (raw, $\pm90$\,kHz) to 231\,860\,fW (corrected,
+$\pm40$\,kHz), so $n_d$ drops by 17\,\%. \textbf{This depends strongly on the cut:} at equal range ($\pm40$\,kHz) dividing out $h$ raises the
+reference by 33\,\%, and shortening the sums from $\pm90$ to $\pm40$\,kHz takes 10\,\% back. 38\,\% of the corrected reference lies at 20--40\,kHz,
+where $1/h$ is 1.1--2.9; with $\pm20$\,kHz sums $K$ would be 1.72\,kHz.
+\item \textbf{The other $K$ routes.} At the detunings from $R$, the windowed $K$ medians go from 2.78 and 2.77 to 3.17 and 3.13\,kHz (these two
+include 3.42\,mV). Route A (mean of the rows above 1.6\,mV, without 3.42\,mV) goes the other way, from 465 to 416\,Hz, through the detuning of
+the bound-limited refit, so its direction is not established. The same holds for the sideband fits' $K_R$ (275--428 to 263--388\,Hz, median 340
+to 305). $K_{\rm th,dk}$ of the DK refit rises from 227 to 340\,Hz.
+\item \textbf{One earlier result changes:} the windowed $R$ no longer singles out the undriven line's detuning. Its best single detuning is
+$+0.60$\,kHz (before $+0.78$, equal to the undriven line then), while the refitted undriven line now sits at $+0.17$\,kHz, next to
+$\delta\omega_{\rm tone}=+0.16$\,kHz. $\delta\omega_R$ at 4.1 and 4.9\,mV drops from 0.77 and 0.96 to 0.04\,kHz.
+\item \textbf{Repeat ladders \$1, \$2, \$3.} The median $K$ goes from 2.34, 2.76, 2.74 to 2.80, 3.31, 3.28\,kHz, the same $+20$\,\% for all three, so
+the repeats stay 17--18\,\% above \#1. The own low-drive reference over run 1185 goes from 1.03, 1.06, 1.06 to 1.02, 1.04, 1.04. The switching
+does not change at all: 0, 46 and 46\,\% of the slices, with 0, 11 and 10 steps. The slice-to-slice scatter of $R$ beyond noise stays
+($\chi^2$ 5.2 before, 5.4 with $h$).
+\item \textbf{No-heating expectation for $\theta$ (Fig.~\ref{fig:th}).} Only the v5 curve (mode only) exists with $h$; the other variants of
+the band were not redone. From 0.8 to 2.85\,mV the data lie within 0.05 of it. At 4.1--5.9\,mV they lie 0.15--0.24 above it (0.96--0.97
+expected). At 0.55 and 0.66\,mV the v5 model with $h$ (monostable there; bistable only below 0.50\,mV) shows its sideband only as a
+shoulder on a broad hump that peaks at 7--8\,kHz, and the estimator takes that hump as the strong peak (data: 2.3--2.6\,kHz), so the curve
+is not comparable there.
+\end{itemize}
+
+\section*{What this means}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Dividing out $h$ changes the \#1 sideband numbers by up to about 30\,\%: the windowed $R$ by $+4$ to $+21$\,\%, the full-sum $R$ by $+19$ to
+$+28$\,\%, the full-sum $\theta$ by $+16$ to $+31$\,\%, the windowed $\theta$ by 0 to $+12$\,\% and $K$ at $\delta\omega_{\rm tone}$ by $+20$\,\% (at
+$\pm40$\,kHz). $R$ rises through the gain at the strong sideband, $K$ through the larger thermal reference.
+\item Most qualitative results stand: $\theta$ still rises with drive, the repeat ladders switch exactly as before, and their $K$ stays
+17--18\,\% above \#1. One does not: the windowed $R$ no longer points to the undriven line's detuning.
+\item The \#1 calibration with $h$ is bound-limited, so the calibration-based $K$ (route A, sideband fits) is not settled; the sum-based $K$
+depends on the sum range.
+\item With $h$, $\theta$ at 4.1--5.9\,mV sits above the v5 expectation. That expectation comes from a v5 refit that itself fits worse with
+$h$ (\texttt{readout\_filter\_fits.pdf}), so this is not yet evidence for heating.
+\end{itemize}
+
+\section*{Files}
+{\small\sloppy Outputs: \texttt{sideband\_dk\textbackslash out\_filter\textbackslash emp} (logs in \texttt{\textbackslash logs}), the calibration in
+\texttt{kerr\_v37\textbackslash out\_filter\textbackslash emp}, $\theta$ expectation in \texttt{finite\_exc\textbackslash out\_filter\textbackslash emp\textbackslash v1}.
+Switch: environment variable \texttt{FE\_FILTER=emp} (\texttt{kerr\_fit.cached}, \texttt{burst\_view.load}, \texttt{sb\_dk\_fit}); without it every
+script gives the earlier results, and no earlier output was changed. Comparison: \texttt{filter\_compare.py} (figure, printout and
+Table~\ref{tab:res}).\par}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{filter_compare_1.png}\vspace{-6pt}
+\caption{Windowed $\theta$ and $R$, the total sideband power over $A_{\rm th}$, and $K$ at $\delta\omega_{\rm tone}$: before (open) and with $h$
+divided out (filled).}\label{fig:cmp}
+\end{figure}
+\begin{figure}[h!]\centering\includegraphics[width=0.9\textwidth]{theta_expected_noheat_1.png}\vspace{-6pt}
+\caption{$\theta$ with $h$ divided out and the no-heating expectation of the v5 refit with $h$ (mode only). At 0.55 and 0.66\,mV that model shows
+its sideband only as a shoulder on a hump peaking at 7--8\,kHz, so the curve is not comparable there.}\label{fig:th}
+\end{figure}
+\end{document}

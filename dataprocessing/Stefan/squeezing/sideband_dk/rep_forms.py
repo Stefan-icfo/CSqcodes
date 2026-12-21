@@ -4,7 +4,8 @@ block along its curve, two fixed forms give two clusters. usage: python rep_form
 import os, json, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-HERE = os.path.dirname(os.path.abspath(__file__)); Z = dict(np.load(os.path.join(HERE, "rep_blocks.npz"))); K = json.load(open(os.path.join(HERE, "rep_f0.json")))["K"]
+HERE = os.path.dirname(os.path.abspath(__file__)); FILT = os.environ.get("FE_FILTER", ""); HERE = os.path.join(HERE, "out_filter", FILT) if FILT else HERE   # as burst_view
+Z = dict(np.load(os.path.join(HERE, "rep_blocks.npz"))); K = json.load(open(os.path.join(HERE, "rep_f0.json")))["K"]
 DV = sorted({int(k.split("_")[1]) for k in Z})
 
 

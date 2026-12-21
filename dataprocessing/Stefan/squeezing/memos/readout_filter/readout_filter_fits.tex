@@ -1,0 +1,123 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_filter/emp/v1/}{../../finite_exc/out_filter/emp/jacobi/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 finite-excursion fits with the readout gain divided out}\\[3pt]
+{\small 21 December 2026. The readout gain $h$: \texttt{readout\_filter\_v2.pdf}. The same fits without $h$: \texttt{curved\_2wj\_lines\_v5},
+\texttt{delta\_free\_fit\_v2}, \texttt{K2\_flat\_fit}, \texttt{noise\_level\_flat\_fit\_v2}, \texttt{jacobi\_dfree\_v2}, \texttt{jacobi\_dfree\_all\_v2}, \texttt{stoch\_peakpar}.
+Restore point: \texttt{section summary memos/finite\_exc\_before\_filter.pdf}. Sidebands ($R$, $\theta$, $K$): \texttt{memos/sideband\_A/readout\_filter\_sidebands.pdf}.}\end{center}
+
+\section*{What changed}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Every model spectrum now passes through the readout gain $h$ before it is compared with the data:
+$\mu=N+h\,(A_T S+b)$ instead of $\mu=N+\text{floor}+A_T S+b$. This is the same as dividing the data by $h$ and subtracting a flat
+background. Everything else is unchanged: the raw spectra, bins, masks, tone constraint, the seven fitted slices and the likelihood.
+Start values: v5 from both the old v5 and the old smooth-background fit (the better one, from the latter, is kept); the orbit fits from the old
+fits; $K_2$, the noise level and $\delta$ per slice from the new v5, as they started from the old v5 before ($\delta$ per slice with one round of
+refitting the shared parameters, before none).
+\item $h$ is the shape of background run 1187 (tank $\times$ lock-in): 1 at the tone, 0.85, 0.68 and 0.50 at $+10$, $+20$ and $+30$\,kHz,
+and 0.99--1.03 on the weak side down to $-15$\,kHz (above 1 from $-14$\,kHz to the tone). The measured tank sweep agrees within 2\,\% up to
+$+10$\,kHz and 9\,\% at $+30$\,kHz.
+\item The raw far level (0.017--0.021\,fW/Hz at 90--110\,kHz) is not removed first in these fits. It is at most 1\,\% of the signal at
+20--30\,kHz.
+\end{itemize}
+
+\section*{Result}
+\begin{table}[h!]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccccc@{}}\toprule
+fit & & $\delta$ (kHz) & $k_1$ (kHz) & $k_2$ or $p$ & $\gamma$ (kHz) & $c$ (kHz/mV) & $A_T$ (k\,fW) & misfit, 7 slices & median, 37\\\midrule
+\input{../../finite_exc/out_filter/emp/v1/filter_table.tex}
+\bottomrule\end{tabular}
+\caption{Every fit before and with $h$ divided out. Misfit per pair of 70.4-Hz bins on the seven fitted slices (0.55--5.91\,mV, no tone
+term), and the median over all 37 slices where they were run. $\delta$ is one value or the range of the per-slice values; $p$ is the exponent of the
+noise level $\propto V^p$. Orbit fits: $\gamma$ is their line width, not the damping.}\label{tab:res}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Every fit gets worse with $h$.} On the seven fitted slices the misfit rises by 23--80\,\% (40--60\,\% for most): v5 from 12.5 to 17.6 per bin,
+$\delta$ per slice from 12.4 to 17.4, the V orbit fit from 12.6 to 18.1. Over all 37 slices the v5 median rises from 12.6 to 16.3.
+\item \textbf{The shared parameters move.} $k_1$ goes from 6.07 to 9.56\,kHz, $c$ from 1.23 to 1.00\,kHz/mV and $A_T$ from 93 to 148\,k\,fW;
+$\delta$ goes from 2.04 to 2.52\,kHz, and $\gamma$ from 0.075 to 0.077\,kHz ($\gamma$ is not well pinned: the run started from the old v5
+ends at 0.063\,kHz with misfit 17.7). With $h$ divided out the data's tail on the strong side is up to twice as high, and the model makes more
+tail only through a larger thermal Kerr spread $k_1$.
+\item \textbf{The extensions behave as before.} $K_2$ again comes out as zero. A noise level $\propto V^p$ gives $p=0.16$ (0.13 before) and gains
+about as much as before (17.6 to 16.3 per bin; before 12.5 to 11.4). The V orbit fit again lands on the stochastic parameters.
+\item \textbf{The B orbit fit runs away.} It goes to $k_1=27$\,kHz, $c=0.59$\,kHz/mV and $A_T=298$\,k\,fW (misfit 25.4), so the Boltzmann
+populations fit even worse with $h$. With the side peaks weighted $\times10$, both orbit fits get worse: V from 24.1 to 39.1, B from 35.3 to 63.6.
+The B fit with the side peaks $\times10$ stopped after 14 rounds without converging ($k_1$ still drifting from 6.59 to 6.61, the deviance by
+$<0.01$\,\%), so 63.6 is an upper value. The plain V fit ends at the $0.99\,\delta_b$ margin at 0.55 and 0.80\,mV (before only at 0.55\,mV).
+\end{itemize}
+
+\section*{Where the fits miss}
+\begin{table}[h!]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+ & \multicolumn{2}{c}{weak side} & \multicolumn{2}{c}{0.7--10\,kHz} & \multicolumn{2}{c}{10--20\,kHz} & \multicolumn{2}{c}{20--30\,kHz}\\
+drive (mV) & before & $h$ & before & $h$ & before & $h$ & before & $h$\\\midrule
+0.552 & 3.1 (0.98) & 3.5 (0.94) & 44.4 (0.81) & 56.0 (0.73) & 15.6 (1.10) & 30.7 (1.19) & 2.0 (0.95) & 3.6 (0.96)\\
+0.795 & 4.3 (0.94) & 4.7 (0.93) & 42.3 (0.78) & 54.4 (0.70) & 16.0 (1.12) & 28.3 (1.18) & 1.0 (0.97) & 2.5 (0.97)\\
+1.145 & 3.5 (0.97) & 4.5 (0.93) & 25.6 (0.84) & 36.5 (0.76) & 18.6 (1.12) & 29.2 (1.17) & 1.8 (0.95) & 2.9 (0.96)\\
+1.648 & 4.5 (0.95) & 5.1 (0.94) & 32.9 (0.76) & 44.0 (0.68) & 10.4 (1.09) & 15.5 (1.12) & 1.2 (0.97) & 4.1 (0.96)\\
+2.374 & 5.6 (0.98) & 5.9 (0.97) & 23.4 (0.78) & 35.2 (0.69) & 9.0 (1.09) & 7.4 (1.08) & 4.2 (0.93) & 4.9 (0.92)\\
+4.102 & 5.3 (1.04) & 7.0 (1.06) & 23.0 (0.76) & 34.2 (0.64) & 12.1 (0.89) & 14.4 (0.87) & 5.3 (0.96) & 7.8 (0.91)\\
+5.907 & 13.9 (1.09) & 17.9 (1.11) & 5.9 (1.01) & 6.6 (0.99) & 42.1 (0.79) & 57.4 (0.68) & 9.6 (0.93) & 26.6 (0.81)\\\bottomrule
+\end{tabular}
+\caption{v5 on its seven slices, by region of the offset from the drive: misfit per bin, and in brackets model/data signal area (both divided by
+$h$ for the $h$ columns). The tone ($|x|<0.7$\,kHz) and the fixed lines are masked (\texttt{filter\_regions.py}).}\label{tab:reg}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The added misfit is spread over 0.7--20\,kHz.} Of the misfit that $h$ adds to v5 on the seven slices, 39\,\% is at 0.7--10\,kHz,
+35\,\% at 10--20\,kHz (at 0.55--1.15\,mV as much as at 0.7--10\,kHz), 18\,\% at 20--30\,kHz (mostly 5.9\,mV) and 8\,\% on the weak side. The shoulder
+at 0.7--10\,kHz was already the largest mismatch before and stays so (45\,\% of the misfit, before 47\,\%).
+\item \textbf{Area by region.} Between 0.7 and 10\,kHz the model now has 24--36\,\% too little power (before 16--24\,\%), except at 5.9\,mV. At
+10--20\,kHz and low drive it has 12--19\,\% too much (before 9--12\,\%). At 20--30\,kHz the area is matched as before (0.91--0.97, 0.81 at
+5.9\,mV), but the misfit per bin there rises 1.2--3.4 times.
+\item So dividing out $h$ does not make the long slopes fittable. It lifts the data by 7--13\,\% at 0.7--10\,kHz, 26--30\,\% at 10--20\,kHz and
+70\,\% at 20--30\,kHz. The refit follows the lifted tail with a larger $k_1$, which overshoots 10--20\,kHz and leaves the shoulder next to the
+strong sideband short: one parameter set cannot make both.
+\end{itemize}
+
+\section*{Side peaks}
+Model/data height of the strong side peak (Fig.~\ref{fig:sp}; before $\to$ with $h$; ``v5'' here as in \texttt{stoch\_peakpar}: the v5
+parameters with the $\delta$ of each slice from the $\delta$-per-slice fit): v5 0.38--0.52 $\to$ 0.27--0.33 at 0.95--2.85\,mV and
+0.70--0.78 $\to$ 0.44--0.51 at 4.1--5.9\,mV; V orbits with the side peaks $\times10$ 0.85--0.94 $\to$ 0.75--0.83 and 0.97--1.01 $\to$
+0.83--0.86; the stochastic model at those parameters ($k_1$ 3.68 before, 5.23 with $h$) 0.79--0.98 $\to$ 0.60--0.79 and 1.29--1.39 $\to$
+1.02--1.07. The strong-peak ranges at 0.95--2.85\,mV come from 0.95, 1.65 and 1.98\,mV; the peak top is masked at the other slices. With $h$, v5
+keeps a strong side peak at 0.38--0.80\,mV only at 0.80\,mV (before at 4 of 5 slices). The weak side peak of v5 goes from 0.54--0.68 to
+0.47--0.56 at 1.1--2.4\,mV and disappears at 0.95\,mV. The measured strong peaks themselves rise by only 3--4\,\% at 0.55--0.95\,mV (they sit
+where $h\approx0.97$) and by 15\,\% at 4.1\,mV.
+
+So below 4\,mV every model misses the strong side peak by more than before. At 4.1--5.9\,mV, v5 and the V orbit fit fall further below the
+data, while the stochastic model at the orbit parameters now matches the strong peak (1.02--1.07, before 1.29--1.39). The weak peak there is
+unchanged for that model (1.00--1.05) and for the V orbit fit (0.79--0.86).
+
+\section*{Conclusion}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The fits without $h$ were partly fitting the readout roll-off. With the measured gain divided out, none of the eight models fits
+\#1 as well as before. The shoulder next to the strong sideband stays the largest mismatch, and the region from 10 to 20\,kHz, where the
+broader refit overshoots, now costs almost as much.
+\item The stochastic Duffing model with white force noise therefore does not describe the \#1 line shape once the readout is accounted
+for. A freedom that makes a broad shoulder next to the strong sideband (for example the fast frequency jitter of
+\texttt{freq\_noise\_summary}) is the next candidate.
+\end{itemize}
+
+\section*{Files}
+\small Fits and figures: \texttt{finite\_exc\textbackslash out\_filter\textbackslash emp\textbackslash v1} and \texttt{\textbackslash jacobi}; logs in
+\texttt{\textbackslash logs}. Switch: environment variable \texttt{FE\_FILTER=emp} (\texttt{fe\_data.py}, \texttt{d2fit.mu\_of}); without it every script
+gives the earlier results. Tables: \texttt{filter\_table.py}, \texttt{filter\_regions.py}. Nothing in \texttt{out\_v1} or \texttt{out\_jacobi} was changed.
+
+\begin{figure}[p]\centering\includegraphics[width=0.92\textwidth]{slices_all_TDflat7_p1.png}\vspace{-6pt}
+\caption{v5 with $h$ divided out on every slice (data and model divided by $h$; bold: the seven fitted slices; grey: masked). Page 1 of 6.}\label{fig:all}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p2.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p3.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p4.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p5.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{slices_all_TDflat7_p6.png}\addtocounter{figure}{-1}\vspace{-6pt}\caption{(continued)}\end{figure}
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{stoch_peakpar_summary.png}\vspace{-6pt}
+\caption{Side peaks with $h$ divided out: model/data height of the strong and weak side peak, the dip beyond the strong peak, and the misfit
+per slice, for v5 ($\delta$ per slice, unweighted fit), the V orbit fit with the side peaks $\times10$, and the stochastic model at $k_1$ 5.23 and
+9.56\,kHz.}\label{fig:sp}
+\end{figure}
+\end{document}

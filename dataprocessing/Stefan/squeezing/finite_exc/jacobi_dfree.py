@@ -5,16 +5,17 @@ balance). Every slice kept monostable (delta below the bifurcation value for its
 usage: python jacobi_dfree.py fit B|V [peaks]   -> out_jacobi/fit_JBd_<B|V>[_peaks].json
        python jacobi_dfree.py plot               -> out_jacobi/jacobi_dfree_<B|V>.png, jacobi_dfree_delta.png"""
 import os, sys, json, math, time, datetime, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT, JOUT = os.path.join(HERE, "out_v1"), os.path.join(HERE, "out_jacobi")
+HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = sys.argv[1:]; sys.argv = ["jacobi_fit.py", "fit"]                    # jacobi_fit: thermal_duffing_fit with the seven rows, flat background
 import jacobi_fit as J
 T, DF, FD = J.T, J.DF, J.FD
+OUT, JOUT = FD.OUT, FD.JOUT                     # out_v1 / out_jacobi, or out_filter/<FE_FILTER>/...
 W_PEAK, HW, MARG = 10.0, 1.0, 0.99               # MARG: every slice kept below MARG x its bifurcation detuning (all steps)
 dmax = lambda k1, c, V: (1.5 * math.sqrt(3) * c * V * math.sqrt(k1)) ** (2 / 3)   # delta at the bifurcation, e = c V
 
 
 def peakw(x, R):
-    Wp = {round(o["drive_mV"], 3): o["main"]["x0"] for o in json.load(open(os.path.join(FD.OUT, "stageA_1.json")))["rows"] if o.get("main")}
+    Wp = {round(o["drive_mV"], 3): o["main"]["x0"] for o in json.load(open(os.path.join(FD.INP, "stageA_1.json")))["rows"] if o.get("main")}
     return [np.where((abs(x - Wp[round(r["V"], 3)]) < HW) | (abs(x + Wp[round(r["V"], 3)]) < HW), W_PEAK, 1.0) for r in R], Wp
 
 
@@ -31,12 +32,15 @@ def rowL(p, r, s, x, bw, tw, pw, emph):
 def fit(wt, emph):
     from scipy.optimize import minimize, minimize_scalar
     x, bw, use, tw, R, IV = T.prepare(); win = (x > DF.XLO - 1) & (x < DF.XHI + 1); PW = peakw(x, R)[0]
-    J0 = json.load(open(os.path.join(JOUT, "fit_JB_flat7.json")))["params"]; sh = {k: J0[k] for k in ("k1", "gamma", "c")}; AT = J0["A_T"]
-    dl = np.array([min(J0["delta"], 0.999 * dmax(sh["k1"], sh["c"], r["V"])) for r in R]); hist, t0 = [], time.time()
     st = next((a.split("=", 1)[1] for a in ARGS if a.startswith("start=")), None); NR = 15 if st else 5   # continue from a saved fit
+    hist, t0 = [], time.time()
     if st:
         S0 = json.load(open(os.path.join(JOUT, st))); sh = {k: S0["params"][k] for k in ("k1", "gamma", "c")}; AT = S0["params"]["A_T"]
-        dl = np.array([min(d, 0.995 * MARG * dmax(sh["k1"], sh["c"], r["V"])) for d, r in zip(S0["delta"], R)]); hist = S0.get("history", [])
+        dl = np.array([min(d, 0.995 * MARG * dmax(sh["k1"], sh["c"], r["V"])) for d, r in zip(S0["delta"], R)])
+        hist = [] if FD.FILT else S0.get("history", [])           # filter mode: a new objective, so a fresh history
+    else:
+        J0 = json.load(open(os.path.join(JOUT, "fit_JB_flat7.json")))["params"]; sh = {k: J0[k] for k in ("k1", "gamma", "c")}; AT = J0["A_T"]
+        dl = np.array([min(J0["delta"], 0.999 * dmax(sh["k1"], sh["c"], r["V"])) for r in R])
     def spec(sh, d, r, nn=4000, nc=500):
         S = np.zeros(len(x)); s, coh, n2, dg = J.row(d, sh["k1"], sh["gamma"], sh["c"] * r["V"], x[win], bw, n=nn, nc=nc, wt=wt); S[win] = s
         return (S, coh, n2), dg
@@ -91,19 +95,19 @@ def plot():
     import matplotlib.pyplot as plt
     x, bw, use, tw, R, IV = T.prepare(); PW, Wp = peakw(x, R); V5 = J.V5; w = (x > -15) & (x < 30)
     DAY = datetime.datetime.fromtimestamp(FD.ladder()[0]["t_start"]).strftime("%Y-%m-%d")
-    TL = next("fridge %.0f mK" % (1e3 * float(l.split()[2])) for l in open(os.path.join(FD.HERE, *[".."] * 4, "minmaxtemp_triton2_CD12_B5_F4.txt")) if l.split()[0] == DAY)
+    TL = next("fridge %.0f mK" % (1e3 * float(l.split()[2])) for l in open(os.path.join(FD.HERE, *[".."] * 4, "minmaxtemp_triton2_CD12_B5_F4.txt")) if l.split()[0] == DAY) + (", readout filter divided out" if FD.FILT else "")
     F = {k: json.load(open(os.path.join(JOUT, "fit_JBd_%s.json" % k))) for k in ("B", "B_peaks", "V", "V_peaks")}
     for wt in ("B", "V"):
         fig, ax = plt.subplots(7, 2, figsize=(15, 15), gridspec_kw=dict(width_ratios=[1.6, 1]))
         for i, r in enumerate(R):
-            y = r["P"] - r["N"] - r["floor"]; wv = Wp[round(r["V"], 3)]; cur = [("stochastic fit v5 (common $\\delta$)", "C3", V5["params"], V5["model"][i]["S"])]
+            y = DF.inp(r, r["P"]); wv = Wp[round(r["V"], 3)]; cur = [("stochastic fit v5 (common $\\delta$)", "C3", V5["params"], V5["model"][i]["S"])]
             cur += [(lb, cl, F[k]["params"], F[k]["model"][i]["S"]) for k, lb, cl in ((wt, "orbits %s, $\\delta$ per slice" % wt, "C0"),
                                                                                        (wt + "_peaks", "orbits %s, $\\delta$ per slice, peaks x%g" % (wt, W_PEAK), "C2"))]
             for a, lo, hi in ((ax[i, 0], -15, 30), (ax[i, 1], -wv - 2, 2 * wv + 2)):
                 k = (x > lo) & (x < hi)
                 a.semilogy(x[k], np.maximum(y[k], 0.05), color="k", lw=0.6, label="data")
                 for lb, cl, p, S in cur:
-                    m = DF.mu_of(p, r, np.array(S), x) - r["N"] - r["floor"]; a.semilogy(x[k], np.where(r["use"], m, np.nan)[k], color=cl, lw=1.0, label=lb)
+                    m = DF.inp(r, DF.mu_of(p, r, np.array(S), x)); a.semilogy(x[k], np.where(r["use"], m, np.nan)[k], color=cl, lw=1.0, label=lb)
                 for l0, h0 in IV + [(-0.7, 0.7)]:
                     if h0 > lo and l0 < hi:
                         a.axvspan(l0, h0, color="0.9", lw=0, zorder=0)
@@ -121,11 +125,11 @@ def plot():
         fig.tight_layout(); fig.savefig(os.path.join(JOUT, "jacobi_dfree_%s.png" % wt), dpi=105); plt.close(fig)
     A = json.load(open(os.path.join(OUT, "all_TDflatd.json"))); Vv = np.array([r["V"] for r in R])
     fig, a = plt.subplots(figsize=(10, 4.2))
-    a.plot(Vv, [o["delta"] for o in A["rows"] if o["uV"] in [int(round(v * 1e3)) for v in Vv]], "ks-", label="stochastic, $\\delta$ per slice (delta_free_fit_v2)")
+    a.plot(Vv, [o["delta"] for o in A["rows"] if o["uV"] in [int(round(v * 1e3)) for v in Vv]], "ks-", label="stochastic, $\\delta$ per slice (%s)" % ("with $h$" if FD.FILT else "delta_free_fit_v2"))
     for k, cl, mk in (("B", "C0", "o-"), ("B_peaks", "C0", "o--"), ("V", "C2", "^-"), ("V_peaks", "C2", "^--")):
         d, dm = np.array(F[k]["delta"]), np.array(F[k]["dmax"]); a.plot(Vv, d, mk, color=cl, mfc="none" if "peaks" in k else cl, label="orbits " + k.replace("_peaks", ", peaks x%g" % W_PEAK))
         a.plot(Vv[d > 0.985 * dm], d[d > 0.985 * dm], "x", color="r", ms=9)
-    a.set(xscale="log", xlabel="drive (mV)", ylabel="$\\delta$ (kHz)", title="#1, %s: fitted detuning per slice (red x: at the 0.99 bifurcation margin)" % TL); a.grid(alpha=0.3)
+    a.set(xscale="log", xlabel="drive (mV)", ylabel="$\\delta$ (kHz)", title="#1, %s:%sfitted detuning per slice (red x: at the 0.99 bifurcation margin)" % (TL, "\n" if FD.FILT else " ")); a.grid(alpha=0.3)
     a.legend(fontsize=7.5, loc="center left", bbox_to_anchor=(1.01, 0.5)); fig.tight_layout(); fig.savefig(os.path.join(JOUT, "jacobi_dfree_delta.png"), dpi=120); plt.close(fig)
 
 
@@ -134,7 +138,7 @@ def allrows():
 
 
 def tracked():
-    return {round(o["drive_mV"], 3): o["main"]["x0"] for o in json.load(open(os.path.join(FD.OUT, "stageA_1.json")))["rows"] if o.get("main")}
+    return {round(o["drive_mV"], 3): o["main"]["x0"] for o in json.load(open(os.path.join(FD.INP, "stageA_1.json")))["rows"] if o.get("main")}
 
 
 def allslices(k):
@@ -169,9 +173,10 @@ def plot_all():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    x, bw, use, tw, R, IV = allrows(); Wp = tracked(); S5 = J.V5["params"]
+    x, bw, use, tw, R, IV = allrows(); Wp = tracked()
+    S5 = dict(J.V5["params"], **(json.load(open(os.path.join(OUT, "all_TDflatd.json")))["params"] if FD.FILT else {}))   # filter mode: the delta-per-slice fit's own shared parameters
     DAY = datetime.datetime.fromtimestamp(FD.ladder()[0]["t_start"]).strftime("%Y-%m-%d")
-    TL = next("fridge %.0f mK" % (1e3 * float(l.split()[2])) for l in open(os.path.join(FD.HERE, *[".."] * 4, "minmaxtemp_triton2_CD12_B5_F4.txt")) if l.split()[0] == DAY)
+    TL = next("fridge %.0f mK" % (1e3 * float(l.split()[2])) for l in open(os.path.join(FD.HERE, *[".."] * 4, "minmaxtemp_triton2_CD12_B5_F4.txt")) if l.split()[0] == DAY) + (", readout filter divided out" if FD.FILT else "")
     A = {o["uV"]: o for o in json.load(open(os.path.join(OUT, "all_TDflatd.json")))["rows"]}; DS = {k: json.load(open(os.path.join(JOUT, "all_JBd_%s.json" % k))) for k in ("V", "V_peaks")}
     O = {k: {o["uV"]: o for o in v["rows"]} for k, v in DS.items()}; P = {k: v["params"] for k, v in DS.items()}
     Vb = lambda d, k1, c: 2 * d ** 1.5 / (3 * c * math.sqrt(3 * k1)) if d > 0 else 0.0
@@ -180,14 +185,14 @@ def plot_all():
     for pg, idx in enumerate(pages, 1):
         fig, ax = plt.subplots(len(idx), 2, figsize=(15, 2.2 * len(idx)), gridspec_kw=dict(width_ratios=[1.6, 1]), squeeze=False)
         for j, i in enumerate(idx):
-            r = R[i]; uv = r["drives"][0]; y = r["P"] - r["N"] - r["floor"]; w = Wp.get(round(r["V"], 3)); st = A[uv]
+            r = R[i]; uv = r["drives"][0]; y = DF.inp(r, r["P"]); w = Wp.get(round(r["V"], 3)); st = A[uv]
             cur = [("stochastic, $\\delta$ per slice", "C3", S5, st["S"], True)] + [(lb, cl, P[k], O[k][uv]["S"], ok(O[k][uv])) for k, cl, lb in (
                 ("V", "C0", "orbits V, $\\delta$ per slice"), ("V_peaks", "C2", "orbits V, $\\delta$ per slice, peaks x%g" % W_PEAK))]
             for a, (lo, hi) in ((ax[j, 0], (-15, 30)), (ax[j, 1], (-w - 2, 2 * w + 2) if w else (-6, 8))):
                 kk = (x > lo) & (x < hi); a.semilogy(x[kk], np.maximum(y[kk], 0.05), color="k", lw=0.6, label="data")
                 for lb, cl, p, S, show in cur:
                     if show:
-                        m = DF.mu_of(p, r, np.array(S), x) - r["N"] - r["floor"]; a.semilogy(x[kk], np.where(r["use"], m, np.nan)[kk], color=cl, lw=1.0, label=lb)
+                        m = DF.inp(r, DF.mu_of(p, r, np.array(S), x)); a.semilogy(x[kk], np.where(r["use"], m, np.nan)[kk], color=cl, lw=1.0, label=lb)
                 for l0, h0 in IV + [(-0.7, 0.7)]:
                     if h0 > lo and l0 < hi:
                         a.axvspan(l0, h0, color="0.9", lw=0, zorder=0)
@@ -210,7 +215,8 @@ def plot_all():
     Vv = np.array([r["V"] for r in R]); Vg = np.logspace(-2.1, 1.0, 300); db = lambda k1, c: (6.75 * k1 * (c * Vg) ** 2) ** (1 / 3)
     fig, ax = plt.subplots(1, 2, figsize=(15, 6.4))
     ax[0].fill_between(Vg, db(S5["k1"], S5["c"]), 6, color="C1", alpha=0.15, lw=0, label="bistable (stochastic and orbit-V parameters)")
-    ax[0].plot(Vg, db(S5["k1"], S5["c"]), "k--", lw=1, label="$\\delta_b(V)$, stochastic ($k_1$ 6.07, $c$ 1.23); orbit V the same within 1 %")
+    dv = math.ceil(100 * np.max(np.abs(db(P["V"]["k1"], P["V"]["c"]) / db(S5["k1"], S5["c"]) - 1)))
+    ax[0].plot(Vg, db(S5["k1"], S5["c"]), "k--", lw=1, label="$\\delta_b(V)$, stochastic ($k_1$ %.2f, $c$ %.2f); orbit V the same within %d %%" % (S5["k1"], S5["c"], max(dv, 1)))
     ax[0].plot(Vg, db(P["V_peaks"]["k1"], P["V_peaks"]["c"]), ":", color="C2", lw=1.2, label="$\\delta_b(V)$, orbit V peaks x%g" % W_PEAK)
     ax[0].plot(Vv, [A[r["drives"][0]]["delta"] for r in R], "ks-", ms=4, lw=1, label="stochastic, $\\delta$ per slice")
     for k, cl, mk, lb in (("V", "C0", "o-", "orbits V"), ("V_peaks", "C2", "^--", "orbits V, peaks x%g" % W_PEAK)):

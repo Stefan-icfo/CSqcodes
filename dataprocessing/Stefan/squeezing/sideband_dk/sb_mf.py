@@ -1,6 +1,6 @@
 """Group-A ladder (#1, #3) without any fit: sideband areas, theta and K from sums over the spectrum (memo sideband_A/sideband_N_mf).
 Each spectrum (bg-subtracted, fixed spurious lines bridged linearly) minus its far level (median at 90-110 kHz from the tone) is summed
-within B = 90 kHz of the tone. Tone + skirts (|f - fF| < TB = 0.7 kHz) bridged on each side by the median of the next 0.3 kHz; what the
+within B = 90 kHz of the tone (FE_FILTER, #1: 40 kHz). Tone + skirts (|f - fF| < TB = 0.7 kHz) bridged on each side by the median of the next 0.3 kHz; what the
 bridge removes is the tone power. A+ = all above the tone, A- = all below; R = A+/A-, c = (R+1)/(R-1), theta = (A+ + A-)/(c^2 A_th),
 A_th = undriven run summed the same way. w_j = strong-sideband peak (5-bin running mean); Duffing tests and K = u/n_d as bd_local.py,
 n_d = (tone / A_th)(nbar + 1/2) at TREF = 60 mK (group-A mode temperature).
@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import sb_dk_fit as SB
 KF, n = SB.KF, ([a for a in sys.argv[1:] if a.isdigit()] or ["1"])[0]; LAB = [l for l in SB.LABELS if l.split()[0] == n][0]
-TREF, B, TB, DG = 0.060, 90, 0.7, np.arange(-60, 60.001, 0.01)
+TREF, B, TB, DG = 0.060, (SB.SUMW if n == "1" else None) or 90, 0.7, np.arange(-60, 60.001, 0.01)   # B: +-40 kHz for #1 in filter mode
 _, db, bg, ids, tid, _, _ = [d for d in KF.DATASETS if d[0] == LAB][0]
 x0, sp0, drives, x_th, y_th, _ = KF.cached(os.path.basename(db)[:-3], db, bg, ids, tid)
 fF, gt = KF.find_tone(x0, sp0); hd, rd = SB.rows_csv(LAB); ex = SB.excl_of(LAB); ATH = hd["Area_th"]
@@ -39,7 +39,7 @@ cc = lambda R: (R + 1) / (R - 1)
 u_of = lambda w, d: (2 * d + np.sqrt(d * d + 3 * w * w)) / 3
 d_of = lambda w, R: w * ((np.sqrt(R) + 1) / (np.sqrt(R) - 1) - 3 / ((np.sqrt(R) + 1) / (np.sqrt(R) - 1))) / 2
 R_duff = lambda w, d: ((np.sqrt((3 * u_of(w, d) - d) / (u_of(w, d) - d)) + 1) / (np.sqrt((3 * u_of(w, d) - d) / (u_of(w, d) - d)) - 1)) ** 2
-yt = prep(yth, 0)[0]; T0 = AB(yt); A0 = sum(T0); R0 = T0[0] / T0[1]; BC = [5, 10, 20, 40, 60, 90]; CU = [sum(AB(yt, b)) for b in BC]
+yt = prep(yth, 0)[0]; T0 = AB(yt); A0 = sum(T0); R0 = T0[0] / T0[1]; BC = [b for b in (5, 10, 20, 40, 60, 90) if b <= B]; CU = [sum(AB(yt, b)) for b in BC]
 print("%s undriven: summed within %d kHz %.0f fW = %.2f x fit Area_th %.0f (" % (LAB, B, A0, A0 / ATH, ATH) + ", ".join("%d kHz %.2f" % (b, c / ATH) for b, c in zip(BC, CU))
       + "); split at the tone: R %.2f -> theta %.2f" % (R0, 1 / cc(R0) ** 2))
 FJ = [f for f in (os.path.join(SB.HERE, "sb%s%s_local.json" % (n, g)) for g in ("g", "")) if os.path.exists(f)]
@@ -90,7 +90,7 @@ a.fill_between(df[m & (df > 0)], 1e-4, np.maximum(yt[m & (df > 0)], 1e-4), color
 a.fill_between(df[m & (df < 0)], 1e-4, np.maximum(yt[m & (df < 0)], 1e-4), color="C0", alpha=0.3, lw=0, label="below: %.0fk fW" % (T0[1] / 1e3))
 a.set(yscale="log", ylim=(3e-3, None), xlim=(-110, 110), xlabel=r"$f-f_F$ (kHz)", ylabel="PSD minus far level (fW/Hz)", title=tl + ": undriven reference run")
 a.legend(fontsize=7); a.title.set_fontsize(9)
-a = ax[1]; Bg = np.arange(1, 91); a.plot(Bg, [sum(AB(yt, b)) / 1e3 for b in Bg], color="k", label=r"sum within $\pm B$ of the tone")
+a = ax[1]; Bg = np.arange(1, B + 1); a.plot(Bg, [sum(AB(yt, b)) / 1e3 for b in Bg], color="k", label=r"sum within $\pm B$ of the tone")
 a.axhline(ATH / 1e3, color="C0", ls="--", label=r"fit $A_{\rm th}$ = %.0fk fW" % (ATH / 1e3)); a.axvline(B, color="0.6", ls=":")
 a.set(xlabel="$B$ (kHz)", ylabel="area (k fW)", ylim=(0, None), title=r"sum at $B$ = %d kHz: %.0fk fW = %.2f $\times$ fit" % (B, A0 / 1e3, A0 / ATH)); a.legend(fontsize=7)
 a.title.set_fontsize(9); fig.tight_layout(); fig.savefig(os.path.join(SB.HERE, "mf_undriven_%s.png" % n), dpi=130); plt.close(fig)

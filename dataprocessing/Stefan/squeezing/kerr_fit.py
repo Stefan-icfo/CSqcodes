@@ -56,6 +56,22 @@ if DK and T200:
 DKOVER = T200 and not DK and "dkover" in sys.argv
 if DKOVER:
     HERE = os.path.join(SQ, "kerr_v37"); FIGS, ROWS = HERE, os.path.join(HERE, "rowdata")
+# env FE_FILTER (finite_exc/fe_data.FILT; memos/readout_filter/readout_filter_v2): readout-filter reanalysis of #1 only.  cached() removes each
+# spectrum's far level (90-110 kHz from the tone) and divides by the readout shape h (finite_exc/out_filter/<FILT>/h_<FILT>.npz); thermal-fit
+# cache keys of #1 are tagged; run as main, run_all writes to <HERE>/out_filter/<FILT>/ (cal_groups.json, higher_params.json still from HERE).
+FILT, FLAB = os.environ.get("FE_FILTER", ""), "1 v2 951"
+
+
+HCAP = 40.0                                       # kHz: h held at its +-HCAP value beyond (1/h <= 2.9); thermal fit of #1 within +-HCAP
+_w = re.search(r"w(\d+(?:\.\d+)?)$", FILT)         # FE_FILTER=emp<w>, e.g. empw15: thermal fits of #1 within +-w kHz, quasistatic eta unbounded
+THWIN = min(float(_w.group(1)), HCAP) if _w else HCAP   # never beyond +-HCAP, where h is held constant
+def _hz():
+    return np.load(os.path.join(SQ, "finite_exc", "out_filter", FILT, "h_%s.npz" % FILT))
+
+def _filt(x_MHz, S):
+    """rows S (P - N on x_MHz) minus their far level at 90-110 kHz from the tone, divided by the readout shape h (capped beyond +-HCAP)"""
+    z = _hz(); fF = float(z["fF_Hz"]); f = x_MHz * 1e6; d = np.abs(f - fF) / 1e3
+    far = (d > 90) & (d < 110); return (S - np.median(S[:, far], 1)[:, None]) / np.interp(np.clip(f, fF - HCAP * 1e3, fF + HCAP * 1e3), z["fs_Hz"], z["h"])
 
 # (label, db, bg, drive ids, thermal run, gate group)
 # opts: {"method": "legacy"|"detect", ...}.  legacy = the original tracker; detect = detection-gated
@@ -169,6 +185,8 @@ def load_dataset(db, bg_id, ids, thermal_id):
 def cached(tag, db, bg_id, ids, thermal_id):
     x, spec, drives, x_th, y_th, th_ts = _cached(tag, db, bg_id, ids, thermal_id)
     lab = ([d[0] for d in DATASETS if d[1] == db and d[3][0] == list(ids)[0]] or [""])[0]
+    if FILT and lab == FLAB:                     # readout filter (FE_FILTER): far level removed, then divided by h
+        spec, y_th = _filt(x, spec), _filt(x_th, np.asarray(y_th)[None])[0]
     if lab in MIRROR:
         spec, y_th = spec[:, ::-1], y_th[::-1]
     if lab in OWN:
@@ -320,12 +338,17 @@ def th_bin(tag, freq_MHz, psd_WHz):
     return tuple(np.asarray(a)[:n].reshape(-1, TH_BIN).mean(1) for a in (freq_MHz, psd_WHz))
 
 
-def fit_thermal_kerr_cached(tag, freq_MHz, psd_WHz, **kw):
+def fit_thermal_kerr_cached(tag, freq_MHz, psd_WHz, raw=False, **kw):
     """13-seed thermal fit costs ~10 min and depends only on the undriven spectrum and its own
     settings -- never on the drive window or the validity cuts.  Keyed on the spectrum itself so a
     stale cache cannot survive a change of thermal run."""
     freq_MHz, psd_WHz = th_bin(tag, freq_MHz, psd_WHz)
-    key ="%s%s_%s_%s" % (tag, "_dk" if _DKFLAG[0] else "", hashlib.md5(psd_WHz.tobytes()).hexdigest()[:12],
+    fk = FILT and tag.startswith(FLAB) and not raw     # filtered #1: fit within +-THWIN (default HCAP) of the tone only (decision 1a); raw: unfiltered spectrum
+    if fk:
+        m = np.abs(freq_MHz * 1e6 - float(_hz()["fF_Hz"])) < THWIN * 1e3; freq_MHz, psd_WHz = freq_MHz[m], psd_WHz[m]
+        if THWIN < HCAP:
+            kw.setdefault("eta_max", 1e3)          # narrowed window: quasistatic eta unbounded (the DK fits keep their eta <= 40)
+    key ="%s%s%s_%s_%s" % (tag, ("_f" + FILT) if fk else "", "_dk" if _DKFLAG[0] else "", hashlib.md5(psd_WHz.tobytes()).hexdigest()[:12],
                         "_".join("%s=%s" % kv for kv in sorted(kw.items())))
     f = os.path.join(CACHE, "th_%s.pkl" % key)
     if os.path.exists(f):
@@ -985,6 +1008,9 @@ def run_all(only=None, no_gamma_sub=False):
       gfix = None
       th = fit_thermal_kerr_cached(label, x_th, y_th, **FKW)
       f0_MHz, Gamma_kHz = th["f0"] / 1e6, th["Gamma"] / 1e3
+      if FILT and label == FLAB:                    # filter: tracker cuts and seeds from the unfiltered line (they scale with this first fit)
+          tr = fit_thermal_kerr_cached(label, *thermal_override(label, *_cached(os.path.basename(db)[:-3], db, bg, ids, thermal_id)[3:5]), raw=True, **FKW)
+          f0_MHz, Gamma_kHz = tr["f0"] / 1e6, tr["Gamma"] / 1e3
       nbar = 1.0 / (np.expm1(h * th["f0"] / (kB * T_mid)))
       K_th_hz = th["beta"] * h * th["f0"] / (kB * T_mid)
 
@@ -1063,7 +1089,7 @@ def run_all(only=None, no_gamma_sub=False):
                                             monotonic_tol=opts.get("monotonic_tol"),
                                             smooth_mad=opts.get("wsat_smooth_mad"),
                                             stuck=opts.get("wsat_stuck"), reseed=opts.get("reseed"))
-              else:
+              elif not (FILT and label == FLAB):    # filter: keep the first pass (same w_j as unfiltered); this re-track locks onto 5.0 kHz at 4.92 mV
                 rows = ridge_track(x, spec, drives, fF_MHz, gtone_kHz, Gamma_kHz, y_th_fW,
                                  f0_off_kHz=-delta_omega_kHz,
                                  snr=opts.get("snr", 5.0), mirror_frac=opts.get("mirror_frac", 0.15),
@@ -1397,4 +1423,6 @@ if __name__ == "__main__":
     if "t50" in args and V32:
         T_MIN, FIGS = 0.05, os.path.join(SQ, "kerr_50mK"); ROWS = os.path.join(FIGS, "rowdata")
     args = [a for a in args if a not in ("nogamma", "t50", "v32", "v33", "t200", "dk", "dkover")]
+    if FILT:                                     # readout-filter reanalysis: outputs in <HERE>/out_filter/<FILT>/
+        FIGS = os.path.join(HERE, "out_filter", FILT); ROWS = os.path.join(FIGS, "rowdata")
     run_all(args or None, no_gamma_sub=ng)

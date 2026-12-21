@@ -4,7 +4,7 @@ with their two halves. Reads burst_slices.json, burst_rep.json. usage: python bu
 import os, json, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)); FILT = os.environ.get("FE_FILTER", ""); HERE = os.path.join(HERE, "out_filter", FILT) if FILT else HERE   # as burst_view
 A = json.load(open(os.path.join(HERE, "burst_slices.json"))); L1 = A["rows"]; XS = np.array(A["XS"])
 P = json.load(open(os.path.join(HERE, "burst_rep.json"))); RP = P["rows"]
 K = [("R", "$R$ (cores)"), ("up_in", "strong inner flank / core"), ("lo_in", "weak inner flank / core"), ("cen", r"strong centroid $\omega_j$")]

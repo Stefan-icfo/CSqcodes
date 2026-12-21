@@ -1,5 +1,5 @@
 """#1: is the drive only moving the weight of the undriven line (run 1185) around, or adding/removing weight? Driven rows and the undriven
-line, background run subtracted, floor = median at |f - f0| = 90..110 kHz; weight = integral of (PSD - floor) over f - f0 = -80..+80 kHz,
+line, background run subtracted, floor = median at |f - f0| = 90..110 kHz; weight = integral of (PSD - floor) over f - f0 = -80..+80 kHz (+-40 in filter mode),
 tone core (|f - fF| < 0.3 kHz) left out. Segments relative to the sidebands. Writes sb1_tail.png, sb1_tail.json."""
 import os, json, numpy as np, matplotlib
 matplotlib.use("Agg")
@@ -16,8 +16,8 @@ REF = sys.argv[1] if len(sys.argv) > 1 else "1185"                              
 yu = (np.interp(d, (np.asarray(x_th) - f0) * 1e3, np.asarray(y_th)) if REF == "1185" else spec[int(np.argmin(np.abs(drives - float(REF))))]) * 1e15
 LU = "undriven (run 1185)" if REF == "1185" else "ladder row %s µV" % REF
 print("reference:", LU)
-far = (np.abs(d) > 90)
-W = (np.abs(d) < 80) & (np.abs(d - dF) > 0.3)
+far, B = (np.abs(d) > 90), SB.SUMW or 80                                           # B: weight range (kHz), +-40 in filter mode
+W = (np.abs(d) < B) & (np.abs(d - dF) > 0.3)
 
 
 def excess(y):
@@ -26,9 +26,9 @@ def excess(y):
 
 eu = excess(yu)
 J = json.load(open(os.path.join(SB.HERE, "sb1_local.json")))["rows"]
-segs = lambda w: [("below weak", -80, dF - w - 1), ("weak sb", dF - w - 1, dF - w + 1), ("between weak and tone", dF - w + 1, dF),
+segs = lambda w: [("below weak", -B, dF - w - 1), ("weak sb", dF - w - 1, dF - w + 1), ("between weak and tone", dF - w + 1, dF),
                   ("between tone and strong", dF, dF + w - 1), ("strong sb", dF + w - 1, dF + w + 1),
-                  ("beyond, 1-10 kHz", dF + w + 1, dF + w + 10), ("beyond, >10 kHz", dF + w + 10, 80)]
+                  ("beyond, 1-10 kHz", dF + w + 1, dF + w + 10), ("beyond, >10 kHz", dF + w + 10, B)]
 area = lambda e, a, b: float(np.sum(e[(d >= a) & (d < b)]) * bw)                   # fW
 out = []
 for r in J:

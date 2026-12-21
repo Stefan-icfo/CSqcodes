@@ -4,7 +4,8 @@ Search (recursive): best single step or best episode (two change points), parts 
 directions (signature of every switch seen), each by >= AMIN noise units, significance >= SMIN. $2/$3 also cut into 97-s segments
 (14 blocks) for the same length as $1. usage: python rep_switch_count.py -> rep_switch_count.json"""
 import os, json, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); Z = dict(np.load(os.path.join(HERE, "rep_blocks.npz"))); C = json.load(open(os.path.join(HERE, "rep_clusters.json")))
+HERE = os.path.dirname(os.path.abspath(__file__)); FILT = os.environ.get("FE_FILTER", ""); HERE = os.path.join(HERE, "out_filter", FILT) if FILT else HERE   # as burst_view
+Z = dict(np.load(os.path.join(HERE, "rep_blocks.npz"))); C = json.load(open(os.path.join(HERE, "rep_clusters.json")))
 SW, SN, AMIN, SMIN, KMIN = C["noise_w"], C["noise_lnn"], 3.0, 8.0, 2
 LAD = {"$1": "#1", "$2": "rep1", "$3": "rep2"}; DV = sorted({int(k.split("_")[1]) for k in Z})
 

@@ -34,7 +34,7 @@ def run(pool, ctx, items, ntraj, ch, seed0):
 def heights(x, r, w, curves):
     """strong / weak side-peak height: max of the data (3-bin mean) and of each model curve over the unmasked bins of the side-peak window
     (tracked position +-1 kHz, else 0.8-3 kHz above / below the tone), as in jacobi_dfree_all"""
-    y = r["P"] - r["N"] - r["floor"]; u = r["use"]; ys = np.convolve(np.where(u, y, np.nan), np.ones(3) / 3, "same"); out = []
+    y = DF.inp(r, r["P"]); u = r["use"]; ys = np.convolve(np.where(u, y, np.nan), np.ones(3) / 3, "same"); out = []
     for lo, hi in (((w - 1, w + 1), (-w - 1, -w + 1)) if w else ((0.8, 3.0), (-3.0, -0.8))):
         k = (x > lo) & (x < hi) & u; out.append([float(np.nanmax(ys[k]))] + [float(np.max(m[k])) for m in curves])
     return out
@@ -81,7 +81,7 @@ if __name__ == "__main__" and MODE == "run":
     rows = []
     for i, r in enumerate(R):
         u = r["drives"][0]; cur = [DF.mu_of(p, r, Sf[i][0], x), DF.mu_of(PP, r, np.array(PK[u]["S"]), x), DF.mu_of(S5, r, np.array(ST[u]["S"]), x)]
-        hs, hw = heights(x, r, W[i], [m - r["N"] - r["floor"] for m in cur])
+        hs, hw = heights(x, r, W[i], [DF.inp(r, m) for m in cur])
         rows.append(dict(label=r["label"], V=r["V"], uV=u, fitted=u in FIT, tracked=W[i], delta_orbit=float(d0[i]), delta=float(d[i]), S=Sf[i][0].tolist(),
                          coh=Sf[i][1], n2=Sf[i][2], misfit=P[i][1]["whittle"] / P[i][1]["nbins"], peak=P[i][1]["peak"] / P[i][1]["npeak"] if P[i][1]["npeak"] else None,
                          tone=P[i][1]["tone_ratio"], misfit_orbit=PK[u]["misfit"], misfit_stoch_v5=ST[u]["misfit"], delta_stoch_v5=ST[u]["delta"],
@@ -118,7 +118,7 @@ def sidepeaks(x, r, w, curves):
     of the tracked position (untracked: of the data peak), i.e. the peak top is hidden for every curve"""
     u = r["use"]; out = []
     for s in (1, -1):
-        dp = sidepk(x, u, r["P"] - r["N"] - r["floor"], w, s, r["var"]); c0 = s * w if w else (dp[0] if dp else None)
+        dp = sidepk(x, u, DF.inp(r, r["P"]), w, s, r["var"] / (1.0 if r.get("h") is None else r["h"]) ** 2); c0 = s * w if w else (dp[0] if dp else None)
         out.append(dict(masked=bool(c0 is not None and (~u[abs(x - c0) < 0.25]).any()), data=dp, models=[sidepk(x, u, m, w, s) for m in curves]))
     return out
 
@@ -156,15 +156,15 @@ if __name__ == "__main__" and MODE in ("plot", "table"):
     ST = {o["uV"]: o for o in json.load(open(os.path.join(JD.OUT, "all_TDflatd.json")))["rows"]}
     PV = json.load(open(os.path.join(JD.JOUT, "fit_JBd_V.json")))["params"]; VV = {o["uV"]: o for o in json.load(open(os.path.join(JD.JOUT, "all_JBd_V.json")))["rows"]}
     Q = {nm: {o["uV"]: o for o in c["rows"]} for nm, c in E.items()}
-    M = [("stochastic v5 ($k_1$ 6.07, $\\delta$ unweighted)", "C3", lambda u: (S5, ST[u])), ("orbits V, side peaks x10 ($k_1$ 3.68)", "C2", lambda u: (PP, PK[u])),
-         ("stochastic, $k_1$ 3.68, side peaks x10", "C4", lambda u: (E["k1 3.68"]["params"], Q["k1 3.68"][u])),
-         ("stochastic, $k_1$ 6.07, side peaks x10", "C5", lambda u: (E["k1 6.07"]["params"], Q["k1 6.07"][u])),
+    M = [("stochastic v5 ($k_1$ %.2f, $\\delta$ unweighted)" % S5["k1"], "C3", lambda u: (S5, ST[u])), ("orbits V, side peaks x10 ($k_1$ %.2f)" % PP["k1"], "C2", lambda u: (PP, PK[u])),
+         ("stochastic, $k_1$ %.2f, side peaks x10" % PP["k1"], "C4", lambda u: (E["k1 3.68"]["params"], Q["k1 3.68"][u])),
+         ("stochastic, $k_1$ %.2f, side peaks x10" % S5["k1"], "C5", lambda u: (E["k1 6.07"]["params"], Q["k1 6.07"][u])),
          ("orbits V, plain", "C0", lambda u: (PV, VV[u]))]                # last one: table only (jacobi_dfree_all_v2)
     rows = []
     for r in R:
         u = r["drives"][0]; w = Wp.get(round(r["V"], 3)); cur = [DF.mu_of(p, r, np.array(o["S"]), x) for p, o in (f(u) for _, _, f in M)]
-        rows.append(dict(r=r, u=u, w=w, cur=cur, sp=sidepeaks(x, r, w, [m - r["N"] - r["floor"] for m in cur]), plain_ok=ok(VV[u]) and not VV[u]["at_margin"]))
-    nm = ["v5", "orbV10", "st3.68", "st6.07", "orbV"]
+        rows.append(dict(r=r, u=u, w=w, cur=cur, sp=sidepeaks(x, r, w, [DF.inp(r, m) for m in cur]), plain_ok=ok(VV[u]) and not VV[u]["at_margin"]))
+    nm = ["v5", "orbV10", "st%.2f" % PP["k1"], "st%.2f" % S5["k1"], "orbV"]
     f1 = lambda q, d: "-" if q is None else "%.2f@%.2f d%.0f%%" % (q[1] / d[1], q[0], 100 * q[2]) if d else "%.1f@%.2f" % (q[1], q[0])
     for o in rows:
         for s, sp in zip(("strong", "weak"), o["sp"]):
@@ -189,16 +189,16 @@ if __name__ == "__main__" and MODE == "plot":
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     DAY = datetime.datetime.fromtimestamp(FD.ladder()[0]["t_start"]).strftime("%Y-%m-%d")
-    TL = next("fridge %.0f mK" % (1e3 * float(l.split()[2])) for l in open(os.path.join(FD.HERE, *[".."] * 4, "minmaxtemp_triton2_CD12_B5_F4.txt")) if l.split()[0] == DAY)
+    TL = next("fridge %.0f mK" % (1e3 * float(l.split()[2])) for l in open(os.path.join(FD.HERE, *[".."] * 4, "minmaxtemp_triton2_CD12_B5_F4.txt")) if l.split()[0] == DAY) + (", readout filter divided out" if FD.FILT else "")
     pages = np.array_split(np.arange(len(rows)), 3); C = M[:4]
     for pg, idx in enumerate(pages, 1):
         fig, ax = plt.subplots(len(idx), 2, figsize=(15, 2.2 * len(idx)), gridspec_kw=dict(width_ratios=[1.6, 1]), squeeze=False)
         for j, i in enumerate(idx):
-            o = rows[i]; r, w, u = o["r"], o["w"], o["u"]; y = r["P"] - r["N"] - r["floor"]
+            o = rows[i]; r, w, u = o["r"], o["w"], o["u"]; y = DF.inp(r, r["P"])
             for a, (lo, hi) in ((ax[j, 0], (-15, 30)), (ax[j, 1], (-w - 2, 2 * w + 2) if w else (-6, 8))):
                 kk = (x > lo) & (x < hi); a.semilogy(x[kk], np.maximum(y[kk], 0.05), color="k", lw=0.6)
                 for m, (lb, cl, _) in zip(o["cur"], C):
-                    a.semilogy(x[kk], np.where(r["use"], m - r["N"] - r["floor"], np.nan)[kk], color=cl, lw=1.0)
+                    a.semilogy(x[kk], np.where(r["use"], DF.inp(r, m), np.nan)[kk], color=cl, lw=1.0)
                 for l0, h0 in IV + [(-0.7, 0.7)]:
                     if h0 > lo and l0 < hi:
                         a.axvspan(l0, h0, color="0.9", lw=0, zorder=0)
@@ -211,8 +211,8 @@ if __name__ == "__main__" and MODE == "plot":
         H = [plt.Line2D([], [], color=cl, lw=1, label=lb) for lb, cl in [("data", "k")] + [(lb, cl) for lb, cl, _ in C]]
         fig.legend(handles=H, loc="upper center", bbox_to_anchor=(0.5, 0.975), ncol=5, fontsize=9, frameon=False)
         ax[-1, 0].set_xlabel("offset from drive frequency (kHz)"); ax[-1, 1].set_xlabel("offset (kHz), zoom"); fig.supylabel("signal (fW/Hz)")
-        fig.suptitle("#1, %s: side peaks, stochastic model at $k_1$ 3.68 and 6.07 kHz ($\\gamma$ 0.075 kHz, $\\delta$ per slice under the side-peak objective); labels: "
-                     "red / green / purple / brown; orange: tracked side-peak windows; grey: masked   [%d/%d]" % (TL, pg, len(pages)), fontsize=9.5, y=0.995)
+        fig.suptitle("#1, %s: side peaks, stochastic model at $k_1$ %.2f and %.2f kHz ($\\gamma$ 0.075 kHz, $\\delta$ per slice under the side-peak objective); labels: "
+                     "red / green / purple / brown; orange: tracked side-peak windows; grey: masked   [%d/%d]" % (TL, PP["k1"], S5["k1"], pg, len(pages)), fontsize=9.5, y=0.995)
         fig.tight_layout(rect=(0, 0, 1, 0.96)); fig.savefig(os.path.join(JD.JOUT, "stoch_peakpar_p%d.png" % pg), dpi=100); plt.close(fig)
     V = np.array([o["r"]["V"] for o in rows]); fig, ax = plt.subplots(2, 2, figsize=(14, 8.4)); ax = ax.ravel()
     for a, si, tt in ((ax[0], 0, "strong side peak: height, model / data"), (ax[2], 1, "weak side peak: height, model / data")):

@@ -7,7 +7,12 @@ x = f - f_F in kHz with f_F = zurich_freq1 of the burst run (137.977 MHz); N = b
 Tone = the single bin at f_F. Cache: out_v1/cache_1.npz."""
 import os, re, json, sqlite3, numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out_v1"); os.makedirs(OUT, exist_ok=True)
+HERE = os.path.dirname(os.path.abspath(__file__)); INP = os.path.join(HERE, "out_v1")       # data cache, fixed lines, tracked sidebands (any method)
+FILT = os.environ.get("FE_FILTER", "")   # readout filter (memos/readout_filter/readout_filter_v2): "" = original (signal added to N unfiltered);
+                                         # "emp": signal and flat background x h = smoothed background / its value at the tone; "tank": h = tank x lock-in
+OUT = os.path.join(HERE, "out_filter", FILT, "v1") if FILT else INP
+JOUT = os.path.join(HERE, "out_filter", FILT, "jacobi") if FILT else os.path.join(HERE, "out_jacobi")
+os.makedirs(OUT, exist_ok=True); os.makedirs(JOUT, exist_ok=True)
 DB = "D:/databases CD12_B5_F4/CD12_B5_F4v2.db"
 con = sqlite3.connect("file:%s?mode=ro" % DB, uri=True)
 q = lambda s, *a: con.execute(s, a).fetchall()
@@ -46,9 +51,17 @@ def ladder():
     return out
 
 
+def hshape(x, N):
+    """readout gain for the signal, normalised at the tone: "emp" = background run (41-bin running median); "tank" = measured tank x lock-in"""
+    if FILT == "tank":
+        T = json.load(open(os.path.join(HERE, "out_filter", "tank_sweep.json"))); return np.interp(x, T["x"], T["h_meas"])
+    from scipy.ndimage import median_filter
+    m = median_filter(N, 41, mode="nearest"); return m / np.interp(0.0, x, m)
+
+
 def data(drives=None, with_bursts=True):
     """P, N, floor, M per row (cached). drives: list of uV values or None for all"""
-    f = os.path.join(OUT, "cache_1.npz"); C = dict(np.load(f, allow_pickle=True)) if os.path.exists(f) else {}
+    f = os.path.join(INP, "cache_1.npz"); C = dict(np.load(f, allow_pickle=True)) if os.path.exists(f) else {}
     L = ladder(); fF = L[0]["fF_Hz"]
     if "fs" not in C:
         fs, N = load(BG); C.update(fs=fs, N=N, und=load(UND)[1])
@@ -66,12 +79,12 @@ def data(drives=None, with_bursts=True):
             C["dev_%d" % r["drive_uV"]] = np.abs(m - C[k]).max() / C[k].max(); new = True
     if new:
         np.savez(f, **C)
-    it = int(np.argmin(np.abs(x)))
+    it = int(np.argmin(np.abs(x))); h = hshape(x, C["N"]) if FILT else None
     rows = []
     for r in L:
         if drives is not None and r["drive_uV"] not in drives:
             continue
-        P = C["P_%d" % r["drive_uV"]]; d = dict(r, x=x, P=P, N=C["N"], floor=float(np.median((P - C["N"])[FAR])), itone=it)
+        P = C["P_%d" % r["drive_uV"]]; d = dict(r, x=x, P=P, N=C["N"], floor=0.0 if FILT else float(np.median((P - C["N"])[FAR])), itone=it, **({"h": h} if FILT else {}))
         if "M_%d" % r["drive_uV"] in C:
             d.update(M=C["M_%d" % r["drive_uV"]], nb=int(C["nb_%d" % r["drive_uV"]]), burst_dev=float(C["dev_%d" % r["drive_uV"]]))
         rows.append(d)

@@ -1,0 +1,130 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../sideband_dk/out_filter/empw15/}}
+\makeatletter\let\inputtab\@@input\makeatother   % primitive input: no stray token before \bottomrule
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large \#1 with the readout gain divided out: thermal calibration within $\pm$15\,kHz}\\[3pt]
+{\small 21 December 2026. Follows \texttt{readout\_filter\_sidebands.pdf} (same analysis, thermal fit within $\pm40$\,kHz and $\eta\le15$), which
+stays as it is. Readout gain $h$: \texttt{memos/finite\_exc/readout\_filter\_v2.pdf}. Restore point:
+\texttt{section summary memos/finite\_exc\_before\_filter.pdf}.}\end{center}
+
+\section*{What changed}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Only the thermal calibration of \#1 with $h$.} The quasistatic fit of the undriven run 1185 ($\Gamma$ fixed to the satellite width,
+0.427\,kHz) now runs within $\pm15$\,kHz of the tone with $\eta$ free, instead of $\pm40$\,kHz with $\eta\le15$. The DK fit used by the sideband
+fits ($\eta\le40$) runs within the same $\pm15$\,kHz. The spectra, the tracking (the same 14 rows), the sums ($\pm40$\,kHz) and the S/B\,$>1$ windows
+are those of \texttt{readout\_filter\_sidebands}.
+\item \textbf{Why:} at $\pm40$\,kHz the fit ended on its bound $\eta=15$. Lifting the bound there hands the fit to the far tail, where $1/h$ reaches
+2.9: $\eta$ 21.7, area 161.7\,k\,fW, detuning $+1.57$\,kHz.
+\end{itemize}
+
+\section*{The calibration depends on the fit window}
+\begin{table}[h!]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llcccccc@{}}\toprule
+ & & \multicolumn{4}{c}{window $\pm W$, $\eta$ free} & $\pm40$\,kHz, & whole span, \\
+ & & 10\,kHz & 15\,kHz & 20\,kHz & 40\,kHz & $\eta\le15$ & $\eta\le15$ \\\midrule
+\inputtab ../../sideband_dk/out_filter/empw15/window_table.tex 
+\bottomrule\end{tabular}
+\caption{Quasistatic thermal fit of the undriven run 1185 against the fit window ($\Gamma$ fixed: 0.427\,kHz with $h$, 0.470\,kHz without), and route A
+for the same tracked rows with that fit's area and detuning (dw $=f_F-f_0$). The last two columns are the calibrations used so far: with $h$ in
+\texttt{readout\_filter\_sidebands}, without $h$ before. Route A here and below: mean of the rows used, 3.42\,mV left out.}\label{tab:win}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The fitted numbers keep growing with the window} (Table~\ref{tab:win}, Fig.~\ref{fig:scan}). With $h$, $\eta$ goes from 9.2 to 21.7
+and the area from 89 to 162\,k\,fW between $\pm10$ and $\pm40$\,kHz, and the detuning from $-0.30$ to $+1.57$\,kHz. Without $h$ the rise is
+weaker and flattens beyond $\pm20$\,kHz.
+\item \textbf{Cause:} the undriven line decays much more slowly than the exponential tail of the quasistatic shape (Fig.~\ref{fig:scan}, bottom
+right). With $h$ it peaks at 8.9\,fW/Hz at $+2.5$\,kHz and is still at 3.3\,fW/Hz at $+39$\,kHz. Each window lets the model follow a different
+part of that tail: moving only the high edge from $+15$ to $+40$\,kHz raises the area from 112 to 153\,k\,fW, moving only the low edge from $-15$
+to $-40$\,kHz changes it by 2\,\%. In effect the fitted area follows the power inside the window: at $\pm15$\,kHz with $h$ it is within 1\,\% of
+the summed power there (111.9 against 112.9\,k\,fW).
+\item \textbf{The calibration used before $h$} (whole span, area 119.0\,k\,fW, detuning $+0.78$\,kHz) differs from the $\pm40$\,kHz fit
+(98.4\,k\,fW, $+0.29$\,kHz) mainly through its constant floor. The far wings on both sides pull the floor from 1.04 down to 0.50\,fW/Hz, and the
+line area takes up the difference: adding only the far low side, where there is almost no line, already gives 114.5\,k\,fW.
+\item \textbf{Choice: $\pm15$\,kHz.} It covers the sidebands (the strong one reaches 11.0\,kHz at 5.9\,mV), $h$ stays between 0.77 and 1.02 inside
+it, and the fit ends at $\eta=12.3$, below the old bound.
+\end{itemize}
+
+\section*{The new calibration and what it changes}
+\begin{table}[h!]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccccccc@{}}\toprule
+$h$ & thermal fit & $A_{\rm th}$ (10$^3$\,fW) & dw (kHz) & route A (Hz) & $K_R$ median (range) (Hz) & $K_{\rm th}$ (Hz) & DK $\eta$ & $K_{\rm th,dk}$ (Hz) \\\midrule
+\inputtab ../../sideband_dk/out_filter/empw15/calib_table.tex 
+\bottomrule\end{tabular}
+\caption{The calibration-based numbers of \#1 for each thermal calibration (\texttt{kerr\_fit.py}, \texttt{sb\_dk\_fit.py}). $K_R$: sideband fits,
+13 rows without 3.42\,mV. $K_{\rm th}$: single-point thermal $K$ of the quasistatic fit; DK $\eta$ and $K_{\rm th,dk}$: the DK fit ($\eta\le40$).
+Bold: the new calibration.}\label{tab:cal}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{New calibration:} $f_0$ 137.976890\,MHz, detuning $+0.12$\,kHz, $A_{\rm th}$ 111\,864\,fW, $K_{\rm th}$ 174\,Hz. Against the
+bound-limited $\pm40$\,kHz fit the area is 3.8\,\% smaller and the detuning 0.05\,kHz lower.
+\item \textbf{Route A 398\,Hz} (416 with the $\pm40$\,kHz fit, 465 before $h$) and \textbf{$K_R$ median 293\,Hz} (305, 340). Both follow the smaller
+area: $n_d$ is 3.9\,\% larger.
+\item \textbf{$K_{\rm th,dk}$ 207\,Hz} (340 with the $\pm40$\,kHz fit, 227 before $h$). Within $\pm15$\,kHz the DK fit ends at $\eta$ 14.6, as it did
+before $h$ on the whole span; its jump to 340\,Hz came from the $\pm40$\,kHz window.
+\item \textbf{Unchanged} (\texttt{out\_diff.py}, every output against the $\pm40$\,kHz run): $R$, $\theta$ with $c$ from the windowed, Duffing or
+full-sum $R$, the tone-based $K$, $\delta\omega_{\rm tone}$ and the detunings from $R$ use the summed undriven run, not the fit. They are identical,
+the tone-based $K$ to $3\cdot10^{-7}$ through $\bar n(f_0)$. So are the burst analyses, the switching map and counts, the slice shapes and the local
+fits; the repeat-ladder and own-reference numbers change by at most $3\cdot10^{-7}$ (their near-zero fitted detunings by at most
+$3\cdot10^{-6}$\,kHz).
+\item \textbf{Changed besides Table~\ref{tab:cal}:} $\theta$ of the earlier fits, which uses the fitted area ($-3.8$\,\%; grey crosses in the
+$\theta$ figure), and the analyses that use $n_d$ or the undriven-line detuning: the local $K$ fits ($K$ of \texttt{sb1kF} $-3.8$\,\%), the jitter
+and Langevin models and the Eq.~2.1 fits. Not compared further here.
+\end{itemize}
+
+\section*{How much the window matters, and in which direction}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Window:} with $h$, $\pm5$\,kHz around $\pm15$\,kHz moves route A by $-25$/$+20$\,\% (297--479\,Hz), $K_R$ by $-20$/$+14$\,\%
+(234--335\,Hz) and $K_{\rm th,dk}$ by $-33$/$+17$\,\% (138--243\,Hz) (Table~\ref{tab:cal}, Fig.~\ref{fig:cmp}); without $h$ route A moves by
+$-19$/$+9$\,\% (249--334\,Hz). Route A moves through both the area ($n_d\propto1/A_{\rm th}$) and the detuning ($u$ changes by about 2/3 of a
+change in dw at these $\omega_j$ of 5--11\,kHz). Recomputing route A from the tracked rows with another fit's area and detuning reproduces the
+three runs to 0.1\,Hz.
+\item \textbf{Floor:} the fitted constant floor matters as much as the window. At $\pm15$\,kHz with $h$, fixing it at the far low-side level
+(0.55\,fW/Hz, fitted: 0.92) gives an area 9\,\% larger, detuning $+0.28$\,kHz and route A 444\,Hz; a zero floor gives $+23$\,\%, $+0.55$\,kHz and
+522\,Hz.
+\item \textbf{Direction:} at equal window, dividing out $h$ raises route A by 19, 30 and 44\,\% at $\pm10$, 15 and 20\,kHz
+(Table~\ref{tab:win}). That is the same direction as for the summed undriven reference behind the tone-based $K$, which $h$ raises at
+equal range by 6.5, 14 and 33\,\% at $\pm10$, 20 and 40\,kHz. The direction does not depend on the floor: with both floors fixed at their
+far low-side levels (0.55 and 0.32\,fW/Hz) the ratio at $\pm15$\,kHz is 1.17 (444 against 379\,Hz); the size does. The drop from 465 to 416\,Hz
+in the previous memo came from comparing the whole-span fit without $h$ with the bound-limited $\pm40$\,kHz fit with $h$.
+\item \textbf{Undriven-line detuning:} with $h$ it goes from $-0.30$ to $+0.49$\,kHz between $\pm10$ and $\pm20$\,kHz (Fig.~\ref{fig:cmp},
+bottom right). $\delta\omega_{\rm tone}=+0.16$\,kHz is reached at about $\pm15.5$\,kHz. The best detuning from the windowed $R$ is sharp
+($+0.60$\,kHz; 0.54--0.65 when the rows are resampled) and is reached only at about $\pm22$\,kHz. $R$ does single out a detuning, but the undriven
+line's own detuning is not defined well enough to compare it with, so the previous memo's point that the two no longer agree cannot be decided.
+\end{itemize}
+
+\section*{What this means}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Within $\pm15$\,kHz the fit stays off its bound ($\eta$ 12.3), and the calibration-based $K$ becomes route A 398\,Hz, $K_R$ 293\,Hz and
+$K_{\rm th,dk}$ 207\,Hz. That it lands within 4\,\% of the bound-limited fit is a coincidence: that fit's floor (1.68\,fW/Hz) lies above all of
+the low-side data.
+\item The calibration-based $K$ of \#1 is not pinned down by this fit. The window alone ($\pm10$--20\,kHz) moves it by $-25$/$+20$\,\% with $h$ and
+$-19$/$+9$\,\% without, and the floor level by up to $+31$\,\% more, because the quasistatic shape does not describe the tail of the undriven
+line. The value before $h$ (465\,Hz) was set by the floor of the whole-span fit. The group-A calibration and the main-text memos rest on the
+same kind of fit; they are not redone here.
+\item At equal window, dividing out $h$ raises the calibration-based $K$ (by 17--44\,\% in the variants tried), the same direction as the
+summed reference behind the tone-based $K$.
+\end{itemize}
+
+\section*{Files}
+{\small\sloppy Switch: \texttt{FE\_FILTER=empw15} (a tag ending in \texttt{w}$W$ sets the thermal-fit window of \#1 to $\pm W$\,kHz and lifts the
+quasistatic $\eta$ bound; \texttt{kerr\_fit.THWIN}). Plain \texttt{emp} and no tag give the earlier results unchanged. Outputs:
+\texttt{sideband\_dk\textbackslash out\_filter\textbackslash empw15} (all Block~2 analyses, logs in \texttt{\textbackslash logs}), the calibration in
+\texttt{kerr\_v37\textbackslash out\_filter\textbackslash empw15}; $\pm10$ and $\pm20$\,kHz (calibration and sideband fits only) in
+\texttt{\dots\textbackslash empw10}, \texttt{\dots\textbackslash empw20}. Scripts in \texttt{sideband\_dk}: \texttt{th\_window\_scan.py} (Table~\ref{tab:win},
+Fig.~\ref{fig:scan}), \texttt{th\_floor\_check.py} (floor, window edges, summed power), \texttt{calib\_compare.py} (Tables~\ref{tab:win} and \ref{tab:cal}, Fig.~\ref{fig:cmp}), \texttt{out\_diff.py} (which outputs
+changed). Not committed.\par}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{th_window_scan_1.png}\vspace{-6pt}
+\caption{Quasistatic thermal fit of the undriven run 1185 against the fit window, with $h$ divided out (orange) and without (blue), $\eta$ free; the
+calibrations used so far and the new one are marked. Bottom right: the undriven line with $h$ divided out and three fits.}\label{fig:scan}
+\end{figure}
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{calib_compare_1.png}\vspace{-6pt}
+\caption{Top: route A per row, $n_d$ and the sideband fits' $K_R$ for the calibration before $h$, with $h$ at $\pm40$\,kHz ($\eta\le15$) and with
+$h$ at $\pm15$\,kHz ($\eta$ free). Bottom: route A against the window (recomputed, with and without $h$; squares: the runs), the calibration-based $K$
+of the runs, and the undriven-line detuning against the window with the two model-free detunings.}\label{fig:cmp}
+\end{figure}
+\end{document}

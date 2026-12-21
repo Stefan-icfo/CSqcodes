@@ -13,6 +13,10 @@ from scipy.optimize import curve_fit
 HERE = os.path.dirname(os.path.abspath(__file__)); SQ = os.path.dirname(HERE)
 sys.path.insert(0, SQ)
 import kerr_fit as KF
+FILT = KF.FILT                                   # readout-filter reanalysis of #1 (env FE_FILTER): outputs in sideband_dk/out_filter/<FILT>/
+if FILT:
+    HERE = os.path.join(HERE, "out_filter", FILT); os.makedirs(HERE, exist_ok=True)
+SUMW = 40.0 if FILT else None                    # filter mode: full sums only within +-40 kHz (1/h <= 3; decision of 20 Dec 2026)
 
 T, kB, h = 0.2, KF.kB, KF.h
 LABELS = ["1 v2 951", "3 v4 29", "4 v4 152", "5 v5 4", "6 v5 66", "7 v8 1074", "8 v8 1381", "9 v8 1708", "10 v11 2948"]
@@ -55,13 +59,14 @@ def make_model(gt, fF, f0, kfix=None):
 
 
 def rows_csv(label):
-    p = os.path.join(SQ, "kerr_v37", "rowdata", "rows_%s.csv" % label.replace(" ", "_"))
+    p = os.path.join(SQ, "kerr_v37", *(["out_filter", FILT] if FILT and label == KF.FLAB else []), "rowdata", "rows_%s.csv" % label.replace(" ", "_"))
     hd = open(p).readline()
     return {k: float(hd.split(k + "=")[1].split()[0]) for k in ("Gamma", "dw", "f0", "nbar", "Area_th")}, list(csv.DictReader(open(p).readlines()[1:]))
 
 
 def k_th_dk(label):
-    th = pickle.load(open(glob.glob(os.path.join(SQ, ".cache", "th_%s_dk_*eta_max=40.0*.pkl" % label))[0], "rb"))
+    g = glob.glob(os.path.join(SQ, ".cache", "th_%s%s_dk_*eta_max=40.0*.pkl" % (label, ("_f" + FILT) if FILT and label == KF.FLAB else "")))
+    th = pickle.load(open(max(g, key=os.path.getmtime) if FILT and label == KF.FLAB else g[0], "rb"))   # filter: newest refit
     return th["beta"] * h * th["f0"] / (kB * T)
 
 

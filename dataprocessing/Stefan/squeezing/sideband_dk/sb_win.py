@@ -1,5 +1,5 @@
 """Group A: sideband ratio from windows where the weak sideband stands above the background (memo sideband_A/sideband_N_win).
-Signal S = PSD minus background run minus far level (as sb_mf.py); background B = the background run. Weak-sideband window: contiguous
+Signal S = PSD minus background run minus far level (as sb_mf.py); background B = the background run (FE_FILTER, #1: divided by h, so S/B stays (P-N)/N). Weak-sideband window: contiguous
 bins around its peak with S/B > THR (3-bin running mean), in the outward coordinate x = s(f - fF) - w_j; the strong sideband gets the
 same x-range (mirror). A-, A+ = sums of S over the windows, R = A+/A-; Duffing tests as sb_mf.py; theta with c from this R and the
 full sums of sb_mf.py (A+ + A-, A_th). Usage: python sb_win.py 1 [thr] -> win_rows_1.png, win_summary_1.png, win_1.json"""
@@ -13,6 +13,8 @@ _, db, bg, ids, tid, _, _ = [d for d in KF.DATASETS if d[0] == LAB][0]
 x0, sp0, drives = KF.cached(os.path.basename(db)[:-3], db, bg, ids, tid)[:3]; fF = KF.find_tone(x0, sp0)[0]
 KF.qc.initialise_or_create_database_at(db); yb = KF.load_psd(bg)[1][:len(x0)]; yb = yb[::-1] if LAB in KF.MIRROR else yb
 x, sp = SB.bin70(x0, sp0 * 1e15); yb = SB.bin70(x0, yb * 1e15)[1]; df, bw = (x - fF) * 1e3, np.median(np.diff(x)) * 1e6
+if SB.FILT and n == "1":                                     # filter mode: S = (P - N)/h, so the S/B reference is yb/h
+    z = np.load(os.path.join(SB.SQ, "finite_exc", "out_filter", SB.FILT, "h_%s.npz" % SB.FILT)); yb = yb / np.interp(x * 1e6, z["fs_Hz"], z["h"])
 bad = np.zeros_like(df, bool)
 for a_, b_ in SB.excl_of(LAB):
     bad |= (df > a_ - 0.3) & (df < b_ + 0.3)

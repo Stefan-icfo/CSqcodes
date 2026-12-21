@@ -2,7 +2,8 @@
 F^2 ~ u (u-dw)^2 / K; predicted R_D = coth^2 phi, e^{4 phi} = (3u-dw)/(u-dw). K = the value with the most constant F within the repeat runs
 >= 1.1 mV; then R_D against the measured core R within each run. usage: python rep_f0.py -> rep_f0.json"""
 import os, json, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); Z = dict(np.load(os.path.join(HERE, "rep_blocks.npz"))); KS = np.arange(0.5, 8.001, 0.02)
+HERE = os.path.dirname(os.path.abspath(__file__)); FILT = os.environ.get("FE_FILTER", ""); HERE = os.path.join(HERE, "out_filter", FILT) if FILT else HERE   # as burst_view
+Z = dict(np.load(os.path.join(HERE, "rep_blocks.npz"))); KS = np.arange(0.5, 8.001, 0.02)
 
 
 def duff(w, nd, K):

@@ -3,7 +3,9 @@ bursts beyond noise and trade weight with the core (and weaken the weak sideband
 core height h_c (|x| < 0.1 kHz), outer level s_o (x = 1.0..1.6), inner level s_i (x = -1.6..-1.0), weak-sideband height h_w.
 Read-only sqlite. usage: python burst_stats.py 795 1648 2849 4922"""
 import sqlite3, sys, os, json, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)); FILT = os.environ.get("FE_FILTER", "")
+if FILT:                                                       # readout filter: bursts corrected as burst_view.load, sb1_local.json from BV.HERE
+    import burst_view as BV; HERE = BV.HERE
 con = sqlite3.connect("file:D:/databases CD12_B5_F4/CD12_B5_F4v2.db?mode=ro", uri=True)
 L1 = json.load(open(os.path.join(HERE, "sb1_local.json")))["rows"]
 for drv in sys.argv[1:]:
@@ -13,6 +15,7 @@ for drv in sys.argv[1:]:
     d = np.array(con.execute('SELECT time_param, freq_param, avg_psd FROM "%s" WHERE avg_psd IS NOT NULL' % t).fetchall(), float)
     ts, fs = np.unique(d[:, 0]), np.unique(d[:, 1])
     S = np.full((len(ts), len(fs)), np.nan); S[np.searchsorted(ts, d[:, 0]), np.searchsorted(fs, d[:, 1])] = d[:, 2]
+    S = BV.load(rid)[1] * 1e-15 if FILT else S                  # filter mode: corrected bursts (W/Hz)
     df = (fs - fs[np.argmax(np.nanmean(S, 0))]) / 1e3; M = np.nanmean(S, 0)
     w0 = [r["w0"] for r in L1 if abs(r["V"] - int(drv) / 1e3) < 0.01][0]
     pu = df[np.argmax(np.where(np.abs(df - w0) < 1.2, M, -np.inf))]; pl = df[np.argmax(np.where(np.abs(df + w0) < 1.2, M, -np.inf))]

@@ -26,7 +26,9 @@ def runs(lo, hi, rep):
 L = {"#1": runs(950, 1025, ""), "rep1": runs(1032, 1183, "_rep1"), "rep2": runs(1032, 1183, "_rep2")}
 fs = BV.load(L["#1"][10]["1D"])[0]; S1 = {k: np.array([BV.load(r["1D"])[1] - BV.B for r in v.values()]) for k, v in L.items()}
 FT = {k: fs[np.argmax(s.mean(0))] for k, s in S1.items()}; print("tone bin (Hz from #1):", {k: f - FT["#1"] for k, f in FT.items()})
-df, bw = (fs - FT["#1"]) / 1e3, np.median(np.diff(fs)); FAR = (np.abs(df) > 90) & (np.abs(df) < 110); yb = BV.B
+df, bw = (fs - FT["#1"]) / 1e3, np.median(np.diff(fs)); FAR = (np.abs(df) > 90) & (np.abs(df) < 110); yb = BV.B; SUMW = SB.SUMW or 90
+if BV.FILT:                                                  # readout filter: sums within 40 kHz, S/B with B/h so it stays (P-N)/N
+    z = np.load(os.path.join(SB.SQ, "finite_exc", "out_filter", BV.FILT, "h_%s.npz" % BV.FILT)); yb = BV.B / np.interp(fs, z["fs_Hz"], z["h"])
 
 
 def prep(y):                                                 # sb_mf.prep: tone bridged, far level removed; tone power
@@ -47,7 +49,7 @@ def window(S, w, thr=1.0):                                   # sb_win.window
 
 
 def row(S, w=None, win=None):
-    y, Pt = prep(S); Ap, Am = y[(np.abs(df) < 90) & (df > 0)].sum() * bw, y[(np.abs(df) < 90) & (df < 0)].sum() * bw; Sw = S - np.median(S[FAR])
+    y, Pt = prep(S); Ap, Am = y[(np.abs(df) < SUMW) & (df > 0)].sum() * bw, y[(np.abs(df) < SUMW) & (df < 0)].sum() * bw; Sw = S - np.median(S[FAR])
     w = float(df[df > TB][np.argmax(np.convolve(S, np.ones(5) / 5, "same")[df > TB])]) if w is None else w
     win = window(Sw, w) if win is None else win; h = 0.5 * bw / 1e3
     R = Sw[(df - w > win[0] - h) & (df - w < win[1] + h)].sum() / Sw[(-df - w > win[0] - h) & (-df - w < win[1] + h)].sum() if np.isfinite(win[0]) else np.nan

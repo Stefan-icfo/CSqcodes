@@ -4,7 +4,9 @@ Read-only sqlite. usage: python burst_sb.py 795 1648 2849 4922  -> burst_sb.png,
 import sqlite3, sys, os, json, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)); FILT = os.environ.get("FE_FILTER", "")
+if FILT:                                                       # readout filter: bursts corrected as burst_view.load, files in BV.HERE
+    import burst_view as BV; HERE = BV.HERE
 con = sqlite3.connect("file:D:/databases CD12_B5_F4/CD12_B5_F4v2.db?mode=ro", uri=True)
 L1 = json.load(open(os.path.join(HERE, "sb1_local.json")))["rows"]
 
@@ -16,7 +18,7 @@ def burst_map(drive):
     d = np.array(con.execute('SELECT time_param, freq_param, avg_psd FROM "%s" WHERE avg_psd IS NOT NULL' % t).fetchall(), float)
     ts, fs = np.unique(d[:, 0]), np.unique(d[:, 1])
     S = np.full((len(ts), len(fs)), np.nan); S[np.searchsorted(ts, d[:, 0]), np.searchsorted(fs, d[:, 1])] = d[:, 2]
-    return rid[0], ts, fs, S * 1e15
+    return rid[0], ts, fs, BV.load(rid[0])[1] if FILT else S * 1e15
 
 
 out, figs = {}, []

@@ -23,4 +23,5 @@ for lad, rows in J["rows"].items():
         nd = np.array([tone(b) for b in Bk]) / A0 * NR
         out["%s_%d" % (lad, int(round(o["V"] * 1e3)))] = np.array([m["cen"], nd, m["R"], m["core"]])
         print(lad, o["V"], len(Bk), flush=True)
-np.savez(r"C:\Users\SFORST~1\AppData\Local\Temp\claude\6d9884ff7ee6b0ed\a53ab823-6c9e-4afe-8982-e51766cda100\scratchpad\rep_blocks.npz", **out)
+np.savez(os.path.join(BV.HERE, "rep_blocks.npz") if BV.FILT else   # FE_FILTER: in BV.HERE, where rep_f0 ... rep_switch_map read it
+         r"C:\Users\SFORST~1\AppData\Local\Temp\claude\6d9884ff7ee6b0ed\a53ab823-6c9e-4afe-8982-e51766cda100\scratchpad\rep_blocks.npz", **out)

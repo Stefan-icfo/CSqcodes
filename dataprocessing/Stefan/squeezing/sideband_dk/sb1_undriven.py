@@ -1,5 +1,5 @@
 """Undriven line shapes, probe below (#1, run 1185) vs probe above (#3, run 117): fit (f-fe)^p exp(-(f-fe)/kappa) (x) Lorentzian
-on f - f0 = 0.5..70 kHz (p = 1: thermal self-Kerr line; p = 0: a frequency distribution with a sharp edge). Right: strong sideband of
+on f - f0 = 0.5..70 kHz (FE_FILTER: ..40; p = 1: thermal self-Kerr line; p = 0: a frequency distribution with a sharp edge). Right: strong sideband of
 #1 and #3 at the same drive (2.37 mV, w_j 6.1 kHz), excess/peak vs distance from the sideband. Writes sb1_undriven.png."""
 import os, numpy as np, matplotlib
 matplotlib.use("Agg")
@@ -22,7 +22,7 @@ for LAB, nm, c in (("1 v2 951", "#1, run 1185 (probe below)", "0.3"), ("3 v4 29"
     h = np.nanmax(np.convolve(y, np.ones(7) / 7, "same")[(d > -5) & (d < 10)]); mm = (d > -10) & (d < 60)
     ax[0].plot(d[mm], y[mm] / h, color=c, lw=0.6, label=nm)
     if LAB.startswith("1"):
-        m = (d > 0.5) & (d < 70) & np.isfinite(y); sg = np.abs(y[m]) + 0.3
+        m = (d > 0.5) & (d < (SB.SUMW or 70)) & np.isfinite(y); sg = np.abs(y[m]) + 0.3   # filter mode: fit within 40 kHz
         for pfix, cc in ((1.0, "C2"), (None, "C3")):
             f = model if pfix is None else (lambda dd, fe, kap, G, A, N0: model(dd, fe, kap, 1.0, G, A, N0))
             p0, lo, hi = ([1, 10, 0.5, 0.3, 10, 0], [-6, 0.2, 0, 0.03, 0, -5], [10, 200, 3, 1.5, 1e3, 5]) if pfix is None else \
@@ -63,7 +63,7 @@ for LAB in SB.LABELS:                                                           
 _, db, bg, ids, tid, _, _ = [d for d in SB.KF.DATASETS if d[0] == "1 v2 951"][0]
 x_th, y_th = SB.KF.cached(os.path.basename(db)[:-3], db, bg, ids, tid)[3:5]
 f0 = SB.rows_csv("1 v2 951")[0]["f0"]; d = (np.asarray(x_th) - f0) * 1e3; y = np.asarray(y_th) * 1e15; y = y - np.nanmedian(y[np.abs(d) > 90])
-Wt = np.sum(y[np.abs(d) < 80]) * np.median(np.diff(d)) * 1e3; m = (d > -3) & (d < 70) & np.isfinite(y); sg = np.abs(y[m]) + 0.3
+Wt = np.sum(y[np.abs(d) < (SB.SUMW or 80)]) * np.median(np.diff(d)) * 1e3; m = (d > -3) & (d < (SB.SUMW or 70)) & np.isfinite(y); sg = np.abs(y[m]) + 0.3   # Wt, fit: 40 kHz in filter mode
 for Gc in (0.35, 1.0, 2.5):
     res = []
     for fr in (0, 0.02, 0.05, 0.1, 0.16, 0.25):

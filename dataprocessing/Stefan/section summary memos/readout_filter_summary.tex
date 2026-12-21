@@ -1,0 +1,69 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Readout-filter correction of \#1 --- where we stand (parked)}\\[3pt]
+summary to pick the topic up later; all memos, scripts and outputs are listed in \texttt{squeezing/memos/readout\_filter/README.md}\\[2pt]
+{\small 21 December 2026}\end{center}\vspace{-1em}
+
+\section*{1. Question}
+The \#1 spectra are read through the RLC tank and the lock-in filter, so the recorded power falls by up to $\times3$ across the fit window.
+Did the fits miss the long slopes because this readout gain was not divided out? Every \#1 analysis was redone with it divided out.
+
+\section*{2. What was done}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Readout gain $h$:} the shape of background run 1187 (tank $\times$ lock-in), 1 at the tone, 0.85, 0.68 and 0.50 at $+10$, $+20$,
+$+30$\,kHz. The tank sweep (v43 run 1537: 1.2392\,MHz, 90\,kHz wide) and the stored 50\,kHz lock-in bandwidth explain it; the background
+shape and the measured tank $\times$ lock-in agree within 2\,\% up to $+10$\,kHz and 9\,\% at $+30$\,kHz (\texttt{readout\_filter\_v2}).
+\item \textbf{Spectra:} raw $P-N$, the far level at 90--110\,kHz removed, divided by $h$ (held at its $\pm40$\,kHz value beyond); sums to
+$\pm40$\,kHz instead of $\pm90$\,kHz.
+\item \textbf{Block 1:} all eight line-shape fits refitted (\texttt{readout\_filter\_fits}, v2 with the Jacobi orbit-fit figures).
+\item \textbf{Block 2:} sideband $R$, $\theta$, $K$, repeat ladders, bursts (\texttt{readout\_filter\_sidebands}); the thermal calibration of
+\#1 refitted within $\pm15$\,kHz with $\eta$ free, with a window and floor scan (\texttt{readout\_filter\_calibration}).
+\end{itemize}
+
+\section*{3. Results}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Every line-shape fit gets worse,} by 23--80\,\% in misfit (v5 12.5 $\to$ 17.6 per bin). The added misfit sits next to the
+strong sideband, not in the far tail: 39\,\% at 0.7--10\,kHz, 35\,\% at 10--20\,kHz, 18\,\% at 20--30\,kHz. The shared parameters move ($k_1$
+6.07 $\to$ 9.56\,kHz, $c$ 1.23 $\to$ 1.00\,kHz/mV, $A_T$ 93 $\to$ 148\,k\,fW).
+\item \textbf{Qualitatively nothing changes:} no model fits; $K_2=0$; a noise level rising with drive gains little; the V orbit fit lands on the
+stochastic fit, B is worse; weighting the side peaks trades away the tail; $\theta$ still rises with drive; the repeat ladders switch exactly as
+before (0/46/46\,\% of slices).
+\item \textbf{Sideband numbers:} windowed $R$ $+4$ to $+21$\,\%, windowed $\theta$ up to $+12$\,\% at 4--6\,mV, tone-based $K$ $+20$\,\%
+(2.34 $\to$ 2.80\,kHz; depends on the sum range: $\pm20$\,kHz sums would give 1.72\,kHz). Sideband positions, switching, slice shapes and
+bursts are unchanged.
+\item \textbf{Calibration:} the quasistatic thermal fit does not describe the tail of the undriven line, so its area, $\eta$ and detuning
+follow the fit window and the floor. That puts a systematic of about $-25$/$+20$\,\% (window $\pm10$--20\,kHz) plus up to $+31$\,\% (floor) on
+the calibration-based $K$ (route A, sideband fits), with or without $h$; the earlier 465\,Hz was set by the whole-span fit's floor. At equal
+window, $h$ raises it by 17--44\,\%.
+\end{itemize}
+
+\section*{4. Main takeaway}
+\textbf{For now, the spectral amplitude beyond $\pm15$\,kHz is not trustworthy.} Inside $\pm15$\,kHz, $h$ stays between 0.77 and 1.02
+(correction $\le30$\,\%) and the results there barely move. Beyond, the correction is $\times1.5$--2.9 and rests on $h$ being the signal's
+transfer function (background shape and tank $\times$ lock-in already differ by 9\,\% at 30\,kHz), and the broad pedestal there is not
+understood. Quantities that lean on that range (full sums, the thermal area, tail fits, the calibration-based $K$) carry this uncertainty with
+or without the correction.
+
+\section*{5. Decision}
+The correction is probably more correct, but it does not fix the main misfit. Work continues on the familiar baseline without it
+(\texttt{FE\_FILTER} unset); the correction stays a separate, parked project.
+
+\section*{6. How to pick it up}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Switch:} environment variable \texttt{FE\_FILTER}: \texttt{emp} ($h$, thermal fit within $\pm40$\,kHz) or \texttt{empw15}
+(within $\pm15$\,kHz, $\eta$ free); unset gives the old analysis, unchanged. To run any fit with the new calibration:
+\texttt{python with\_filter.py emp <script> <args>} (in \texttt{squeezing}); it sets the switch for that run only. Outputs go to
+\texttt{out\_filter/<tag>} next to the code. Restore point: \texttt{finite\_exc\_before\_filter.pdf}, git tag \texttt{before-filter-shape}.
+\item \textbf{Decisive test:} measure $h$ for the signal path directly: step the probe so that the thermal line or a weak tone sits at known
+offsets from the 1.25\,MHz demodulation frequency, and record the area against offset.
+\item \textbf{Open:} model the pedestal instead of a constant floor in the thermal calibration; the sum range for $\theta$ and the tone-based $K$;
+whether the group-A calibration carries the same window systematic.
+\item \textbf{Gotchas:} a plain \texttt{\textbackslash input} of a table file before \texttt{\textbackslash bottomrule} silently drops the rule
+(use the primitive \texttt{\textbackslash @@input}); inside the fits, sidebands and calibration memos the paths to other memos still name
+the folders they had before the move to \texttt{memos/readout\_filter}.
+\end{itemize}
+\end{document}

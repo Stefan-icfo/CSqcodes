@@ -7,14 +7,17 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 from scipy.stats import gamma
 HERE = os.path.dirname(os.path.abspath(__file__))
+FILT = os.environ.get("FE_FILTER", "")             # readout-filter reanalysis of #1: outputs in out_filter/<FILT>/, spectra corrected in load()
+if FILT:
+    HERE = os.path.join(HERE, "out_filter", FILT); os.makedirs(HERE, exist_ok=True)
 con = sqlite3.connect("file:D:/databases CD12_B5_F4/CD12_B5_F4v2.db?mode=ro", uri=True)
 q = lambda s, *a: con.execute(s, a).fetchall()
-W = json.load(open(os.path.join(HERE, "win_1.json")))["rows"]
+_WF = os.path.join(HERE, "win_1.json"); W = json.load(open(_WF))["rows"] if os.path.exists(_WF) or not FILT else []   # sb_win windows (filter mode: after sb_win 1)
 NA = 10.2                                                        # periodograms per burst: far-region per-bin scatter 0.314 = 1/sqrt(NA)
 G10, G90 = gamma.ppf([0.1, 0.9], NA, scale=1 / NA)               # noise-only 10-90 % spread of one burst around the mean
 
 
-def load(rid):
+def _load(rid):
     t = q("SELECT result_table_name FROM runs WHERE run_id=?", rid)[0][0]
     if "time_param" in [c[1] for c in q('PRAGMA table_info("%s")' % t)]:
         d = np.array(q('SELECT time_param, freq_param, avg_psd FROM "%s" WHERE avg_psd IS NOT NULL' % t), float)
@@ -23,6 +26,16 @@ def load(rid):
         return fs, S * 1e15
     d = np.array(q('SELECT freq_param, avg_avg_psd_nodrive FROM "%s" WHERE avg_avg_psd_nodrive IS NOT NULL ORDER BY freq_param' % t), float)
     return d[:, 0], d[:, 1] * 1e15
+
+
+def load(rid):
+    """raw PSD (fW/Hz); filter mode: for every run but 1187, S - B minus its far level (90-110 kHz from the tone) divided by h, plus B"""
+    fs, S = _load(rid)
+    if FILT and rid != 1187:
+        z = np.load(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "finite_exc", "out_filter", FILT, "h_%s.npz" % FILT))
+        d = np.abs(fs - float(z["fF_Hz"])) / 1e3; D = S - B; D = D - np.median(D[..., (d > 90) & (d < 110)], -1, keepdims=True)
+        S = B + D / np.interp(np.clip(fs, float(z["fF_Hz"]) - 40e3, float(z["fF_Hz"]) + 40e3), z["fs_Hz"], z["h"])   # h capped beyond +-40 kHz, as kerr_fit
+    return fs, S
 
 
 def bursts(drv):
@@ -38,7 +51,7 @@ def bursts(drv):
     return dict(rid=rid, df=df, S=S, M=M, Sg=Sg, w=w, r=r, Pt=Pt, Ap=Ap, Am=Am, nz=nz)
 
 
-_, B = load(1187)
+_, B = _load(1187)
 if __name__ == "__main__":
     DR = [int(v) for v in sys.argv[1:]]
     fig = plt.figure(figsize=(8.2 * len(DR), 17)); gs = fig.add_gridspec(4, 2 * len(DR), height_ratios=[1.3, 1, 1, 1])

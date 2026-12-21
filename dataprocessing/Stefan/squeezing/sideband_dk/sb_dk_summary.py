@@ -4,9 +4,12 @@
 K_Rsb = K_R theta/s: the same with the sideband areas as the thermal reference (n_d from the row itself); like K_sb it scales as
 T_drive/T_assumed, so K_sb = K_Rsb at any T if Eq. (2.1) holds.  Writes sb_dk_summary.json and sb_dk_table.tex."""
 import os, json, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); SQ = os.path.dirname(HERE)
+import sb_dk_fit as SB                                       # FE_FILTER: #1's json and filtered rowdata, outputs in SB.HERE; other labels as before
+HERE, H0 = SB.HERE, os.path.dirname(os.path.abspath(__file__))
 LABELS = ["1 v2 951", "3 v4 29", "4 v4 152", "5 v5 4", "6 v5 66", "10 v11 2948"]
 MAIN = {"1 v2 951": 475, "3 v4 29": 490, "4 v4 152": 381, "5 v5 4": 369, "6 v5 66": 428, "10 v11 2948": 76.7}
+if SB.FILT:                                                  # filtered #1: route-A K of its refitted calibration (kerr_v37/out_filter)
+    MAIN[SB.KF.FLAB] = float(np.mean([float(q["K_row_Hz"]) for q in SB.rows_csv(SB.KF.FLAB)[1] if q["in_K_mean"] == "1"]))
 
 
 def med(v, ok=None):
@@ -16,9 +19,8 @@ def med(v, ok=None):
 
 out, tex = {}, []
 for lab in LABELS:
-    D = json.load(open(os.path.join(HERE, "sb_dk_%s.json" % lab.replace(" ", "_"))))
-    hd = open(os.path.join(SQ, "kerr_v37", "rowdata", "rows_%s.csv" % lab.replace(" ", "_"))).readline()
-    A_th = float(hd.split("Area_th=")[1].split()[0])
+    D = json.load(open(os.path.join(HERE if lab == SB.KF.FLAB else H0, "sb_dk_%s.json" % lab.replace(" ", "_"))))
+    A_th = SB.rows_csv(lab)[0]["Area_th"]
     r, s = D["rows"], D["cal"]
     F = lambda nm, i: np.array([q["fits"][nm]["p"][i] for q in r])
     fr = [q["fits"]["free"] for q in r]

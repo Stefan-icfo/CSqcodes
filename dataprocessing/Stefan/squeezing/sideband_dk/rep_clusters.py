@@ -2,7 +2,8 @@
 (k-means, both repetitions pooled); per cluster: centre, share of blocks, scatter vs noise; separation in noise units; dw of each centre
 (Duffing, K of rep_f0.json) and the force ratio F^2_b/F^2_a (1 = same force, i.e. an f0 jump). usage: python rep_clusters.py -> rep_clusters.json"""
 import os, json, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); Z = dict(np.load(os.path.join(HERE, "rep_blocks.npz"))); K = json.load(open(os.path.join(HERE, "rep_f0.json")))["K"]
+HERE = os.path.dirname(os.path.abspath(__file__)); FILT = os.environ.get("FE_FILTER", ""); HERE = os.path.join(HERE, "out_filter", FILT) if FILT else HERE   # as burst_view
+Z = dict(np.load(os.path.join(HERE, "rep_blocks.npz"))); K = json.load(open(os.path.join(HERE, "rep_f0.json")))["K"]
 QUIET = [954, 1145, 1978, 2374, 4922]
 sw = np.median([np.std(np.diff(Z["%s_%d" % (l, v)][0])) / np.sqrt(2) for l in ("rep1", "rep2") for v in QUIET])
 sn = np.median([np.std(np.diff(np.log(Z["%s_%d" % (l, v)][1]))) / np.sqrt(2) for l in ("rep1", "rep2") for v in QUIET])

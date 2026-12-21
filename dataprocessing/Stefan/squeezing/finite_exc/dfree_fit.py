@@ -4,9 +4,10 @@ parameters fixed, (2) Nelder-Mead over k1, gamma, c (A_T profiled) with the delt
 ladder (3.418 mV excluded) with the final shared parameters, and a final evaluation with 2000 trajectories and new seeds.
 usage: python dfree_fit.py NAME [rounds=2] [maxiter=60] [start=fit_TDflat7.json] -> out_v1/fit_NAME.json, out_v1/all_NAME.json"""
 import os, sys, json, math, time, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out_v1")
+HERE = os.path.dirname(os.path.abspath(__file__))
 A = sys.argv[1:]; NAME = A[0] if A and "=" not in A[0] else "TDflatd"; OPT = dict(a.split("=", 1) for a in A if "=" in a)
 import fe_data as FD
+OUT = FD.OUT                                       # out_v1, or out_filter/<FE_FILTER>/v1
 FIT = [552, 795, 1145, 1648, 2374, 4102, 5907]; ALL = [r["drive_uV"] for r in FD.ladder() if r["drive_uV"] != 3418]
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "..", "simulations")))
 sys.argv = ["thermal_duffing_fit.py", "dfree", "rows=" + ",".join(map(str, ALL)), "bg=flat", "both"]

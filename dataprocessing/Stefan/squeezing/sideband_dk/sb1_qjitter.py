@@ -22,9 +22,9 @@ for a_, b_ in excl:
 du = (x_th - f0) * 1e3; Su = y_th * 1e15; Su = Su - np.nanmedian(Su[np.abs(du) > 90])
 sm = np.convolve(Su, np.ones(7) / 7, "same"); i0 = np.argmax(np.where((du > -3) & (du < 6), sm, -np.inf))
 fe = du[np.where((du < du[i0]) & (sm < 0.5 * sm[i0]))[0][-1]]                     # half-rise point of the edge = quiet frequency f_q
-bw = np.median(np.diff(du)) * 1e3                                                   # Hz
-k = (du > fe - 1) & (du < 80) & np.isfinite(Su); D, Wd = du[k] - fe, Su[k] * bw      # excursion D (kHz) and weight there (fW)
-Wu = float(np.sum(Su[(du > -80) & (du < 80)]) * bw)
+bw, B = np.median(np.diff(du)) * 1e3, (SB.SUMW if N == "1" else None) or 80       # Hz; B: weight range (kHz), +-40 for #1 in filter mode
+k = (du > fe - 1) & (du < B) & np.isfinite(Su); D, Wd = du[k] - fe, Su[k] * bw       # excursion D (kHz) and weight there (fW)
+Wu = float(np.sum(Su[(du > -B) & (du < B)]) * bw)
 L = lambda z, G: G / np.pi / (z * z + G * G) / 1e3                                  # Lorentzian per Hz, z and G in kHz
 print("#%s undriven: edge f_q - f0 %+.2f kHz, tone at f_q %+.2f kHz, total weight %.0f fW" % (N, fe, dF - fe, Wu))
 
@@ -51,7 +51,7 @@ for r in J:
     kk = int(np.argmin(np.abs(drives - r["V"] * 1e3))); y = spec[kk] * 1e15; y = y - np.nanmedian(y[far])
     G = GQ or r["up"]["fits"]["LS"]["p"]["G"]; pk =lambda c_: df[np.argmax(np.where((np.abs(df - c_) < 1.2) & OK, y, -np.inf))]
     w0 = 0.5 * (pk(r["w0"]) - pk(-r["w0"])); d0 = dF - fe; u0 = (2 * d0 + np.sqrt(d0 * d0 + 3 * w0 * w0)) / 3
-    m = (((df > w0 - 3) & (df < w0 + 40)) | ((df < -w0 + 1.5) & (df > -w0 - 12))) & (np.abs(df) > 0.4) & OK
+    m = (((df > w0 - 3) & (df < (min(w0 + 40, B) if SB.SUMW else w0 + 40))) | ((df < -w0 + 1.5) & (df > -w0 - 12))) & (np.abs(df) > 0.4) & OK   # #1 filter mode: <= 40 kHz
     mu = m & (df > 0); wt = 1 / (np.abs(y) + 0.5); xo, xw = df - w0, -(df + w0)
     wq, Aq, Bq = state(u0, d0, G, np.zeros(1), False); Pq = Aq[0] * L(df - wq[0], G) + Bq[0] * L(df + wq[0], G)
     rms = lambda md: float(np.sqrt(np.mean(((y - md) * wt)[mu] ** 2)))

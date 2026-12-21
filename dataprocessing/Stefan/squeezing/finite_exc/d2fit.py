@@ -38,17 +38,18 @@ POS = {"k1", "gamma", "c", "A_T", "tau"}
 def prepare():
     x, rows, C = FD.data(UND + LOW + RES, with_bursts=True); bw = np.median(np.diff(x)) * 1e3
     fbg, Sb = FD.load(FD.BG - 1); Sb = Sb[np.isfinite(Sb).all(1)]; MN = len(Sb) * Sb.mean(0) ** 2 / Sb.var(0, ddof=1)
-    FL = json.load(open(os.path.join(FD.OUT, "fixed_lines_1.json"))); pad = FL["pad_kHz"]
+    FL = json.load(open(os.path.join(FD.INP, "fixed_lines_1.json"))); pad = FL["pad_kHz"]
     IV = [(l["lo"] - pad, l["hi"] + pad) for l in FL["fixed"]] + [(17.12 - 0.15, 17.12 + 0.15)]
     mask = np.any([(x > a) & (x < b) for a, b in IV], 0)
     use = (x > XLO) & (x < XHI) & (np.abs(x) >= TONE) & ~mask; tw = np.abs(x) < TONE
     grp = ([("undriven", UND)] if UND else []) + [("%.3f mV" % (v / 1e3), [v]) for v in LOW + RES]; R = []
     for lab, vs in grp:
         rr = [r for r in rows if r["drive_uV"] in vs]; P = np.mean([r["P"] for r in rr], 0); M = np.sum([r["M"] for r in rr], 0)
-        N = rr[0]["N"]; fl = float(np.mean([r["floor"] for r in rr])); V = 0.0 if lab == "undriven" else vs[0] / 1e3
-        R.append(dict(label=lab, V=V, drives=vs, P=P, N=N, floor=fl, var=P ** 2 / M + N ** 2 / MN, tone=float(np.sum((P - N - fl)[tw]) * bw), use=use, wins=None))
+        N = rr[0]["N"]; fl = float(np.mean([r["floor"] for r in rr])); V = 0.0 if lab == "undriven" else vs[0] / 1e3; h = rr[0].get("h")
+        R.append(dict(label=lab, V=V, drives=vs, P=P, N=N, floor=fl, h=h, var=P ** 2 / M + N ** 2 / MN,
+                      tone=float(np.sum(((P - N - fl) / (1.0 if h is None else h))[tw]) * bw), use=use, wins=None))
     if SB:                                         # windows around the tracked sidebands (stageA_1.json): strong w-1.5..w+2.5, weak -w-1.5..-w+1.5
-        W = {round(o["drive_mV"], 3): o["main"]["x0"] for o in json.load(open(os.path.join(FD.OUT, "stageA_1.json")))["rows"] if o.get("main")}
+        W = {round(o["drive_mV"], 3): o["main"]["x0"] for o in json.load(open(os.path.join(FD.INP, "stageA_1.json")))["rows"] if o.get("main")}
         for r in R:
             w = W[round(r["V"], 3)]; wins = [use & (x > w - 1.5) & (x < w + 2.5), use & (x > -w - 1.5) & (x < -w + 1.5)]
             if 2 * w + 1.5 < XHI:                  # the curved line near 2 w_j (harmonics.py: strong side, u = 1.87-2.0)
@@ -59,12 +60,14 @@ def prepare():
 
 def mu_of(p, r, S, x):
     """model mean PSD of a row (Eq. 11); in sideband-window mode plus a weighted-least-squares linear baseline in each window"""
-    mu = r["N"] + r["floor"] + p["A_T"] * 1e3 * S
+    g = 1.0 if r.get("h") is None else r["h"]                    # readout filter (FE_FILTER): signal and background seen through h
+    mu = r["N"] + r["floor"] + g * p["A_T"] * 1e3 * S
     if BGN and not r["wins"]:                      # whole-spectrum mode: background per row, BGN Gaussians (sigma = spacing) or a constant, WLS
         if BGN == "flat":
             B = np.ones((len(x), 1))
         else:
             c = np.linspace(XLO, XHI, BGN); B = np.exp(-0.5 * ((x[:, None] - c) / (c[1] - c[0])) ** 2)
+        B = B * (g if np.ndim(g) == 0 else g[:, None])
         u = r["use"]; sw = 1 / np.sqrt(r["var"][u])
         mu = mu + B @ np.linalg.lstsq(B[u] * sw[:, None], (r["P"] - mu)[u] * sw, rcond=None)[0]
     for wm in r["wins"] or []:
@@ -72,6 +75,11 @@ def mu_of(p, r, S, x):
         A = np.array([[wt.sum(), (wt * t).sum()], [(wt * t).sum(), (wt * t * t).sum()]]); b = np.linalg.solve(A, [(wt * d).sum(), (wt * d * t).sum()])
         mu = mu.copy(); mu[wm] += b[0] + b[1] * t
     return mu
+
+
+def inp(r, a):
+    """data or model mean minus background and floor; divided by the readout shape h in filter mode (input-referred)"""
+    return (a - r["N"] - r["floor"]) / (1.0 if r.get("h") is None else r["h"])
 
 
 def pairs(a, use):

@@ -4,11 +4,11 @@ import os, sys, json, datetime, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import fe_data as FD
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "out_v1"); NAME = sys.argv[1] if len(sys.argv) > 1 else "TDflatd"
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = FD.OUT; NAME = sys.argv[1] if len(sys.argv) > 1 else "TDflatd"
 E, E5 = [json.load(open(os.path.join(OUT, "all_%s.json" % n))) for n in (NAME, "TDflat7")]; d5 = E5["params"]["delta"]
 L = {r["drive_uV"]: r for r in FD.ladder()}; t0 = min(r["t_start"] for r in L.values())
 DAY = datetime.datetime.fromtimestamp(t0).strftime("%Y-%m-%d")
-TL = next("fridge %.0f mK" % (1e3 * float(l.split()[2])) for l in open(os.path.join(FD.HERE, *[".."] * 4, "minmaxtemp_triton2_CD12_B5_F4.txt")) if l.split()[0] == DAY)
+TL = next("fridge %.0f mK" % (1e3 * float(l.split()[2])) for l in open(os.path.join(FD.HERE, *[".."] * 4, "minmaxtemp_triton2_CD12_B5_F4.txt")) if l.split()[0] == DAY) + (", readout filter divided out" if FD.FILT else "")
 V = np.array([o["V"] for o in E["rows"]]); d = np.array([o["delta"] for o in E["rows"]]); fit = np.array([o["uV"] in E["fit_rows"] for o in E["rows"]])
 t = np.array([(L[o["uV"]]["t_start"] - t0) / 60 for o in E["rows"]]); m, m5 = (np.array([o["misfit"] for o in e["rows"]]) for e in (E, E5))
 fig, ax = plt.subplots(1, 3, figsize=(15, 4))

@@ -13,7 +13,7 @@ def area(y, bridge=True):
     y = y.copy(); m = np.abs(df) < 0.2
     if bridge:
         y[m] = np.interp(df[m], df[~m], y[~m])
-    y = y - np.median(y[FAR]); s = (np.abs(df) < 90) & (df != 0)
+    y = y - np.median(y[FAR]); s = (np.abs(df) < (40.0 if BV.FILT else 90)) & (df != 0)     # FE_FILTER: sums within 40 kHz (as sb_mf)
     return y[s].sum() * bw, float((y * df)[(df > -5) & (df < 15)].sum() / y[(df > -5) & (df < 15)].sum())
 
 

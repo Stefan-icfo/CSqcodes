@@ -1,0 +1,59 @@
+# HANDOFF: is the undriven thermal line shape carried over to the strong sideband?
+
+Status: planned 21 Dec 2026, not started. Baseline analysis (`FE_FILTER` unset). Misfit candidate for the #1 line-shape
+fits (see `memos/finite_exc/curved_2wj_lines_v5.pdf`, `jacobi_dfree_all_v2.pdf`, the peak-weighted stochastic fits).
+
+## Hypothesis (user, 21 Dec)
+By eye, especially in the weaker-driven slices, the driven spectrum looks like the undriven thermal line, its peak and
+its long one-sided tail unchanged in shape, moved so that its peak sits on the strong sideband at +w_j.
+
+## Physics so far
+- Position: standard. The strong sideband is the mode's own thermal motion dressed by the driven amplitude: small
+  fluctuations oscillate at the drive plus (2u - delta), u = K n_d, pulled to w_j by the +/- coupling (squeezing),
+  which also makes the weak sideband as a mirror image with relative weight 1/R. With white noise and damping the
+  undriven line and the sideband are Lorentzians of the same width Gamma, so the shape is trivially retained.
+- Shape: #1's undriven line is far broader than Gamma (free fit 2.4 kHz against 0.43-0.47 kHz from the satellites,
+  plus a tail to beyond +30 kHz). For the sideband to inherit it, the broadening must move the dressed frequency
+  one-to-one:
+  - slow f0 changes (slower than about 1 ms) are NOT inherited: the driven amplitude readjusts, d w_j / d f0 =
+    0.02-0.08 at strong drive (`section summary memos/freq_noise_summary.pdf`);
+  - fast f0 jitter (faster than the amplitude can follow) IS inherited one-to-one, the weak sideband getting the
+    mirror image: the fast-jitter model of App. B of `memos/sideband_A/sideband_1_local.pdf` (quiet fraction 16-33 %)
+    reproduced the shoulder in absolute power within 10-20 % from 0.55 to 5.9 mV;
+  - thermal Kerr spread (stochastic and Jacobi models) is inherited with a different shape: under drive the spread
+    follows the orbit-frequency dispersion nu(h) of the driven state (which even dips before it rises), not the
+    undriven K n. Possibly why those models need k1 ~ 6 kHz for the tail but ~ 3.7 kHz for the side peaks.
+- So if the impression holds quantitatively, it points away from the single-mode thermal-Kerr picture, towards fast
+  jitter or a broadening of the undriven line that the drive carries along.
+
+## Test 1: template fit (the main test, 30-45 min)
+- Template U(x): the undriven line, P - N of run 1185 with background 1187 (70.41-Hz bins, same as #1), smoothed
+  enough not to inject its own noise (e.g. running mean, or the quasistatic fit plus a smoothed residual). Alternatives:
+  the mean of the lowest rows (10-30 uV), or the realigned undriven line from `HANDOFF_f0_wander.md` (preferred once it
+  exists: the slow-wander part of the width should NOT be inherited).
+- Model per #1 slice: N + floor + a U(x - x_s) + b U(-x - x_s) (mirrored, for the weak sideband) + optional narrow
+  Duffing part (a Lorentzian pair at +-w_j, width Gamma_sat), the tone window |x| < 0.7 kHz and the fixed lines masked
+  as in the fits. x_s puts U's peak on the tracked strong side peak (`finite_exc/out_v1/stageA_1.json`, main x0; or
+  rowdata wsat_kHz), free within +-0.3 kHz. Fit a, b (expect b ~ a/R), the narrow part and the floor.
+- Likelihood: the Whittle term of the fits (pairs of bins, M from the burst scatter; `fe_data.data()`,
+  `d2fit.nll`/`pairs`), so the misfit per bin is directly comparable with v5 and the delta-per-slice fit; misfit and
+  model/data area by region as `filter_regions.py` (weak side, 0.7-10, 10-20, 20-30 kHz).
+- Read-out: misfit against v5 per slice and region; a and b against drive; the share of the narrow part (the quiet
+  fraction of App. B?).
+
+## Test 2: tail length against drive
+- Per slice measure the tail beyond the strong side peak in kHz (e.g. the offset from the peak where P - N falls to
+  1/2, 1/e and 1/10 of the peak height, and the first moment over [w_j + 0.7, w_j + 15] kHz), and the same on U.
+- Inherited shape: the tail length stays the same at every drive and equals U's. Driven-state dispersion: it changes
+  with drive. Compute the same numbers on the v5 and Jacobi model curves for contrast.
+
+## Test 3: mirrored tail on the weak side
+- An inherited shape puts a mirrored tail below -w_j at about 1/R^2 of the strong side's. Compare the weak-side region
+  of the data with v5 (model/data area there is 0.95-1.09 now) and with the template fit's b term.
+
+## Other datasets
+#4 (v4, 3.35-Hz bins, background 119, thermal 117) and #3-#6 for the same template test if #1 supports the hypothesis.
+
+## Output and rules
+Scripts in a new `squeezing/thermal_shape/` (outputs in its `out/`), memos in a new `squeezing/memos/thermal_shape/`;
+short code; never overwrite existing outputs; 3.42 mV excluded; read-only database access; one 12-process job at a time.

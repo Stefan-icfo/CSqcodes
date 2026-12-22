@@ -1,0 +1,97 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../kerr_v38/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}{\Large Thermal calibration v38: every route on the summed thermal area}\\[3pt]
+{\small 21 December 2026. New version of the calibration behind \texttt{kerr\_memo\_short\_v37\_200mKassumption} (v37); v37, its files and all
+memos are unchanged. Companions: \texttt{sideband\_A/sideband\_1\_mf} (the model-free route, which already used the summed area),
+\texttt{section summary memos/readout\_filter\_summary} (spectral amplitude beyond $\pm15$\,kHz not trustworthy).}\end{center}
+
+\section*{What changed}
+The drive phonon number of every row is $n_d=(A_{\rm tone}/A_{\rm th})\,(\bar n+\tfrac12)/s$, with $A_{\rm th}$ the area of the undriven
+(thermal) line, $\bar n$ its phonon number and $s$ the group calibration. Route A gives $K=u/n_d$ per row. Three things change:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{$A_{\rm th}$: fitted $\rightarrow$ summed.} v37 used the area of the quasistatic line-shape fit; v38 uses the summed area $A_0$ of
+the model-free route (\texttt{sb\_mf}): 70\,Hz bins, the far level (median at 90--110\,kHz from the tone) subtracted, summed within $\pm90$\,kHz;
+the fixed lines listed for \#3 and \#6 are bridged ($\pm0.3$\,kHz), those of \#7--\#10 stay in (\#8--\#10 notch them in the tracking; notched away from
+the mode line, $A_0$ would change by $-2.6$\,\% for \#7, $-1.6$\,\% for \#10 and $\le0.1$\,\% for \#8 and \#9). \#10's sweep ends at $\pm54.9$\,kHz, so it is summed within
+$\pm44.9$\,kHz with the far level at 44.9--54.9\,kHz. \texttt{sb\_mf} itself ran on \#1 and \#3--\#6 ($A_0$ identical); for \#7--\#10 the recipe
+is an extension.
+\item \textbf{Mode temperature: 200\,mK $\rightarrow$ max(cryostat, 60\,mK)}, i.e.\ the default of \texttt{kerr\_fit}: group A 60\,mK
+($\bar n+\frac12=9.07$ instead of 30.2), B 133.4, C 136.5, D 156.6\,mK.
+\item \textbf{The group-A 3.42\,mV row is dropped} (user rule), after tracking and $\Gamma_{\rm sat}$, so $\Gamma$, $f_0$ and $\delta\omega$ are as in v37.
+It leaves the $K$ mean of \#1, \#3 and \#4, and it moves the median-$n_d$ cut that selects the rows: the 1.65\,mV row enters the $K$ mean of
+\#1 and \#4 and leaves that of \#6.
+\end{itemize}
+Unchanged: tracking, $\Gamma_{\rm sat}$, $f_0$ and $\delta\omega$ from the undriven line, the rules that select the rows, the sideband line-shape fits.
+
+\begin{table}[h!]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccccc@{}}\toprule
+ & & $T$ (mK) & $A_{\rm fit}$ & $A_0/A_{\rm fit}$ & $s$ & \multicolumn{2}{c}{$K$, route A (Hz)} & $K_{\rm own}$ (Hz) & $K_R$, median (Hz) & $K_{\rm th}^{\rm DK}$ (Hz)\\
+ & group & v37$\rightarrow$v38 & (k\,fW) & & v37$\rightarrow$v38 & v37 & v38 & v38 & v37$\rightarrow$v38 & v37$\rightarrow$v38\\\midrule
+\#1  & A & 200$\rightarrow$60    & 119.0 & 1.627 & 1 (ref.)          & 475  & \textbf{2559} & 2559 & 340$\rightarrow$1841 & 227$\rightarrow$755\\
+\#3  & A & 200$\rightarrow$60    & 78.5  & 1.046 & 10.39$\rightarrow$16.44 & 490  & 2663 & 162  & 328$\rightarrow$1668 & 66$\rightarrow$222\\
+\#4  & A & 200$\rightarrow$60    & 171.2 & 1.393 & 1.151$\rightarrow$1.343 & 381  & 1979 & 1473 & 237$\rightarrow$1271 & 222$\rightarrow$742\\
+\#5  & A & 200$\rightarrow$60    & 171.9 & 1.316 & 0.787$\rightarrow$0.973 & 369  & 2002 & 2056 & 174$\rightarrow$940  & 226$\rightarrow$754\\
+\#6  & A & 200$\rightarrow$60    & 53.3  & 1.561 & 1.608$\rightarrow$1.766 & 428  & 2398 & 1358 & 227$\rightarrow$1276 & 242$\rightarrow$807\\
+\#7  & B & 200$\rightarrow$133.4 & 6.78  & 1.145 & 1                 & 9.5  & 16.3 & 16.3 & 12.1$\rightarrow$20.8 & 17.0$\rightarrow$25.4\\
+\#8  & C & 200$\rightarrow$136.5 & 127.5 & 0.945 & 2.889$\rightarrow$2.537 & 144.8 & 176.0 & 69.4 & 2287$\rightarrow$2780 & 61$\rightarrow$89\\
+\#9  & C & 200$\rightarrow$136.5 & 459.6 & 0.830 & 1 (ref.)          & 54.0 & 65.6 & 65.6 & 91$\rightarrow$111   & $-84\rightarrow-122$\\
+\#10 & D & 200$\rightarrow$156.6 & 32.2  & 0.963 & 1                 & 76.7 & 94.4 & 94.4 & 124$\rightarrow$153  & $-77\rightarrow-98$\\\bottomrule
+\end{tabular}
+\caption{v37 against v38 for every ladder. $K$: route A on the group calibration ($s$; A on \#1's reference, C on \#9's); $K_{\rm own}$: on the
+ladder's own reference ($K/s$); $K_R=u_R/n_d$ from the sideband ratio of the DK fits; $K_{\rm th}^{\rm DK}$: thermal Kerr of the DK fits, on the own
+reference ($\times T_{\rm v37}/T_{\rm v38}$). Sources: \texttt{kerr\_v38/kerr\_summary.csv}, \texttt{cal\_groups.csv},
+\texttt{sideband\_dk/v38/sb\_dk\_v38\_table.csv}.}\label{tab:v38}
+\end{table}
+
+\section*{Result}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Group A: $K$ rises $\times5.2$--5.6}, i.e.\ $1.627$ (\#1's summed against fitted area, carried to all of A by the group calibration)
+$\times\,3.33$ (200 $\rightarrow$ 60\,mK) $=5.42$ (\#5 exactly); the deviations of \#1, \#3, \#4 and \#6 come from the changed rows (dropped
+3.42\,mV row, median cut), which also move $s$ of \#3 and \#6 beyond the area ratio. On \#1's calibration: \textbf{1979--2663\,Hz, mean 2320,
+$\pm14$\,\%} (v37: 369--490, mean 428, $\pm13$\,\%). The relative spread is unchanged.
+\item \textbf{\#1: route A 2.56\,kHz against 2.34\,kHz (median; 2.27--2.43 without 3.42\,mV) from the model-free route} at $\delta\omega_{\rm tone}$
+(\texttt{sideband\_1\_mf}). Both now use the same $A_0$ and 60\,mK, so they agree to 10\,\% (route A's mean over its seven rows against
+the model-free median; 1.10 on the same seven rows, 1.03--1.18 per row). What remains is mostly the frequency side: $\delta\omega$ of the
+undriven line (0.78\,kHz) instead of the tone detuning (0.16\,kHz) makes route A's $u$ 7--15\,\% larger; the tone power, read by the tracker
+in route A and by the $\pm0.7$\,kHz bridge in \texttt{sb\_mf}, differs by 0.97--1.04 on these rows (1.03--1.26 at 0.55--1.37\,mV).
+\item \textbf{Groups B--D: $\times1.2$--1.7}: the temperature (200\,mK $\rightarrow$ cryostat, $\times1.28$--1.50) and the area ($\times0.83$--1.14).
+Group C on \#9's calibration: 66--176\,Hz, mean 121, max/min 2.68 (as in v37).
+\item $K_R$ follows route A (same $n_d$); $K_{\rm th}^{\rm DK}$ changes by the temperature only.
+\end{itemize}
+
+\section*{Caveats}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{$A_0$ depends on how far out it is summed.} For \#1 the summed area is $0.62,\,0.87,\,1.05,\,1.46,\,1.59,\,1.63\times$ the fitted area
+within $\pm10,\,15,\,20,\,40,\,60,\,90$\,kHz. The excess over the fit is the pedestal at 20--60\,kHz, where the spectral amplitude is not
+trustworthy (readout-filter summary). Summed within $\pm15$\,kHz, group A's $K$ would be about half the v38 value (\#1: about 1.4\,kHz); within
+$\pm20$\,kHz it would be $3.5\times$ v37. The $\pm90$\,kHz convention makes all routes consistent; it does not settle the absolute value.
+\#10's convention ($\pm44.9$\,kHz, far level at 44.9--54.9\,kHz) would change \#7 and \#9 by $\le1.1$\,\% but group A by $-3$ to $-22$\,\%,
+so \#10 (and D's $\alpha$) is comparable to B and C unless it carries a pedestal like group A's.
+\item \textbf{\#3's group calibration is unphysical}: with $s=16.4$ its own reference would hold 0.55 phonons (2\,mK). The own references of
+\#4 and \#6 would sit at 45 and 34\,mK, \#5 at 62\,mK, \#8 at 54\,mK (cryostat 137\,mK).
+\item \textbf{The drive coupling} $\alpha=n_d[(u-\delta\omega)^2+\Gamma^2]/V^2$ of group A drops to 3.1 (\#1; B 29, D 48, C 220 for \#9,
+phonons\,kHz$^2$/mV$^2$). By the criterion that it varies with the gates by at most $2\times$, A now lies 9--16$\times$ below B and D (v35/v37:
+3.0--3.5$\times$), C 4.6--7.6$\times$ above. Fig.~\ref{fig:cal}c: the calibration-free invariant $c=K\alpha$.
+\item \textbf{$\delta\omega$ of route A} still comes from the undriven $f_0$ (\#1: run 1185, about 15\,h after the ladder); the model-free route uses the
+tone detuning (\texttt{HANDOFF\_f0\_wander.md}).
+\item $K_{\rm th}^{\rm DK}$ stays on the own reference; \texttt{kerr\_fit}'s $K_{\rm th}$ carries $s$ (\#3: 3294\,Hz; on its own reference 200\,Hz, DK 222\,Hz).
+$\theta$ of the earlier sideband fits (grey crosses in the \texttt{sb\_mf}/\texttt{sb\_win} figures) is referenced to the fitted area; on $A_0$ it is
+$\times A_{\rm fit}/A_0$ (\#1: $\times0.61$); not recomputed.
+\end{itemize}
+
+\section*{Files}
+{\small\sloppy \texttt{squeezing/kerr\_fit\_v38.py} (copy of \texttt{kerr\_fit.py} with \texttt{thermal\_sum}; writes \texttt{kerr\_v38/} only),
+\texttt{kerr\_v38/cal\_groups.py} (step 1 on the own references in \texttt{kerr\_v38/own/}, step 2 after the fit), \texttt{sideband\_dk/sb\_dk\_recal\_v38.py}
+($\rightarrow$ \texttt{sideband\_dk/v38/}; the DK line-shape fits are not redone, their shape-$K$ is never quoted). \texttt{kerr\_fit.py},
+\texttt{kerr\_v37/} and \texttt{sideband\_dk/sb\_dk\_*.json} are unchanged. Not committed.\par}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{cal_groups.png}\vspace{-6pt}
+\caption{v38, the rows that enter $K$: (a) each ladder on its own thermal reference, (b) one calibration per gate group (A on \#1's, C on
+\#9's), (c) the Duffing invariant $c=K\alpha=u[(u-\delta\omega)^2+\Gamma^2]/V^2$, which needs no calibration.}\label{fig:cal}
+\end{figure}
+\end{document}

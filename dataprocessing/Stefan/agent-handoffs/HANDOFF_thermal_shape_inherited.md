@@ -55,5 +55,28 @@ its long one-sided tail unchanged in shape, moved so that its peak sits on the s
 #4 (v4, 3.35-Hz bins, background 119, thermal 117) and #3-#6 for the same template test if #1 supports the hypothesis.
 
 ## Output and rules
-Scripts in a new `squeezing/thermal_shape/` (outputs in its `out/`), memos in a new `squeezing/memos/thermal_shape/`;
+Scripts in `squeezing/finite_exc/` (outputs in `finite_exc/out_v1/thermal_shape/`), memos in `squeezing/memos/misfit/`;
 short code; never overwrite existing outputs; 3.42 mV excluded; read-only database access; one 12-process job at a time.
+
+## Related: core + step fit (running 22 Dec 2026)
+Phenomenological version of the inherited shape in the full-spectrum stochastic fit: `finite_exc/dfree_fit.py ... step` splits each
+slice's incoherent part into the stochastic core q*S and a step (1-q)*W*J (W = the slice's incoherent weight, so the sum is kept; J an
+edge of half width 0.35 kHz at the tracked strong side peak, falling as exp(-x/17 kHz)); q per slice is the only extra parameter
+(user: keep core + step at the undriven weight). Outputs out_v1/fit_TDflatd_step_{a,b}.json; memo memos/misfit/step_fit (done 22 Dec: 9.1/bin, k1 3.59; conflict moved into the step).
+
+## Consistency check, low priority (user, 22 Dec): kicks + the mode's own Kerr shift
+Not to spend hours on; check for consistency at some point.
+- Idea: a mode kicked now and then (sudden force changes) rings down; a hardening mode sweeps down in frequency and leaves the same
+  power at each frequency, so each ring-down is a flat plateau from f0 up to f0 + K E_kick (a step at the resonance); exponential kick
+  energies give the measured undriven shape (sharp edge, p = 0, exponential fall). App. B's argument against the mode's own energy
+  (p = 0 instead of p = 1) assumed a thermal energy spread. Under drive the kicks would put excursions outward of the strong sideband
+  (weight conserved, weak side small, core growing with drive).
+- Consequence: the undriven area would contain kick energy, so n_d is underestimated and K overestimated (true K smaller by the
+  thermal share of the area); same direction as the group-A inconsistency in satellite_strong_weak.
+- Against it (user): on the first device the same one-sided behaviour appeared with the tail on the OPPOSITE side, in a much less
+  nonlinear (also hardening) mode. The own Kerr shift always puts the tail on the hardening side and scales with the nonlinearity, so
+  this argues against kicks + own Kerr (and also against tension coupling to other modes, which only raises the frequency).
+- Test if wanted: Jacobi orbit ensemble (pt_jacobi.py / jacobi_dfree.py) with a ring-down population P(h) ~ S(h)/|dh/dt| for random
+  kicks instead of laws B/V, mean kick energy from the undriven 17 kHz; or the stochastic simulator with Poisson kicks.
+- Direct discriminator (needs a measurement): a time trace of the undriven mode; thermal motion with or without frequency jitter has
+  <E^2>/<E>^2 = 2, kicks give more. No group-A trace exists.

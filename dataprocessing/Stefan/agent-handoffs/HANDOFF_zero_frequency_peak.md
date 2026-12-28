@@ -14,7 +14,7 @@ Separate, around the drive tone (x = 0), three things that share the same few bi
 All fits so far mask the tone window (|x| < 0.7 kHz) and constrain only its total power (3 %), so this region is unused.
 
 ## What is known
-- `memos/finite_exc/extra_drive_50Hz.pdf` (16 Dec):
+- `memos/misfit/extra_drive_50Hz.pdf` (16 Dec):
   - #4 (3.35-Hz bins) resolves lines at every multiple of 50 Hz out to beyond +-400 Hz. -50 Hz holds 0.50-0.58 of
     the tone at all drives 0.15-5.9 mV; +50 Hz holds 0.57-0.84 (more at low drive); +-100 Hz 0.06 at 5.9 mV, up to
     0.17/0.34 at 0.15 mV.

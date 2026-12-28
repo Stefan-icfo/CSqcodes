@@ -1,0 +1,120 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/tone_copies/}}
+\makeatletter\let\inputtab\@@input\makeatother   % primitive input: no stray token before \bottomrule
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{center}{\Large \#1: copies of the whole signal at $+15$\,kHz (the tone copies) in the stochastic fit}\\[3pt]
+{\small 22 December 2026. Baseline analysis (no readout-filter correction). Handoff \texttt{agent-handoffs/HANDOFF\_tone\_copies\_and\_comb.md}.
+Misfit candidate 1 of 3 (\texttt{README.md} of this folder). Companions: \texttt{finite\_exc/delta\_free\_fit\_v2} (the plain fit, $\delta$ per slice),
+\texttt{step\_fit}, \texttt{extra\_drive\_50Hz}.}\end{center}
+
+\section*{What was tested}
+The narrow lines at fixed offsets from the drive (\texttt{fixed\_lines\_1.json}, masked in every fit) are copies of the central peak
+($|x|<0.7$\,kHz: tone, 50\,Hz lines, pedestal; \texttt{line\_vs\_tone.json}). The weaker ones hold 0.2--1\,\% of the central power, nearly
+constant (within about $\pm30$\,\%) while that grows $2.2\times$ from 1.65 to 5.9\,mV; in the background run they are 2--380 times weaker or absent.
+The strongest, at $+15.0$\,kHz, is 240--1450 times stronger than in the background run, and its share rises with drive: 2.1\,\% at 0.55\,mV,
+4.5--6.6\,\% at 1.65--4.1\,mV, 8.8 and 12.3\,\% at 4.9 and 5.9\,mV. If the copying acts on the whole demodulated signal, the strong
+sideband and its shoulder are copied too, 15\,kHz higher, into the 10--30\,kHz flank. Model (\texttt{dfree\_fit.py copies}):
+\[
+S(x)\;\to\;S(x)+\sum_k e_k\,S(x-s_k),
+\]
+$S$ the incoherent model spectrum of the stochastic fit ($\delta$ per slice; $k_1$, $\gamma$, $c$, gain $A_T$ shared; flat level per slice); the
+coherent tone's own copies stay narrow and masked. $e_{15}$ (at $s=+15.025$\,kHz) is free, shared by all slices and profiled with $A_T$; the
+others are fixed to the measured fractions of the central peak: $-14.60$ and $-15.14$\,kHz 0.46 and 0.48\,\%, $+14.27$ 0.21\,\%, $\pm21.67$ 0.64 and
+0.95\,\%, $-23.53$ 0.26\,\%, $+29.86$ and $+30.12$ 0.20 and 0.38\,\%, $-29.66$ and $-29.98$ 0.21 and 0.19\,\%, $\pm6.5$ 0.5\,\%.
+
+\section*{Result}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{The copy is in the data} (Fig.~\ref{fig:look}). The residual of the plain fit has a bump at exactly $\omega_j+15$\,kHz in every
+fitted slice, moving with $\omega_j$ from 17 to 26\,kHz. A copy of the model spectrum reproduces it with $e_{15}=0.045$, profiled on the saved
+spectra. So the copying acts on the whole signal, not only on the tone. Its strength is not pinned, though: 0.045 here, 0.066 and 0.089 after
+the refit (below), and fitted per slice it is flat or falls with drive, while the tone copy's share rises (2.1 to 12.3\,\% over the fitted
+slices). Where the copying happens is open.
+\item \textbf{On the saved spectra} (no new simulation; Table~\ref{tab:look}) the copies lower the misfit from 12.35 to 11.18 per bin. The gain
+is in the flank: at 20--30\,kHz the misfit drops from 1.1--9.4 to 0.6--2.9 and the model reaches 0.96--1.03 of the data (0.92--0.98 before);
+at 10--20\,kHz it drops up to 2.4\,mV. The shoulder next to the strong sideband (0.7--10\,kHz, model/data 0.73--0.99) does not change. With
+all $e_k$ free the misfit reaches 10.64, but only with unphysical fractions ($e=0.073$ at $+30.12$\,kHz against 0.004 measured; 0.016 and 0.018
+at $-14.60$ and $-15.14$\,kHz against 0.005), so the others stay fixed.
+\item \textbf{The refit} (two starts; Tables~\ref{tab:fit}, \ref{tab:reg}; Figs.~\ref{fig:sum}--\ref{fig:p6}): 10.32 per bin on the seven
+fitted slices from either start, against 12.35 without the copies and 9.1 for core + step. The two starts end at different parameters with the
+same misfit (difference 0.002 per bin; with the tone term 10.76 against 10.85, also within the search's noise of about 0.1--0.2 per bin):
+$k_1$, $\gamma$, $\delta$ and $e_{15}$ trade off, and both $e_{15}$ lie within the measured tone-copy shares. A (from the plain fit) is shown below.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $k_1$ drops from 6.07 to 5.41\,kHz (B: 4.80): the copy takes over part of the far flank that the Kerr spread had to make, towards the
+3.7--3.9\,kHz the side peaks want (\texttt{finite\_exc/stoch\_peaks}); the conflict shrinks but stays.
+\item Per slice the misfit is lower on 35 of the 37 slices (not at 7.1 and 8.5\,mV: 46.2 and 104.1 against 44.2 and 98.6); on the fitted
+slices 6.7--17.5 against 9.3--17.6. Core + step is lower than the copies on 21 of the 37 slices, among them 6 of the 7 fitted slices (not 2.37\,mV).
+\item The strong side peak rises a little, 0.38--0.88 of its height (0.33--0.80), its window misfit falls from 23--75 to 19--61 per bin; the tone
+comes to 0.42--0.85 of the data (0.34--0.71).
+\item The misfit falls by about 16\,\% in every region. The shoulder gives the largest share of the gain (46\,\%; 27.4 to 22.9 per pair),
+the far flank 20--30\,kHz only 7\,\% (3.8 to 3.2): unlike the test on the saved spectra, the refit gains mostly through the changed $k_1$,
+$\gamma$ and $\delta$. The shoulder still dominates what remains: 0.80--1.00 of the data (0.75--1.01), misfit 5.0--37.4 against 5.7--41.8 per bin.
+\end{itemize}
+\item \textbf{The 50\,Hz comb as a kernel} (Part 2 of the handoff; saved spectra). Convolving the model with the measured central-peak shape of
+\#4 at the same drive (carrier, lines at $k\cdot50$\,Hz, rest) changes the misfit from 12.35 to 12.33 (with the copies 11.18 to 11.14) and lowers
+the side peaks by 1--5\,\% (strong 2--5\,\%, weak 1--5\,\%): a correction only, not included in the refit.
+\end{enumerate}
+
+\section*{Reading}
+The $+15$\,kHz copy is real and belongs in the model: something copies the whole signal 15\,kHz up, by a few per cent. With it the bump at
+$\omega_j+15$\,kHz is fitted, the misfit falls by 16\,\% and $k_1$ comes down part of the way towards the side peaks' value. It does not explain
+the main misfit, the shoulder next to the strong sideband, which still holds most of what remains. Its strength and where it arises (the tone
+copy's share rises with drive, the copy's in the spectra does not) are open.
+
+\begin{table}[h]\centering\small
+\caption{Saved spectra of the plain fit (no new simulation), seven fitted slices: misfit per bin with the copies.}\label{tab:look}
+\begin{tabular}{lcc}\toprule
+& misfit per bin & per slice (0.55 \ldots 5.9\,mV)\\\midrule
+plain & 12.35 & 13.7 13.5 11.6 10.8 9.3 10.1 17.6\\
+fixed copies, $e_{15}=0$ & 12.37 & 14.0 13.6 11.8 10.8 9.1 10.3 17.0\\
+fixed copies, $e_{15}=0.045$ (profiled) & 11.18 & 12.0 12.7 9.9 10.4 8.2 9.9 15.1\\
+all $e_k$ free & 10.64 & 11.7 12.0 9.5 9.6 7.6 9.8 14.2\\
+50\,Hz comb kernel, no copies & 12.33 & 13.7 13.4 11.5 10.7 9.2 10.1 17.6\\
+50\,Hz comb kernel, copies ($e_{15}=0.046$) & 11.14 & 12.1 12.7 9.9 10.3 8.2 9.7 15.0\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{The refit from two starts: shared parameters and misfit per bin on the seven fitted slices (with the tone term in brackets).}\label{tab:fit}
+\begin{tabular}{lccccccc}\toprule
+& $k_1$ (kHz) & $\gamma$ (kHz) & $c$ (kHz/mV) & $A_T$ & $e_{15}$ & $\delta$ (kHz) & misfit\\\midrule
+plain ($\delta$ per slice) & 6.07 & 0.075 & 1.23 & 93 & -- & 1.6--2.9 & 12.35\\
+copies, start A & 5.41 & 0.077 & 1.30 & 90 & 0.066 & 1.5--2.5 & 10.32 (10.76)\\
+copies, start B & 4.80 & 0.122 & 1.32 & 89 & 0.089 & 0.3--1.8 & 10.32 (10.85)\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Seven fitted slices, start A: misfit per bin and model/data signal area by region, strong side-peak height (model/data).}\label{tab:reg}
+\begin{tabular}{lcccccc}\toprule
+& misfit & weak side & 0.7--10 & 10--20 & 20--30\,kHz & strong peak\\\midrule
+\inputtab{../../finite_exc/out_v1/tone_copies/copies_TDflatd_cp_a_table.tex}
+\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[p]\centering
+\includegraphics[width=0.9\textwidth]{look_residuals.png}
+\caption{Residual of the plain fit (data minus model, 5-bin mean) at 3--32\,kHz on the seven fitted slices, and the copy of the model spectrum
+at $+15.025$\,kHz with $e_{15}=0.045$. Dotted: $\omega_j+15$\,kHz; grey: masked lines.}\label{fig:look}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{copies_TDflatd_cp_a_summary.png}
+\caption{Start A against the plain fit and core + step, per slice: detuning, misfit, misfit in the side-peak windows, strong and weak side-peak
+height (slices with a tracked peak) and tone area.}\label{fig:sum}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{copies_TDflatd_cp_a_p1.png}
+\caption{All slices, start A (1 of 6): data, plain fit, fit with the copies, and the copies alone (on the flat level).}\label{fig:p1}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{copies_TDflatd_cp_a_p2.png}\caption{As Fig.~\ref{fig:p1}, 2 of 6.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{copies_TDflatd_cp_a_p3.png}\caption{As Fig.~\ref{fig:p1}, 3 of 6.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{copies_TDflatd_cp_a_p4.png}\caption{As Fig.~\ref{fig:p1}, 4 of 6.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{copies_TDflatd_cp_a_p5.png}\caption{As Fig.~\ref{fig:p1}, 5 of 6.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\textwidth]{copies_TDflatd_cp_a_p6.png}\caption{As Fig.~\ref{fig:p1}, 6 of 6.}\label{fig:p6}\end{figure}
+\FloatBarrier
+
+\section*{Files}\sloppy
+\texttt{squeezing/finite\_exc/dfree\_fit.py} (flag \texttt{copies}), \texttt{tone\_copies.py} (saved spectra, the comb kernel), \texttt{copies\_plot.py}
+$\to$ \texttt{finite\_exc/out\_v1/}: \texttt{fit\_TDflatd\_cp\_a.json}, \texttt{fit\_TDflatd\_cp\_b.json}, \texttt{all\_TDflatd\_cp\_a.json},
+\texttt{all\_TDflatd\_cp\_b.json}, \texttt{logs\_copies/}; \texttt{tone\_copies/}: \texttt{look.json}, \texttt{look\_residuals.png},
+\texttt{copies\_TDflatd\_cp\_a.json} (and \texttt{\_b}), the figures and the region table.
+\end{document}

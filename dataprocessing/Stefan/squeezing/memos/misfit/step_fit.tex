@@ -1,0 +1,149 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/}}
+\makeatletter\let\inputtab\@@input\makeatother   % primitive input: no stray token before \bottomrule
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{center}{\Large \#1: the stochastic model with a step outward of the strong sideband}\\[3pt]
+{\small 22 December 2026. Baseline analysis (no readout-filter correction). Companions: \texttt{stoch\_peaks} (the side peaks weighted
+$\times10$), \texttt{delta\_free\_fit\_v2} (the plain fit with $\delta$ per slice), \texttt{sideband\_A/sideband\_1\_local} (the local
+step fits, Sec.~2, and the jitter model, App.~B).}\end{center}
+
+\section*{What was fitted}
+The local fits of \texttt{sideband\_1\_local} needed a step outward of the strong sideband: a background $N_0+P\,s(x)$ with
+$s=\tfrac12+\tfrac1\pi\arctan\frac{x-x_0}{\Gamma}$, the line's own centre and width; $P\approx0.2$ of the peak in the averaged sideband,
+5.6--8.2\,fW/Hz in every slice. Here the same idea
+enters the full-spectrum stochastic fit, with the weight shared between the model's own spectrum (the core) and the step:
+\[
+\mu(x)=N+\text{floor}+b+A_T\Big[\,|\langle\beta\rangle|^2\,\delta_{\rm tone}+q\,S(x)+(1-q)\,W\,J(x)\Big],\qquad W=\langle|\beta|^2\rangle-|\langle\beta\rangle|^2 .
+\]
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $S$: the incoherent spectrum of the stochastic Duffing model (\texttt{delta\_free\_fit\_v2}: $\delta$ per slice; $k_1$, $\gamma$, $c$, $A_T$
+shared; flat level $b$ per slice). $W$ is its total incoherent weight in the slice over all frequencies: the undriven weight times the
+drive's enhancement in the model (1.28--1.48 on the fitted slices; 1 on the undriven ones). Core and step together keep $W$; only the split $q$
+is free, one number per slice.
+\item $J$: a unit-area step at $x_0$: a one-sided exponential of length $\kappa=17$\,kHz (the undriven line, \texttt{sideband\_1\_local}
+App.~B) convolved with a Lorentzian of half width $w=0.35$\,kHz (the core width with a step: 340--355\,Hz for one width in
+\texttt{sideband\_1\_lorentz} and \texttt{sideband\_1\_local\_oneG}). Near $x_0$ it has the form of the arctan step of the local fits,
+$J\approx\kappa^{-1}s(x)$ with $w$ in place of $\Gamma$; far out it falls as $\kappa^{-1}e^{-(x-x_0)/\kappa}$. $x_0$: the tracked strong side peak
+(\texttt{stageA\_1.json}) on the 18 slices from 0.32 to 8.5\,mV, all fitted slices among them, fixed; on the 19 untracked slices
+(0.010--0.266\,mV) the model's highest incoherent bin outside the tone window, recomputed at every evaluation. $w$ and $\kappa$ are fixed.
+\item $q\in[0,1]$ is profiled per slice at every evaluation, the $\delta$ scans included; $q=1$ is the plain fit (checked: the same likelihood to
+machine precision). Likelihood (unweighted), slices and the final evaluation (2000 trajectories; $\delta$ and $q$ of every slice with the shared
+parameters fixed) as \texttt{delta\_free\_fit\_v2}; two rounds of $\delta$ scans and Nelder--Mead over $k_1$, $\gamma$, $c$, as
+\texttt{stoch\_peaks}. The plain fit of \texttt{delta\_free\_fit\_v2} kept the shared parameters of v5; a refit with $\delta$ per slice, stopped after
+131 evaluations, found nothing lower.
+\item Two starts: B from the fit with the side peaks $\times10$ ($k_1$ 3.91\,kHz), A from the plain fit ($k_1$ 6.07\,kHz), each with its own
+$\delta$ per slice.
+\end{itemize}
+
+\section*{Result}
+\begin{table}[h!]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccccc@{}}\toprule
+fit, seven slices & $k_1$ (kHz) & $\gamma$ (kHz) & $c$ (kHz/mV) & $A_T$ (k\,fW) & misfit & in the peak windows & elsewhere\\\midrule
+stochastic, plain & 6.07 & 0.075 & 1.23 & 93 & 12.4 & 50.7 & 8.2\\
+stochastic, peaks $\times10$ (\texttt{stoch\_peaks}, B) & 3.91 & 0.088 & 1.47 & 91 & 22.0 & 16.9 & 22.6\\
+\textbf{core + step, start A} & \textbf{3.59} & \textbf{0.090} & \textbf{1.59} & \textbf{95} & \textbf{9.1} & \textbf{32.8} & \textbf{6.5}\\
+core + step, start B & 3.61 & 0.103 & 1.54 & 97 & 9.6 & 38.3 & 6.5\\\bottomrule
+\end{tabular}
+\caption{Shared parameters and misfit per pair of bins (unweighted Whittle term; 0.5 would be noise only) on the seven fitted slices. Peak
+windows: $\pm1$\,kHz around the tracked strong side peak and its mirror image (9.75\,\% of the pairs of bins), as in \texttt{stoch\_peaks}.
+Start A (from the plain fit) ends lower than start B (from the peak-weighted fit) and is the main result.}\label{tab:par}
+\end{table}
+\begin{table}[h!]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+ & misfit & \multicolumn{4}{c}{model/data area} & strong side peak\\
+fit (seven slices) & per bin & weak side & 0.7--10\,kHz & 10--20\,kHz & 20--30\,kHz & model/data height\\\midrule
+\inputtab ../../finite_exc/out_v1/step_TDflatd_step_a_table.tex
+\bottomrule\end{tabular}
+\caption{By region (as \texttt{filter\_regions.py}) and the strong side peak's height (as \texttt{stoch\_peakpar}): ranges over the seven
+fitted slices (\texttt{step\_plot.py}). ``stochastic, peaks $\times10$'' is start B of \texttt{stoch\_peaks}; ``core + step'' is start A.}\label{tab:reg}
+\end{table}
+\begin{table}[h!]\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cccccccc@{}}\toprule
+drive (mV) & strong peak $x_0$ (kHz) & $\delta$ (kHz) & core share $q$ & misfit & in the peak windows & strong height & weak height\\\midrule
+0.55 & 2.27 & 2.94 $\to$ 2.64 & 0.44 & 13.7 $\to$ 9.3 & 62.4 $\to$ 44.0 & 0.36 $\to$ 0.44 & 0.92 $\to$ 0.84\\
+0.80 & 2.86 & 2.34 $\to$ 2.34 & 0.49 & 13.5 $\to$ 9.8 & 74.6 $\to$ 49.9 & 0.33 $\to$ 0.42 & 0.61 $\to$ 0.68\\
+1.15 & 3.81 & 2.24 $\to$ 2.14 & 0.50 & 11.6 $\to$ 7.6 & 46.1 $\to$ 29.2 & 0.41 $\to$ 0.53 & 0.64 $\to$ 0.70\\
+1.65 & 4.77 & 1.64 $\to$ 1.44 & 0.59 & 10.8 $\to$ 7.0 & 67.0 $\to$ 33.1 & 0.45 $\to$ 0.67 & 0.58 $\to$ 0.70\\
+2.37 & 6.05 & 1.64 $\to$ 1.54 & 0.59 & 9.3 $\to$ 7.2 & 45.4 $\to$ 19.0 & 0.53 $\to$ 0.77 & 0.61 $\to$ 0.76\\
+4.10 & 8.70 & 1.84 $\to$ 1.84 & 0.66 & 10.1 $\to$ 8.5 & 38.1 $\to$ 18.0 & 0.71 $\to$ 1.00 & 0.75 $\to$ 0.96\\
+5.91 & 11.04 & 2.14 $\to$ 2.74 & 0.50 & 17.6 $\to$ 14.4 & 23.1 $\to$ 33.1 & 0.80 $\to$ 0.63 & 0.76 $\to$ 0.73\\\bottomrule
+\end{tabular}
+\caption{The seven fitted slices, plain fit $\to$ core + step (start A). Heights: model/data, as in Table~\ref{tab:reg}. Misfit in the peak
+windows per pair of bins, computed the same way for both fits.}\label{tab:rows}
+\end{table}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{With the step taking the tail, the fit goes to a low $k_1$.} $k_1$ drops from 6.07 to 3.59\,kHz, close to what the side peaks
+asked for in \texttt{stoch\_peaks} (3.7--3.9\,kHz), and the misfit on the fitted slices falls by a quarter, from 12.4 to 9.1 per bin; the total
+misfit is lower on every fitted slice. Per pair of bins it falls from 50.7 to 32.8 in the peak windows and from 8.2 to 6.5 elsewhere. The step
+does the tail's work, though: the stochastic core alone at these parameters ($q=1$) fits no slice (43 per pair of bins on the fitted slices,
+46--61 on the undriven ones). The conflict between the side peaks and the tail is moved into the step, not resolved by the model.
+\item \textbf{Gains and losses.} The shoulder at 0.7--10\,kHz comes closer to the data on the six lower slices (0.86--0.94 of its area against
+0.75--0.85) and moves away at 5.9\,mV (0.95 against 1.01); 10--20\,kHz drops from 1.09--1.12 to 1.01--1.05 on the five lowest
+(Table~\ref{tab:reg}). Losses: the misfit at 20--30\,kHz rises on four of the seven slices (e.g.\ 3.6 $\to$ 6.9 per pair at 2.37\,mV); in the peak
+windows it rises at 5.9\,mV (23.1 $\to$ 33.1), where the strong side peak drops from 0.80 to 0.63 of its height (start B keeps 0.81); the weak
+side peak drops at 0.55\,mV (0.92 $\to$ 0.84). And the tone: model/data rises from 0.58 to 1.70 across the fitted slices (plain fit 0.34--0.71),
+with $c$ up from 1.23 to 1.59\,kHz/mV. The tone deficit of \texttt{delta\_free\_fit\_v2} turns into an overshoot at high drive.
+\item \textbf{The slices outside the fit}, with $\delta$ and $q$ fitted per slice and the shared parameters fixed (so not an out-of-sample test):
+misfit 3.5--9.0 against 3.9--13.5 at 0.036--0.46\,mV and 6.6--13.9 against 8.5--15.1 between the fitted slices (0.66--4.92\,mV). The undriven
+slices (0.010--0.030\,mV) get worse, 7.0--10.6 against 6.1--7.9 (+34\,\% on average); with the edge moved to the measured undriven edge
+(+1.2\,kHz, App.~B) they reach 6.2--10.1, still above the plain fit on six of the seven. At 7.1 and 8.5\,mV the fit is degenerate: $q$ 0.20 and
+0.00 (the step alone at 8.5\,mV), $\delta$ 4.31 and $-1.29$\,kHz, the tone 2.3 and 3.1 times the data, the strong side peak lost (0.24--0.33 of
+its height); the lower misfit there (27.7 and 71.3 against 44.2 and 98.6) says nothing about the model.
+\item \textbf{The strong side peak at low drive is still short.} Model/data height (Fig.~\ref{fig:sum}):
+
+\begin{tabular}{@{}lccc@{}}
+ & 0.32--1.15\,mV & 1.37--2.85\,mV & 4.1--5.9\,mV\\
+stochastic, plain & 0.33--0.41 & 0.45--0.58 & 0.71--0.80\\
+stochastic, peaks $\times10$ & 0.60--0.73 & 0.79--1.04 & 1.22--1.37\\
+core + step & 0.42--0.53 & 0.67--0.93 & 0.63--1.00\\
+\end{tabular}
+
+At 0.32--1.15\,mV the core holds 40--50\,\% of the weight and is a broad hump, not the data's narrow peak (Fig.~\ref{fig:p4}). Per pair of bins
+the remaining misfit is five times higher in the peak windows (32.8 against 6.5); in total the windows hold about a third of it. The weak side
+peak reaches 0.68--0.99 of its height at 0.32--1.15\,mV, 0.60--0.84 at 1.37--2.85\,mV.
+\item \textbf{The core share} rises from 0.44 at 0.55\,mV to 0.66 at 4.1\,mV and then falls (0.50 at 5.9, 0.20 at 7.1, 0.00 at 8.5\,mV); it is
+0.25--0.46 below the fitted range and 0.33--0.42 on the undriven slices. App.~B's quiet fraction behaves differently: near zero without drive
+(the undriven line can hold at most $\approx0.05$ of its weight in a line as narrow as the driven core), rising with drive to about 0.3 and flat
+at the top. The two are not the same quantity either: there the quiet part is a narrow pair of lines, here the core is the whole stochastic
+spectrum (on the undriven slices the model's broad thermal Kerr line).
+\item \textbf{The two starts} reach almost the same $k_1$ (3.59 and 3.61\,kHz) with different detunings (A: 1.44--2.74\,kHz on the fitted slices,
+B: 0.8--2.1) and $c$ (1.59 and 1.54); A is lower (9.1 against 9.6 per bin) and nearly the same per slice in $q$ (B: 0.45--0.66).
+\end{itemize}
+
+\section*{Caveats}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The step's shape (edge width, decay, edge at the tracked peak) is fixed and taken from the same data. No other tail component was
+tried, so whether any equally flexible tail would do as well is open.
+\item The sum is kept over all frequencies. Within the fitted window ($-15$ to 30\,kHz) the step shows 66--80\,\% of its weight on the fitted
+slices, the rest lying beyond 30\,kHz, against 98--100\,\% for the core; so a smaller $q$ also lowers the visible incoherent weight.
+\item $q$ adds one parameter per slice. The drop of the objective from the plain fit (24\,858 $\to$ 18\,000) is far larger than the difference
+between the two starts (805) or between the search minimum and the final evaluation with new random numbers (17\,539 against 18\,000).
+\item On the 19 untracked slices the edge rule is a choice of convenience; on two of them (0.036 and 0.052\,mV) it puts the edge on the
+tone-window boundary (0.71\,kHz).
+\end{itemize}
+
+\begin{figure}[h!]\centering\includegraphics[width=\textwidth]{step_TDflatd_step_a_summary.png}\vspace{-6pt}
+\caption{\label{fig:sum}All slices: detuning, misfit, misfit in the side-peak windows, strong and weak side-peak heights (model/data), and the
+core share $q$ of the core + step fit (open circles: fitted slices), against the plain fit and the one with the side peaks $\times10$.}
+\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{step_TDflatd_step_a_p1.png}\vspace{-6pt}
+\caption{\label{fig:p1}Every slice, page 1 of 6: data (black), plain fit (red), core + step (blue), with the core (dashed) and the step (dotted)
+on the slice's flat level. Left: the fitted range; right: zoom on the side peaks. Grey: masked.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{step_TDflatd_step_a_p2.png}\addtocounter{figure}{-1}\caption{continued, page 2.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{step_TDflatd_step_a_p3.png}\addtocounter{figure}{-1}\caption{continued, page 3.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{step_TDflatd_step_a_p4.png}\addtocounter{figure}{-1}\caption{\label{fig:p4}continued, page 4 (0.32--0.80\,mV).}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{step_TDflatd_step_a_p5.png}\addtocounter{figure}{-1}\caption{continued, page 5.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=0.94\textwidth]{step_TDflatd_step_a_p6.png}\addtocounter{figure}{-1}\caption{continued, page 6.}\end{figure}
+\FloatBarrier
+
+
+\section*{Files}
+{\small \texttt{finite\_exc/dfree\_fit.py NAME ... step} (flag \texttt{step}; \texttt{st\_w}, \texttt{st\_kappa} override $w$, $\kappa$), outputs
+\texttt{out\_v1/fit\_TDflatd\_step\_a.json} and \texttt{\_b.json}, \texttt{all\_\ldots.json}, logs \texttt{out\_v1/logs\_step/};
+\texttt{finite\_exc/step\_plot.py NAME} $\to$ \texttt{out\_v1/step\_NAME\_p1--6.png}, \texttt{\_summary.png}, \texttt{step\_NAME.json},
+\texttt{\_table.tex}. Plan: \texttt{agent-handoffs/HANDOFF\_thermal\_shape\_inherited.md}.}
+\end{document}

@@ -49,9 +49,9 @@ the simulation resolution is about 35 Hz). Kernel rms width about 80-90 Hz.
 is already right. Peak height after convolution: sum_k p_k / (1 + (50k/G)^2), i.e. about -10 % for a side peak of
 half-width 200 Hz and -4 to -7 % at 300-400 Hz; flanks and tail unchanged. It lowers the model's peaks further, while
 the unweighted fits already reach only 0.4-0.5 of the strong peak, so it should not close the side-peak gap. The
-physical version was tested in `memos/finite_exc/extra_drive_50Hz.pdf` (drive phase-modulated by 1.19 rad: misfit 6.05
+physical version was tested in `memos/misfit/extra_drive_50Hz.pdf` (drive phase-modulated by 1.19 rad: misfit 6.05
 -> 6.09). Include it for correctness in the next round of fits, not as a fix.
 
 ## Rules
 Baseline only unless asked (`with_filter.py` for the filtered variant); new outputs under new names (never overwrite
-out_v1 / out_jacobi files); 3.42 mV excluded; one 12-process job at a time; memos as new files in `memos/finite_exc/`.
+out_v1 / out_jacobi files); 3.42 mV excluded; one 12-process job at a time; memos as new files in `squeezing/memos/misfit/`.

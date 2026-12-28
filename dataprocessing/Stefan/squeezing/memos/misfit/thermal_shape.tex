@@ -1,0 +1,135 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/thermal_shape/}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
+\begin{document}
+\begin{center}{\Large \#1: the undriven line carried over to the strong sideband (template fit)}\\[3pt]
+{\small 22 December 2026. Baseline analysis (no readout-filter correction). Handoff \texttt{agent-handoffs/HANDOFF\_thermal\_shape\_inherited.md}
+(Tests 1--3). Misfit candidate 3 of 3 (\texttt{README.md} of this folder). Companions: \texttt{step\_fit} (the phenomenological step in the
+stochastic fit), \texttt{sideband\_A/sideband\_1\_local} App.~B (the fast-jitter model), \texttt{f0\_wander}.}\end{center}
+
+\section*{Hypothesis and test}
+By eye, especially at weak drive, the driven spectrum looks like the undriven thermal line, its sharp edge and its long one-sided tail
+unchanged, moved so that it sits on the strong sideband at $+\omega_j$. Test: fit every slice with the measured undriven line as a
+template, no simulation:
+\[
+\mu(x)=N+\text{floor}+c_0+P(x)+a\,U_L(x-x_s)+b\,U_L(-x-x_s)\;\big[+\,c_+L(x-w')+c_-L(x+w')\big],\quad x_s=w-x_U+\epsilon,\quad w'=w+\epsilon .
+\]
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $U$: the undriven signal, the mean of \#1's rows at 10--30\,$\mu$V (16:29--16:41, minutes before the driven rows; peak at $x_U=+1.98$\,kHz;
+smoothed over 3 bins within 2\,kHz of its peak, 9 bins further out). Check: run 1185 (15\,h later; peak at $+2.62$\,kHz).
+\item $P$: the broad pedestal in $U$, 1.1\,fW/Hz at 5--10\,kHz from the drive, falling to 0.1\,fW/Hz at 45--60\,kHz. Taken from the line-free
+negative side (41-bin mean), assumed symmetric about the drive, and kept in place with amplitude 1. $U_L=U-P$ from 3\,kHz below $U$'s peak
+upwards is the line alone: a sharp edge and a tail falling over $\approx17$\,kHz, area $A_L=129$\,fW/Hz\,kHz (1185: 130). App.~B of
+\texttt{sideband\_1\_local} leaves this background out of its weak-side model, but maps it with the line (Result 3).
+\item $a\,U_L(x-x_s)$ puts the line's peak on the tracked strong side peak $w$ (\texttt{stageA\_1.json}; the 18 slices 0.32--8.5\,mV),
+$\epsilon$ free within $\pm0.3$\,kHz; $b\,U_L(-x-x_s)$ is its mirror image for the weak side. $a=1$ is the full undriven line weight.
+\item Optional narrow pair: Lorentzians $L$ of unit area at $\pm w'$, half width free in 0.15--0.8\,kHz, amplitudes $c_\pm$ free; $q=c_+/A_L$.
+\item Free per slice: $a$, $b$, $\epsilon$, $c_0$ (+ $c_+$, $c_-$ and the width). Likelihood (Whittle term on 274 pairs of 70.4-Hz bins per slice),
+window ($-15\ldots30$\,kHz), masks (tone, fixed lines) and regions as in the stochastic fits, so the misfit per bin compares directly with
+\texttt{delta\_free\_fit\_v2} ($\delta$ per slice, four shared parameters).
+\end{itemize}
+
+\section*{Result}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{With the narrow pair the template beats the stochastic fit on every slice} (Tables~\ref{tab:reg}, \ref{tab:slices};
+Figs.~\ref{fig:sum}--\ref{fig:p3}). Misfit 2.5--5.3 per bin at 0.32--1.37\,mV (stochastic 9.1--13.7), 3.9--9.8 at 1.65--5.9\,mV (8.5--17.6),
+13.8 and 29.2 at 7.1 and 8.5\,mV (44.2, 98.6). On the seven fitted slices 3.3--9.4, mean 5.9 ($U$ from 1185: 3.9--11.0, mean 7.2), against
+12.4 for the stochastic fit and 9.1 for core + step, which it also beats on every one of them (with $U$ from 1185 on 5 of 7; not at 1.65 and
+4.10\,mV). The shoulder 0.7--10\,kHz comes to 0.90--0.95 of
+the data (stochastic 0.75--1.01), 10--20\,kHz to 0.93--1.02 (0.79--1.12), the weak side to 0.96--0.99 (0.95--1.09).
+\item \textbf{Without the narrow pair} the template alone beats the stochastic fit up to 0.95\,mV (8.3--13.0 against 12.6--13.7; with $U$ from 1185
+only up to 0.66\,mV) and at 7.1 and 8.5\,mV, and loses at 1.15--5.9\,mV (11.7--24.4 against 8.5--17.6): without a narrow core it cannot make the sharp side peak.
+\item \textbf{The weight is carried over} (Table~\ref{tab:slices}, Fig.~\ref{fig:sum} middle). Nothing ties $a$ to 1, yet the shifted line keeps
+$a=0.84$--$0.98$ of its weight up to 5.9\,mV (0.87--1.10 without the narrow pair). The narrow pair grows with drive: $q=0.11$--$0.16$ up to
+0.8\,mV, 0.18--0.30 at 0.95--2.0\,mV, 0.29--0.40 at 2.4--5.9\,mV. The strong side holds $h=a+q=1.04$--$1.14$ of the undriven line up to
+2.0\,mV and 1.13--1.33 from 2.4\,mV. App.~B found the same pattern with its Duffing-mapped jitter model ($h=1.03$--$1.08$ up to 2.4\,mV,
+1.13--1.34 above; narrow $q=0.15$--$0.23$ and 0.22--0.31). The numbers are not directly comparable: App.~B shifts the whole undriven
+signal, pedestal included, and normalises by it ($1.93\times10^5$\,fW, about 1.5 times the line area used here).
+\item \textbf{Weak side} (Test 3). With the narrow pair the mirror image is small: $b\le0.05$ (without it 0.09--0.11 up to
+0.8\,mV, the values in Fig.~\ref{fig:sum}), falling with drive to 0.010--0.022 at 0.95--2.0\,mV and to 0 at
+2.85--7.1\,mV; the weak narrow peak holds $c_-/A_L=0.008$--$0.022$.
+\item \textbf{Tail shape} (Test 2) does not discriminate. Once the pedestal (data) and the flat level (stochastic fit) are removed, the data at
+$w+20$\,kHz hold 0.20--0.30 of their level at $w+2$\,kHz at every drive up to 5.9\,mV, against 0.31 (1185: 0.34) for the undriven line and
+0.17--0.21 for the stochastic fit. At $w+10$\,kHz the data rise with drive (0.37--0.39 at 0.32--0.46\,mV, 0.51--0.64 at 2.4--5.9\,mV;
+line 0.56, 1185: 0.64; stochastic 0.58--0.83); near the peak the reference level contains the narrow core's wing.
+\item \textbf{7.1 and 8.5\,mV} need $a=1.30$ and $1.73$ ($h=1.60$, 2.43): there the sideband broadens and gains weight beyond the undriven line.
+\end{enumerate}
+
+\section*{Caveats}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item A description, not a model: 7 parameters per slice against 2 per slice plus 4 shared in the stochastic fit. The extra freedom alone
+would lower the likelihood term by about one unit per parameter; it drops by $\approx6.5$ per pair of bins, about 1800 per slice.
+\item The pedestal is assumed symmetric about the drive and unchanged by it. Shifted along with the line instead (the first version of this
+fit), the misfit is worse (fitted mean 8.8). The same pedestal added to the stochastic fit does not help it on the fitted slices (best amplitude
+0--0.10, misfit lower by at most 0.06 per bin; on all 18 slices by at most 0.33, at 2.85\,mV).
+\item The two templates differ in position (by 0.63\,kHz) and slightly in tail; the results agree within 1.8 per bin in misfit, 0.04 in $a$
+and 0.05 in $q$ (0.03 on the fitted slices).
+\item $U$ contains the undriven line's own copy at $+15$\,kHz (\texttt{tone\_copies}), which the shift puts at $w+15$\,kHz, where the strong
+sideband's copy lies; the copy is included for the strong side only.
+\item $\epsilon=0.04$--$0.31$\,kHz with the narrow pair up to 7.1\,mV (at the 0.3\,kHz bound at 0.95\,mV). The narrow half width is
+0.26--0.80\,kHz up to 5.9\,mV, at its 0.8\,kHz bound at 0.32\,mV.
+\end{itemize}
+
+\section*{Reading}
+The strong sideband carries the undriven line, its sharp edge and its long tail, with 0.84--0.98 of its weight, plus a narrow core that grows
+with drive from about 0.1 to 0.4 of the line's weight; together about 1.05--1.1 of the undriven line up to 2\,mV and up to 1.3 at 4--6\,mV.
+The weak side holds the narrow core's mirror (1--2\,\%) and little else. This supports the hypothesis, and it is what fast f0 jitter with a
+quiet fraction predicts (App.~B), or any mechanism that moves the dressed frequency one-to-one with whatever broadens the undriven line. Slow
+wander is not that mechanism: the undriven line is not broadened by wander slower than about 1.4\,s (\texttt{f0\_wander}), and slow changes of f0
+would not be inherited at strong drive anyway ($d\omega_j/df_0=0.02$--$0.08$). The single-mode thermal-Kerr models (stochastic, orbit
+ensemble) spread the sideband through the driven state's own frequency dispersion and miss the shoulder.
+
+\begin{table}[h]\centering\small
+\caption{Seven fitted slices (0.55--5.9\,mV): misfit per bin (range and mean) and model/data signal area by region.}\label{tab:reg}
+\begin{tabular}{lcccccc}\toprule
+& misfit & mean & weak side & 0.7--10 & 10--20 & 20--30\,kHz\\\midrule
+stochastic, $\delta$ per slice & 9.3--17.6 & 12.4 & 0.95--1.09 & 0.75--1.01 & 0.79--1.12 & 0.92--0.98\\
+core + step (\texttt{step\_fit}) & 7.0--14.4 & 9.1 & 0.94--1.06 & 0.86--0.95 & 0.78--1.05 & 0.93--1.00\\
+template ($U$: 10--30\,$\mu$V) & 9.5--23.2 & 15.4 & 0.93--0.97 & 0.40--0.88 & 0.56--1.05 & 0.99--1.06\\
+template + narrow pair & 3.3--9.4 & 5.9 & 0.96--0.99 & 0.90--0.95 & 0.93--1.02 & 0.98--1.04\\
+template + narrow pair ($U$: 1185) & 3.9--11.0 & 7.2 & 0.94--0.97 & 0.87--0.94 & 0.91--1.02 & 0.99--1.05\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Fitted slices, template + narrow pair ($U$: 10--30\,$\mu$V): misfit (stochastic / template / + narrow pair), line weight $a$,
+narrow pair $q=c_+/A_L$, strong side $h=a+q$, mirror image $b$, narrow half width.}\label{tab:slices}
+\begin{tabular}{lcccccc}\toprule
+drive (mV) & misfit & $a$ & $q$ & $h$ & $b$ & half width (kHz)\\\midrule
+0.552 & 13.7 / 9.5 / 3.3 & 0.94 & 0.12 & 1.06 & 0.039 & 0.30\\
+0.795 & 13.5 / 13.0 / 5.3 & 0.91 & 0.16 & 1.07 & 0.035 & 0.28\\
+1.145 & 11.6 / 11.7 / 4.4 & 0.84 & 0.30 & 1.14 & 0.013 & 0.26\\
+1.648 & 10.8 / 16.2 / 5.8 & 0.87 & 0.23 & 1.10 & 0.022 & 0.34\\
+2.374 & 9.3 / 13.5 / 5.2 & 0.84 & 0.33 & 1.17 & 0.010 & 0.31\\
+4.102 & 10.1 / 21.1 / 7.7 & 0.85 & 0.38 & 1.23 & 0.000 & 0.30\\
+5.907 & 17.6 / 23.2 / 9.4 & 0.95 & 0.38 & 1.33 & 0.000 & 0.29\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{template_low_summary.png}
+\caption{Slices with a tracked side peak. Left: misfit per bin. Middle: line weight $a$ (with and without the narrow pair), mirror $b$ (fit without the
+narrow pair), and the narrow pair $q=c_+/A_L$. Right: the tail beyond the strong peak at $w+5$, 10, 20\,kHz relative to $w+2$\,kHz, data minus pedestal and the
+stochastic fit's mode part; dotted: the undriven line.}\label{fig:sum}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{template_low_p1.png}
+\caption{All 18 slices with a tracked peak (1 of 3): data, stochastic fit, the undriven line at $\pm w$ (pedestal in place), and the same plus
+the narrow pair (grey: masked).}\label{fig:p1}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{template_low_p2.png}
+\caption{As Fig.~\ref{fig:p1}, 2 of 3.}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{template_low_p3.png}
+\caption{As Fig.~\ref{fig:p1}, 3 of 3.}\label{fig:p3}
+\end{figure}
+\FloatBarrier
+
+\section*{Files}
+\texttt{squeezing/finite\_exc/thermal\_shape.py} (\texttt{U=low} or \texttt{U=1185}; \texttt{replot}) $\to$ \texttt{finite\_exc/out\_v1/thermal\_shape/}:
+\texttt{template\_low.json}, \texttt{template\_1185.json} (parameters, misfit and regions per slice and variant, tail shapes),
+\texttt{template\_low\_summary.png}, \texttt{template\_low\_p1--p3.png} (and the same for 1185).
+\end{document}

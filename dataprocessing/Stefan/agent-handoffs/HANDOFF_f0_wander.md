@@ -64,6 +64,6 @@ sideband fits (`sb_dk_fit`: K_A, K_R, Kth_dk), plus theta of the earlier fits (`
   average the simulation over a few detunings with the measured weights.
 
 ## Rules
-Baseline only (`with_filter.py` for the filtered variant); new outputs under new names in a new
-`squeezing/f0_wander/` folder; memos in a new `squeezing/memos/f0_wander/`; 3.42 mV excluded; read-only database
+Baseline only (`with_filter.py` for the filtered variant); new outputs under new names in
+`squeezing/finite_exc/out_v1/f0_wander/` (code in `squeezing/finite_exc/`); memos in `squeezing/memos/misfit/`; 3.42 mV excluded; read-only database
 access; one 12-process job at a time.

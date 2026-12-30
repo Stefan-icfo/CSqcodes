@@ -1,0 +1,199 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins,pdflscape,array}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/attempts_tpl/}}
+\makeatletter\let\inputtab\@@input\makeatother   % primitive input: no stray token before \bottomrule
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
+\newcommand{\uV}{\,\textmu V}
+\begin{document}
+\begin{center}{\Large \#1: the stochastic model with the measured undriven line on the strong sideband}\\[3pt]
+{\small 30 December 2026. Baseline analysis (no readout-filter correction). Index: \texttt{README.md} of this folder. Builds on \texttt{step\_fit}
+(the same split with an analytic step), \texttt{thermal\_shape} (the measured line with a free narrow pair, no Duffing model) and
+\texttt{attempts\_compared} (same slices, layout and reference).}\end{center}
+
+\section*{Idea and model}
+Hypothesis (user): part of the mode's thermal motion keeps the shape of the undriven line and is carried to the strong sideband; the rest
+follows the driven Duffing oscillator. The full stochastic model with $\delta$ per slice, plus that inherited part:
+\[
+\mu(x)=N+\text{floor}+b+A_T\Big[\,|\langle\beta\rangle|^2\,\delta_{\rm tone}+q\,S(x)+(1-q)\,W\,U(x-x_s)\Big],\qquad W=\langle|\beta|^2\rangle-|\langle\beta\rangle|^2 .
+\]
+\begin{itemize}\setlength\itemsep{1pt}
+\item $S$: the incoherent spectrum of the stochastic Duffing model (\texttt{thermal\_duffing\_fit}), area $W$; $|\langle\beta\rangle|^2$ the
+coherent response at the tone.
+\item $U$: the measured undriven line as in \texttt{thermal\_shape} (the clipped version of \texttt{attempts\_compared}): mean of the rows
+10--30\uV, pedestal removed, from 3\,kHz below its peak on, negative values set to zero, normalised to unit area (129.2\,fW/Hz\,kHz before).
+$x_s$ puts its peak ($x_U=1.98$\,kHz) on the tracked strong side peak $w_j$ (the 18 slices from 0.319\,mV), on the 19 lower slices on the
+model's strongest incoherent bin (as the step). Each row 10--30\uV\ gets a template without itself (leave-one-out). On the untracked
+slices this rule cannot follow a line that peaks within $\pm0.7$\,kHz of the drive: at 36--128\uV\ the template's peak sits at the edge of
+the masked tone window ($+0.71$ or $-0.76$\,kHz; which side is set by the simulation noise) or 0.2--1.5\,kHz from the line's peak, so the
+misfits of these slices depend on the rule (as in \texttt{step\_fit}).
+\item $q\in[0,1]$ per slice (profiled): the share of the incoherent weight that follows the Duffing model; $1-q$ keeps the undriven shape.
+Core and inherited part together keep $W$ (as in \texttt{step\_fit}).
+\item Shared, fitted on the seven slices 0.55--5.9\,mV: $k_1$, $\gamma$, $c$, $A_T$ (four); per slice: $\delta$, $b$ and $q$ (three), as in
+core + step. $\gamma$ is the model's damping, one value for all slices: the half width at fixed energy, which sets the width of the side
+peaks and of the line's edge; the model's undriven line itself is broadened by the thermal Kerr spread (FWHM 6--15\,kHz in these fits).
+$\delta$: a scan per slice with the shared
+parameters fixed (steps of 0.5\,kHz, then 0.1\,kHz). Two starts, both from core + step (start A of \texttt{step\_fit}): start A with its
+$\gamma=0.090$\,kHz, start B with $\gamma=0.3$\,kHz, near what the user expects for the linewidth (about 0.3\,kHz rather than 0.1; the free
+narrow pair of \texttt{thermal\_shape} had half widths 0.26--0.34\,kHz on the seven fitted slices, the stochastic fits put $\gamma$ at
+0.05--0.12\,kHz). Each: two rounds
+($\delta$ scan on the seven slices, then Nelder--Mead over the shared parameters), then $\delta$ of every slice at the final shared
+parameters and an evaluation with 2000 trajectories. (A first run with $\gamma$ fixed at 0.3\,kHz was stopped after 16 minutes: $\gamma$
+stays a fitting parameter.)
+\item Left out: the pedestal of the undriven line (flat level $b$ as in every stochastic fit), its mirror image on the weak side (in \texttt{thermal\_shape}
+at most 0.05 of the line with the narrow pair, 0.09--0.11 up to 0.8\,mV without it) and the narrow pair.
+\item The only change from core + step is the shape of the inherited part: there an analytic edge (half width 0.35\,kHz, exponential tail of
+17\,kHz), here the measured line. At the core + step parameters, without refitting (its stored core spectra and $\delta$, with $q$ and $A_T$
+profiled again), the measured line gives 9.17 per bin on the fitted slices against 9.10 (\texttt{out\_v1/logs\_tpl/tpl\_preview.log}).
+\end{itemize}
+Misfit, regions, side-peak heights, layout and y-limits exactly as in \texttt{attempts\_compared}: Whittle deviance per pair of 70.4-Hz bins in
+$-15\ldots30$\,kHz, tone and fixed lines masked (0.5 = noise only); grey: the reference, the stochastic fit with $\delta$ per slice
+(\texttt{finite\_exc/delta\_free\_fit\_v2}). Columns: core + step, the two starts, and the template + narrow pair of \texttt{thermal\_shape}.
+
+\section*{Result}
+\begin{itemize}\setlength\itemsep{2pt}
+\item \textbf{$\gamma$ does not go to 0.3\,kHz} (Table~\ref{tab:par}). From 0.3\,kHz, start B ends at $\gamma=0.118$\,kHz, with $k_1=2.86$\,kHz
+and $c=1.78$. $\gamma=0.3$\,kHz costs about 3000--3400 in the fit's objective on the seven slices (1.6--1.8 per bin): 21\,095 at B's start, 17\,667 at
+its end; the stopped run with $\gamma$ fixed at 0.3\,kHz stayed at 20\,860--22\,100 with $k_1$ and $c$ adjusted. Start A keeps $k_1$, $\gamma$
+and $c$ of core + step ($A_T$ profiled again to 98.0, $\delta$ refitted). That is no evidence for a minimum there: the first evaluation of each
+round reuses the random numbers on which the $\delta$ scan has just chosen the detunings, which favours it by about 250--500 in the objective
+over nearly identical parameters (scatter about 100); no later point beat it in A's two rounds and in B's second. The same holds for every
+fit of \texttt{dfree\_fit.py}, the reference and core + step included. So the fit does not separate A and B ($\gamma$ 0.09--0.12\,kHz, $k_1$
+2.9--3.6\,kHz, $c$ 1.6--1.8). At the final evaluation (2000 trajectories, new random numbers) the whole objective, misfit plus the tone
+constraint, ties: 9.04 (B) and 9.09 (A) per bin. B is the better start by the usual rule, the misfit on the seven fitted slices (8.10 against
+8.72 per bin), but fits the tone power worse: model/data 0.59--2.37 from 0.55 to 5.9\,mV, A 0.43--1.70 (core + step 0.58--1.70).
+\item \textbf{Misfit} (Table~\ref{tab:att}). Seven fitted slices: B 8.10, A 8.72, core + step 9.10, reference 12.35; template + narrow pair 5.87
+(5.40 with the line clipped). 18 tracked slices: 12.59, 13.02, 13.37, 18.72; 6.86. 19 low slices: 5.58, 5.45, 7.13, 7.45; 1.48. All 37: 8.99,
+9.13, 10.17, 12.93; 4.09. B beats the reference on 31 of 37 slices and core + step on 33. It loses to the reference at 10--25\uV\ (not at
+17\uV) and at 36\uV; to core + step at 36 and 62\uV, 7.1 and 8.5\,mV. At 10--25\uV\ the loss sits at 10--20\,kHz (model/data 0.83--0.87
+against 0.98--1.02, misfit there 11--17 against 2--4 per bin), as for A and core + step: $A_T$ is set by the driven slices, so on these
+undriven rows the model's whole incoherent weight $A_TW$ is only 0.77 of the measured line, and the inherited part gets $1-q$ of it. The
+template itself fits these rows: alone, with its pedestal and free amplitude (\texttt{attempts\_compared}), at 0.6--1.3 per bin. At 36\uV\
+the template's peak is pinned at the tone-window edge ($+0.71$\,kHz, the line peaks at $-0.37$\,kHz) and B's $\delta$ is 2.8\,kHz against 3.8
+in A and the reference; A beats the reference there.
+\item \textbf{Where the gain is} (Table~\ref{tab:reg}, fitted slices). The shoulder 0.7--10\,kHz drops from 18.77 (core + step) to 13.72 (B),
+between the template + narrow pair's 15.09 and its clipped version's 12.88; 10--20\,kHz from 11.50 to 8.58; the side-peak windows from 32.8 to 26.5. Worse: 20--30\,kHz
+(5.67 against 4.59) and the weak side (6.03 against 4.74).
+\item \textbf{Side peaks} (Fig.~\ref{fig:sum}). The strong side peak rises but stays short of the data: model/data 0.54--0.65 at
+0.32--1.15\,mV (A 0.47--0.58, core + step 0.42--0.53, reference 0.33--0.41, template + narrow pair 0.71--1.16) and 0.74--1.03 at
+1.37--5.9\,mV (below 0.9 on five of these eight slices). The weak side peak drops: on the fitted slices 0.54--0.94 against 0.68--0.96 for
+core + step, lower on six of seven (0.60 against 0.84 at 0.55\,mV; Table~\ref{tab:area}); the core keeps less weight and the inherited part
+has no mirror image.
+\item \textbf{Core share} (Fig.~\ref{fig:delta}). On the fitted slices $q=0.35$--$0.54$ in B (A 0.39--0.62, core + step 0.44--0.66): about half
+of the model's incoherent weight keeps the undriven shape. In units of the measured undriven line the inherited part holds 0.50--0.65 of it
+on the fitted slices (A 0.41--0.58), against 0.84--0.98 in \texttt{thermal\_shape}: the model's whole incoherent weight there is only
+0.94--1.12 of the line, and the core's share comes out of it. $q$ grows with drive, from 0.09--0.31 on the low slices to 0.54 at 4.1\,mV, and
+falls to 0.15 at 7.1\,mV and 0 at 8.5\,mV. ($q$ is the core share of \texttt{step\_fit}, not the narrow-pair $q$ of \texttt{thermal\_shape}.)
+\item \textbf{$k_1$ and $\delta$.} With an inherited part, $k_1$ falls from 6.07 (reference) to about 3\,kHz: 3.59 in core + step and A,
+2.86 in B (A and B tie, see above). $k_1=K n_{\rm th}$, the Kerr shift at the energy of one thermal occupation, not a calibrated $K$. B's
+$\delta$ lies 0.2--1.7\,kHz below the reference on the fitted slices (Fig.~\ref{fig:delta}).
+\item \textbf{Highest drives.} 7.1 and 8.5\,mV: 29 and 77 per bin (A 27 and 77, core + step 28 and 71, reference 44 and 99, template + narrow pair
+14 and 29). As for core + step the fit is degenerate there and says nothing about the model: at 8.5\,mV $q=0$ (no Duffing core, the shifted
+line alone), $\delta=-4.1$\,kHz, the tone 3.6 times the data, the strong side peak 0.26 of the data.
+\end{itemize}
+In short: with the measured line in place of the analytic step the fit's whole objective drops by about 0.3 per bin (9.38 $\to$
+9.04--9.09, tone constraint included). The spectral misfit on the fitted slices falls to 8.72 at the core + step values of $k_1$, $\gamma$, $c$
+(A) and to 8.10 with B's, which fit the tone power worse; the gain is in the shoulder and up to 20\,kHz. Within this model $\gamma=0.3$\,kHz is
+excluded: from there the fit returns to 0.12\,kHz. The Duffing core still does not make the sharp side peak that the free narrow Lorentzian
+pair of \texttt{thermal\_shape} gets (half width 0.26--0.34\,kHz on the seven fitted slices), and that fit stays far ahead (5.87).
+
+\begin{table}[h]\centering\small
+\caption{Shared parameters (fitted on the seven slices), core share $q$ on the seven fitted slices (range) and their misfit per bin. $k_1$,
+$\gamma$ in kHz.}\label{tab:par}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}cccccc@{}}\toprule
+& $k_1$ & $\gamma$ & $c$ & $A_T$ & $q$ & misfit\\\midrule
+\inputtab ../../finite_exc/out_v1/attempts_tpl/attempts_table4.tex
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Detuning, parameters and misfit per bin, averaged over groups of slices (fitted: the seven slices 0.55--5.9\,mV that set the shared
+parameters; tracked: the 18 slices 0.319--8.5\,mV with a tracked side peak; low: the 19 slices 10\uV--0.27\,mV). Template: $a$, $b$ the line
+and its mirror image, $e$ its shift, $c_0$ an offset on the undriven pedestal, $c_\pm$, $\Gamma_n$ the narrow pair (\texttt{thermal\_shape},
+\texttt{attempts\_compared}).}\label{tab:att}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}l>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.5cm}rrrr@{}}\toprule
+& $\delta$ & shared & per slice & fitted & tracked & low & all 37\\\midrule
+\inputtab ../../finite_exc/out_v1/attempts_tpl/attempts_table1.tex
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Misfit per bin by region of the spectrum, for the seven fitted slices and for the 18 slices with a tracked side peak. Side-peak
+windows: pairs of bins within 1\,kHz of $\pm w_j$; rest: all other pairs. These two columns are pooled over the pairs of the group; the
+others are means over the slices.}\label{tab:reg}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}rrrrrrr@{}}\toprule
+& all & weak side & 0.7--10 & 10--20 & 20--30 & side-peak windows & rest\\
+\inputtab ../../finite_exc/out_v1/attempts_tpl/attempts_table2.tex
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Model/data on the seven fitted slices (range over the slices): signal area by region (kHz from the drive) and height of the strong
+and weak side peaks (maximum within 1\,kHz of $\pm w_j$; data: 3-bin mean).}\label{tab:area}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}cccccc@{}}\toprule
+& \multicolumn{4}{c}{area, model/data} & \multicolumn{2}{c}{side peak, model/data}\\
+& weak side & 0.7--10 & 10--20 & 20--30 & strong & weak\\\midrule
+\inputtab ../../finite_exc/out_v1/attempts_tpl/attempts_table3.tex
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{attempts_summary.png}
+\caption{Per attempt (columns, blue) against the reference (grey): misfit per slice (top, all 37 slices) and side-peak height, model/data
+(middle: strong, bottom: weak; the 18 slices with a tracked side peak). Dashed: the template without the narrow pair. Shaded: drive range of
+the seven fitted slices.}\label{fig:sum}\end{figure}
+
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{attempts_delta.png}
+\caption{Top: detuning per slice of the three stochastic attempts (blue) and of the reference (grey). Bottom: core share $q$ per slice, the
+share of the incoherent weight that follows the Duffing model ($1-q$ keeps the undriven shape). Shaded: drive range of the seven fitted
+slices.}\label{fig:delta}\end{figure}
+\FloatBarrier
+
+\begin{landscape}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p1.png}
+\caption{Every slice (rows) and attempt (columns), $-15\ldots30$\,kHz, log scale, the same y-limits in a row (and as in
+\texttt{attempts\_compared}): data (black), reference (grey), attempt (blue), its inherited part (dotted: the step or the measured line,
+$1-q$ of the weight, on the slice's flat level); grey bands: masked bins (tone, fixed lines). Text: misfit per bin of the attempt (of the
+reference), $\delta$ and $q$. Bold label: one of the seven fitted slices.}\label{fig:f1}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p2.png}
+\caption{As Fig.~\ref{fig:f1}, page 2 of 10.}\label{fig:f2}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p3.png}
+\caption{As Fig.~\ref{fig:f1}, page 3 of 10.}\label{fig:f3}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p4.png}
+\caption{As Fig.~\ref{fig:f1}, page 4 of 10.}\label{fig:f4}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p5.png}
+\caption{As Fig.~\ref{fig:f1}, page 5 of 10.}\label{fig:f5}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p6.png}
+\caption{As Fig.~\ref{fig:f1}, page 6 of 10.}\label{fig:f6}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p7.png}
+\caption{As Fig.~\ref{fig:f1}, page 7 of 10.}\label{fig:f7}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p8.png}
+\caption{As Fig.~\ref{fig:f1}, page 8 of 10.}\label{fig:f8}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p9.png}
+\caption{As Fig.~\ref{fig:f1}, page 9 of 10.}\label{fig:f9}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p10.png}
+\caption{As Fig.~\ref{fig:f1}, page 10 of 10.}\label{fig:f10}\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p1.png}
+\caption{Zoom on the side peaks: the same slices and attempts, $-w_j-2\ldots2w_j+2$\,kHz around the tracked side peak $w_j$ (at most
+$-15\ldots30$\,kHz; $-6\ldots8$\,kHz up to 0.27\,mV), y-limits as in Fig.~\ref{fig:f1}; text: misfit of the whole slice.}\label{fig:z1}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p2.png}
+\caption{As Fig.~\ref{fig:z1}, page 2 of 7.}\label{fig:z2}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p3.png}
+\caption{As Fig.~\ref{fig:z1}, page 3 of 7.}\label{fig:z3}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p4.png}
+\caption{As Fig.~\ref{fig:z1}, page 4 of 7.}\label{fig:z4}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p5.png}
+\caption{As Fig.~\ref{fig:z1}, page 5 of 7.}\label{fig:z5}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p6.png}
+\caption{As Fig.~\ref{fig:z1}, page 6 of 7.}\label{fig:z6}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p7.png}
+\caption{As Fig.~\ref{fig:z1}, page 7 of 7.}\label{fig:z7}\end{figure}
+\end{landscape}
+
+\section*{Files}
+Fit: \texttt{finite\_exc/dfree\_fit.py} with the option \texttt{tmpl} (the option \texttt{fixg}, a fixed $\gamma$, only in the
+stopped first run, \texttt{out\_v1/logs\_tpl/TDflatd\_tp\_g3.log}). Results in \texttt{finite\_exc/out\_v1/}: \texttt{fit\_TDflatd\_tp\_a.json}, \texttt{fit\_TDflatd\_tp\_b.json} and the \texttt{all\_}
+files of the same names; logs in \texttt{out\_v1/logs\_tpl/}. Figures and tables: \texttt{finite\_exc/attempts\_plot.py tpl} $\to$
+\texttt{out\_v1/attempts\_tpl/}.
+\end{document}

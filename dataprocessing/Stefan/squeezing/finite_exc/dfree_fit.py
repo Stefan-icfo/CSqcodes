@@ -7,10 +7,15 @@ gain profile; p_<name>=value overrides a start value (e.g. p_k1=3.7 p_delta=0.6)
 step: the incoherent part of each slice split into the stochastic core q*S and a step (1-q)*W*J, W = <|b|^2> - |<b>|^2 the slice's
 incoherent weight (so the sum is kept), J a unit-area edge at the tracked strong side peak (half width st_w = 0.35 kHz, the running
 integral of a Lorentzian) falling as exp(-x/st_kappa), st_kappa = 17 kHz (undriven line); q in [0, 1] per slice, profiled.
+tmpl: as step, J the measured undriven line (thermal_shape.py clip: mean of the rows 10-30 uV, the line >= 0 from 3 kHz below its peak,
+unit area; each row 10-30 uV leave-one-out), its peak on the tracked strong side peak (else the model's strongest incoherent bin).
+fixg: gamma fixed at its start value (p_gamma=..), Nelder-Mead over k1 and c only.
 copies: copies of the whole model spectrum, S -> S + sum_k e_k S(x - s_k) (the tone copies of out_v1/line_vs_tone.json;
 e at +15.025 kHz shared and profiled with A_T (start p_e15 = 0.05), the others fixed to the measured fractions of the central peak).
 A start file without a common delta (a delta-per-slice fit) gives the slices it lists their own start delta, the others their mean.
-usage: python dfree_fit.py NAME [rounds=2] [maxiter=60] [start=fit_TDflat7.json] [peaks|step|copies] [p_k1=..] -> out_v1/fit_NAME.json, out_v1/all_NAME.json"""
+noise: noise level of each slice (V/v0)^pn (thermal_duffing_fit flag noise), pn and v0 from the start file and kept fixed;
+rounds=0: no refit, the deltas of every slice at the start file's shared parameters.
+usage: python dfree_fit.py NAME [rounds=2] [maxiter=60] [start=fit_TDflat7.json] [peaks|step|tmpl|copies] [noise] [fixg] [p_k1=..] -> out_v1/fit_NAME.json, out_v1/all_NAME.json"""
 import os, sys, json, math, time, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 A = sys.argv[1:]; NAME = A[0] if A and "=" not in A[0] else "TDflatd"; OPT = dict(a.split("=", 1) for a in A if "=" in a)
@@ -22,8 +27,9 @@ sys.argv = ["thermal_duffing_fit.py", "dfree", "rows=" + ",".join(map(str, ALL))
 import thermal_duffing_fit as T
 DF = T.DF
 PK, W_PEAK, HW = "peaks" in A, 10.0, 1.0
-ST, W_ST, KAP = "step" in A, float(OPT.get("st_w", 0.35)), float(OPT.get("st_kappa", 17.0))
-CP = "copies" in A
+ST, W_ST, KAP = "step" in A or "tmpl" in A, float(OPT.get("st_w", 0.35)), float(OPT.get("st_kappa", 17.0))
+CP, NS, TP, FG = "copies" in A, "noise" in A, "tmpl" in A, "fixg" in A
+TPL = {}                                           # tmpl: row index (rows 10-30 uV, leave-one-out) or None -> (peak XP, unit-area line, area)
 assert not (PK and ST) and not (CP and (PK or ST)), "peaks, step and copies are exclusive"
 CPS = [(15.025, None), (14.273, 0.0021), (-14.597, 0.0046), (-15.140, 0.0048), (21.668, 0.0064), (-21.669, 0.0095), (-23.526, 0.0026), (29.864, 0.0020),
        (30.122, 0.0038), (-29.660, 0.0021), (-29.984, 0.0019), (6.530, 0.005), (-6.648, 0.005)]          # (shift kHz, fraction; None = e15 free)
@@ -50,6 +56,17 @@ def jshape(x, x0):
     return np.imag(-np.exp(a) * exp1(a)) / (math.pi * KAP)
 
 
+def utempl(ctx, j=None):
+    """the measured undriven line as in thermal_shape.py (clip): mean of the rows 10-30 uV (row j left out), peak XP, line U - PED >= 0
+    from 3 kHz below the peak on; returns XP, the line normalised to unit area (per kHz), its area (fW/Hz kHz)"""
+    x, bw, R = ctx[0], ctx[1], ctx[4]; sm = lambda y, n: np.convolve(y, np.ones(n) / n, "same"); cen = np.abs(x) < 0.15
+    U0 = np.mean([DF.inp(r, r["P"]) for k, r in enumerate(R) if r["drives"][0] <= 30 and k != j], 0); U0 = np.where(cen, np.interp(x, x[~cen], U0[~cen]), U0)
+    XP = float(x[np.argmax(np.where(np.abs(x) < 5, sm(U0, 3), -np.inf))])
+    U = np.where(np.abs(x - XP) < 2, sm(U0, 3), sm(U0, 9)); PED = np.interp(-np.abs(x), x, sm(U0, 41))
+    UL = np.where((x > XP - 3) & (np.abs(x) <= 100), np.maximum(U - PED, 0.0), 0.0); AL = float(UL.sum() * bw / 1e3)
+    return XP, UL / AL, AL
+
+
 def tracked(R):
     """row index -> x0 of the tracked strong side peak (stageA_1.json)"""
     Wp = {round(o["drive_mV"], 3): o["main"]["x0"] for o in json.load(open(os.path.join(FD.INP, "stageA_1.json")))["rows"] if o.get("main")}
@@ -61,6 +78,8 @@ def Jof(j, sim):
     x = CTX[0]; x0 = XT.get(j)
     if x0 is None:
         x0 = float(x[int(np.argmax(np.where(np.abs(x) >= DF.TONE, sim[0], -np.inf)))])
+    if TP:
+        XP, UL, _ = TPL.get(j, TPL[None]); return np.interp(x - (x0 - XP), x, UL, left=0.0, right=0.0) / 1e3, x0
     return jshape(x, x0) / 1e3, x0                                                   # per Hz, as S (x in kHz, bins in Hz)
 
 
@@ -117,8 +136,8 @@ def wprofile(p, ctx, sims, PW):
 
 def run(pool, ctx, items, ntraj=1000, ch=3, seed0=11):
     """items: (row index j, params p) -> (S on the data bins, |<b>|^2, <|b|^2>) per item; seeds fixed per row (common random numbers)"""
-    x, bw, R = ctx[0], ctx[1], ctx[4]
-    out = pool.map(T.task, [(p, R[j]["V"], seed0 + 1000 * j + k, ntraj // ch, T.DT, x, bw, "td", 1.0) for j, p in items for k in range(ch)])
+    x, bw, R = ctx[0], ctx[1], ctx[4]; th = lambda p, V: (V / p["v0"]) ** p["pn"] if NS else 1.0
+    out = pool.map(T.task, [(p, R[j]["V"], seed0 + 1000 * j + k, ntraj // ch, T.DT, x, bw, "td", th(p, R[j]["V"])) for j, p in items for k in range(ch)])
     res = []
     for n in range(len(items)):
         o = out[n * ch:(n + 1) * ch]
@@ -158,8 +177,11 @@ if __name__ == "__main__":
     from scipy.optimize import minimize
     ctx = T.prepare(); R = ctx[4]; t0 = time.time(); FS = json.load(open(os.path.join(OUT, OPT.get("start", "fit_TDflat7.json")))); F0 = FS["params"]
     F0.update({k[2:]: float(v) for k, v in OPT.items() if k.startswith("p_")}); PWALL = pweights(ctx[0], R); CTX, XT = ctx, tracked(R)
+    if TP:
+        TPL.update({j: utempl(ctx, j) for j, r in enumerate(R) if r["drives"][0] <= 30}); TPL[None] = utempl(ctx)
+        print("template: peak %.2f kHz, area %.1f fW/Hz kHz, leave-one-out rows %s" % (TPL[None][0], TPL[None][2], sorted(R[j]["drives"][0] for j in TPL if j is not None)), flush=True)
     DS = {int(k): float(v) for k, v in (FS.get("deltas") or {}).items()} if F0.get("delta") is None else {}
-    sh = {k: F0[k] for k in ("k1", "gamma", "c", "A_T")}; sh.update(dict(e15=float(F0.get("e15", 0.05))) if CP else {}); d = {j: DS.get(ALL[j], float(np.mean(list(DS.values())))) if DS else F0["delta"] for j in range(len(R))}
+    sh = {k: F0[k] for k in ("k1", "gamma", "c", "A_T")}; sh.update(dict(e15=float(F0.get("e15", 0.05))) if CP else {}); sh.update(dict(pn=float(F0["pn"]), v0=float(F0.get("v0", FS.get("v0", 2.374)))) if NS else {}); d = {j: DS.get(ALL[j], float(np.mean(list(DS.values())))) if DS else F0["delta"] for j in range(len(R))}
     fit = [ALL.index(v) for v in FIT]; hist = []
     sub = lambda rows: ctx[:4] + ([R[j] for j in rows], ctx[5])
     with Pool(12) as pool:
@@ -167,17 +189,18 @@ if __name__ == "__main__":
             d = scan(pool, ctx, sh, d, fit)
             print("round %d  %5.0f s  deltas %s" % (rnd + 1, time.time() - t0, " ".join("%.2f" % d[j] for j in fit)), flush=True)
             def f(z):
-                p = dict(sh, k1=math.exp(z[0]), gamma=math.exp(z[1]), c=math.exp(z[2]))
+                k1_, g_, c_ = (z[0], math.log(sh["gamma"]), z[1]) if FG else z
+                p = dict(sh, k1=math.exp(k1_), gamma=math.exp(g_), c=math.exp(c_))
                 S_ = run(pool, ctx, [(j, dict(p, delta=d[j])) for j in fit])
                 Ap, L, e_ = (sprofile(p, sub(fit), S_, [Jof(j, s)[0] for j, s in zip(fit, S_)]) if ST else cprofile(p, sub(fit), S_) if CP else
                              wprofile(p, sub(fit), S_, [PWALL[j] for j in fit]) if PK else T.profile(p, sub(fit), S_)); hist.append(dict(p, A_T=Ap, L=L, rnd=rnd, **(dict(e15=e_) if CP else {})))
                 if len(hist) % 10 == 1:
                     print("  %4d %5.0f s  L %.1f  A_T %.2f  k1 %.4g gamma %.4g c %.4g" % (len(hist), time.time() - t0, L, Ap, p["k1"], p["gamma"], p["c"]) + ("  e15 %.4f" % e_ if CP else ""), flush=True)
                 return L
-            z0 = np.log([sh["k1"], sh["gamma"], sh["c"]]); st = 0.1
+            z0 = np.log([sh["k1"], sh["c"]] if FG else [sh["k1"], sh["gamma"], sh["c"]]); st, nz = 0.1, (2 if FG else 3)
             r = minimize(f, z0, method="Nelder-Mead", options=dict(maxiter=int(OPT.get("maxiter", 60)), xatol=1e-3, fatol=0.5,
-                         initial_simplex=np.vstack([z0] + [z0 + np.eye(3)[i] * st for i in range(3)])))
-            b = min((h for h in hist if h["rnd"] == rnd), key=lambda h: h["L"]); sh = {k: b[k] for k in ("k1", "gamma", "c", "A_T") + (("e15",) if CP else ())}
+                         initial_simplex=np.vstack([z0] + [z0 + np.eye(nz)[i] * st for i in range(nz)])))
+            b = min((h for h in hist if h["rnd"] == rnd), key=lambda h: h["L"]); sh = {k: b[k] for k in ("k1", "gamma", "c", "A_T") + (("e15",) if CP else ()) + (("pn", "v0") if NS else ())}
             print("round %d  %5.0f s  L %.1f  shared %s" % (rnd + 1, time.time() - t0, b["L"], " ".join("%s %.4g" % kv for kv in sh.items())), flush=True)
         d = scan(pool, ctx, sh, d, list(range(len(R))))                                     # every slice, shared parameters fixed
         print("all slices  %5.0f s  deltas %s" % (time.time() - t0, " ".join("%.2f" % d[j] for j in range(len(R)))), flush=True)
@@ -199,10 +222,11 @@ if __name__ == "__main__":
     print("fitted slices: misfit in the peak windows %.2f, elsewhere %.2f per pair-bin" % (mpk, mrest), flush=True)
     print("fitted slices: Whittle %.2f per pair-bin (with tone %.2f)  %.0f s" % (wf, Lf / sum(q["nbins"] for q in pf), time.time() - t0), flush=True)
     opt = dict(OPT, rows=",".join(map(str, FIT)), bg="flat")
-    json.dump(dict(name=NAME, label="flat background, delta free per slice" + (", core + step, q per slice" if ST else "") + (", tone copies (e15 free)" if CP else ""), params=dict(sh, delta=None), deltas={str(ALL[j]): d[j] for j in fit},
+    json.dump(dict(name=NAME, label="flat background, delta free per slice" + ((", core + measured undriven line, q per slice" if TP else ", core + step, q per slice") if ST else "") + (", gamma fixed" if FG else "") + (", tone copies (e15 free)" if CP else "") + (", noise level (V/%g mV)^%.4f fixed" % (sh["v0"], sh["pn"]) if NS else ""), params=dict(sh, delta=None), deltas={str(ALL[j]): d[j] for j in fit},
                    opt=opt, flags=["both"], L=Lf, whittle_per_bin=wf, misfit_peaks=mpk, misfit_rest=mrest,
                    peaks=dict(W=W_PEAK, hw_kHz=HW) if PK else None, history=hist,
-                   step=dict(w_kHz=W_ST, kappa_kHz=KAP, q={str(ALL[j]): QB[j] for j in fit}) if ST else None,
+                   step=dict(dict(template="mean of the rows 10-30 uV, clipped", x_peak=TPL[None][0], area=TPL[None][2]) if TP else dict(w_kHz=W_ST, kappa_kHz=KAP),
+                             q={str(ALL[j]): QB[j] for j in fit}) if ST else None,
                    copies=dict(e15=sh["e15"], fixed=[[a, f] for a, f in CPS if f is not None]) if CP else None),
               open(os.path.join(OUT, "fit_%s.json" % NAME), "w"), default=float)
     json.dump(dict(name=NAME, params=sh, fit_rows=FIT, rows=rows), open(os.path.join(OUT, "all_%s.json" % NAME), "w"), default=float)

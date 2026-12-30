@@ -6,9 +6,13 @@ line-free negative side, 41-bin mean; kept in place), UL = U - PED from 3 kHz be
 the fits (pairs of 70.4-Hz bins, d2fit), window -15...30 kHz, tone and fixed lines masked; misfit and model/data area by region as
 step_plot.py. Test 2: tail shape beyond the strong peak, the signal at w + 5, 10, 20 kHz relative to w + 2 kHz, in the data, in U (from
 its peak) and in the plain stochastic fit. HANDOFF_thermal_shape_inherited.md, memo memos/misfit/thermal_shape.
-usage: python thermal_shape.py [U=low|1185] [replot: figures from the saved json] -> out_v1/thermal_shape/template_<U>.json, template_<U>_p1-3.png, template_<U>_summary.png"""
+all: every slice; a slice without a tracked peak gets the template position free (+-4.5 kHz about the template's own peak, start from a
+weighted least-squares scan), each of the rows 10-30 uV a leave-one-out template (U=low); -> template_<U>_all.json with the model curves, no figures.
+clip (with all): the line UL clipped at 0 (U - PED is negative 1.9-3 kHz below the peak, PED containing the line's own edge) -> template_<U>_all_clip.json.
+usage: python thermal_shape.py [U=low|1185] [replot: figures from the saved json] [all] -> out_v1/thermal_shape/template_<U>.json, template_<U>_p1-3.png, template_<U>_summary.png"""
 import os, sys, json, math, datetime, numpy as np
-OPT = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a); UT = OPT.get("U", "low"); REPLOT = "replot" in sys.argv
+OPT = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a); UT = OPT.get("U", "low"); REPLOT, ALLS, CLIP = "replot" in sys.argv, "all" in sys.argv[1:], "clip" in sys.argv[1:]
+assert ALLS or not CLIP, "clip only with all"
 sys.argv = ["dfree_fit.py", "look"]
 import dfree_fit as D
 import matplotlib
@@ -25,13 +29,22 @@ if UT == "1185":                                   # run 1185 on the ladder's gr
     C1 = np.load(os.path.join(FD.INP, "cache_1.npz")); U0 = C1["und"] - C1["N"]; U0 = U0 - np.median(U0[(np.abs(x) > 90) & (np.abs(x) < 110)])
 else:
     U0 = np.mean([DF.inp(r, r["P"]) for r in R if r["drives"][0] <= 30], 0)
-cen = np.abs(x) < 0.15; U0 = np.where(cen, np.interp(x, x[~cen], U0[~cen]), U0)
+cen = np.abs(x) < 0.15
 sm = lambda y, n: np.convolve(y, np.ones(n) / n, "same")
-XP = float(x[np.argmax(np.where(np.abs(x) < 5, sm(U0, 3), -np.inf))])
-U = np.where(np.abs(x - XP) < 2, sm(U0, 3), sm(U0, 9)); U[np.abs(x) > 100] = 0.0
-PED = np.interp(-np.abs(x), x, sm(U0, 41)); PED[np.abs(x) > 100] = 0.0          # pedestal, symmetric about the drive, from the line-free side
-UL = np.where(x > XP - 3, U - PED, 0.0); UL[np.abs(x) > 100] = 0.0              # the line alone
-AL = float(UL.sum() * bw / 1e3)                                                  # its whole area (fW/Hz kHz), the scale of a
+
+
+def templ(U0):
+    """template from a measured undriven signal: peak position XP, smoothed U, pedestal PED (symmetric about the drive, from the line-free
+    side), the line alone UL (from 3 kHz below the peak on) and its whole area AL (fW/Hz kHz, the scale of a)"""
+    U0 = np.where(cen, np.interp(x, x[~cen], U0[~cen]), U0)
+    XP = float(x[np.argmax(np.where(np.abs(x) < 5, sm(U0, 3), -np.inf))])
+    U = np.where(np.abs(x - XP) < 2, sm(U0, 3), sm(U0, 9)); U[np.abs(x) > 100] = 0.0
+    PED = np.interp(-np.abs(x), x, sm(U0, 41)); PED[np.abs(x) > 100] = 0.0
+    UL = np.where(x > XP - 3, U - PED, 0.0); UL[np.abs(x) > 100] = 0.0; UL = np.maximum(UL, 0.0) if CLIP else UL
+    return XP, U, PED, UL, float(UL.sum() * bw / 1e3)
+
+
+TFULL = XP, U, PED, UL, AL = templ(U0)
 AP = dict(json.load(open(os.path.join(D.OUT, "all_TDflatd.json")))); RP = {o["uV"]: o for o in AP["rows"]}
 
 
@@ -52,16 +65,29 @@ def whittle(r, mu):
     return float(np.sum(mm ** 2 / vm * (np.log(mm / Pm) + Pm / mm - 1))), len(Pm)
 
 
-def fit(r, w, narrow):
-    f = lambda th: whittle(r, model(r, th, w, narrow))[0] + (1e4 * (abs(th[2]) - 0.3) ** 2 if abs(th[2]) > 0.3 else 0) + \
+def fit(r, w, narrow, emax=0.3, e0=0.0):
+    f = lambda th: whittle(r, model(r, th, w, narrow))[0] + (1e4 * (abs(th[2]) - emax) ** 2 if abs(th[2]) > emax else 0) + \
         (1e4 * ((min(th[6], 5.0) - math.log(0.8)) ** 2 + (max(math.log(0.15) - th[6], 0)) ** 2) if narrow and not math.log(0.15) <= th[6] <= math.log(0.8) else 0)
     best = None
     for a0 in (0.5, 1.0, 2.0):
-        th0 = [math.log(a0), math.log(0.05), 0.0, 0.0] + ([math.log(5.0), math.log(1.0), math.log(0.35)] if narrow else [])
+        th0 = [math.log(a0), math.log(0.05), e0, 0.0] + ([math.log(5.0), math.log(1.0), math.log(0.35)] if narrow else [])
         o = minimize(f, th0, method="Nelder-Mead", options=dict(maxiter=4000, maxfev=8000, xatol=1e-4, fatol=0.05))
         o = minimize(f, o.x, method="Nelder-Mead", options=dict(maxiter=4000, maxfev=8000, xatol=1e-4, fatol=0.01))
         best = o if best is None or o.fun < best.fun else best
     return best.x
+
+
+def escan(r, w):
+    """start shift e for a slice without a tracked peak: weighted least squares of c0 + a UL(x - xs) + b UL(-x - xs) (a, b >= 0) on a
+    0.05 kHz grid of e in -4...4 kHz"""
+    u = r["use"]; y = (r["P"] - r["N"] - r["floor"] - PED)[u]; sw = 1 / np.sqrt(r["var"][u]); best = (np.inf, 0.0)
+    for e in np.arange(-4, 4.001, 0.05):
+        xs = w - XP + e; B = np.stack([np.interp(x - xs, x, UL), np.interp(-x - xs, x, UL), np.ones_like(x)], 1)[u]
+        c = np.linalg.lstsq(B * sw[:, None], y * sw, rcond=None)[0]
+        if c[0] < 0 or c[1] < 0:
+            k = [i for i in range(3) if i == 2 or c[i] >= 0]; c = np.zeros(3); c[k] = np.linalg.lstsq(B[:, k] * sw[:, None], y * sw, rcond=None)[0]
+        best = min(best, (float(np.sum(((B @ c - y) * sw) ** 2)), float(e)))
+    return best[1]
 
 
 def regions(r, mu):
@@ -73,6 +99,7 @@ def regions(r, mu):
     return q
 
 
+XW = (x > -15.5) & (x < 30.5)                                                    # stored model curves (all)
 UM = (np.abs(x) >= 0.7) & ~np.any([(x > a_ - 0.5) & (x < b_ + 0.5) for a_, b_ in IV], 0)   # bins >= 0.5 kHz from the tone and fixed lines
 
 
@@ -91,20 +118,28 @@ res = dict(template=UT, x_peak=XP, tail_U=tail(UL, XP), area_L=AL, rows=[])
 print("template %s: peak at %+.2f kHz, line area %.1f fW/Hz kHz (pedestal %.2f fW/Hz at -5..-10 kHz); tail of the line at +5/10/20 kHz rel. +2: %s" % (
       UT, XP, AL, float(np.mean(PED[(x > -10) & (x < -5)])), " ".join("%.2f" % v for v in res["tail_U"])))
 for j, r in enumerate([] if REPLOT else R):
-    w = XT.get(j)
-    if w is None:
+    w = XT.get(j); free = w is None; loo = ALLS and UT == "low" and r["drives"][0] <= 30
+    if free and not ALLS:
         continue
-    o = dict(label=r["label"], V=r["V"], uV=r["drives"][0], fitted=r["drives"][0] in D.FIT, w=w, tail_data=tail(DF.inp(r, r["P"]) - PED, w), tail_plain=tail(pmode(r), w))
+    if loo:                                        # leave-one-out template for the rows it is made of
+        XP, U, PED, UL, AL = templ(np.mean([DF.inp(q, q["P"]) for q in R if q["drives"][0] <= 30 and q is not r], 0))
+    w = XP if free else w; e0 = escan(r, w) if free else 0.0
+    o = dict(label=r["label"], V=r["V"], uV=r["drives"][0], fitted=r["drives"][0] in D.FIT, w=w, tail_data=tail(DF.inp(r, r["P"]) - PED, w), tail_plain=tail(pmode(r), w),
+             **(dict(tracked=not free, loo=loo, e_scan=e0) if ALLS else {}))
     for nm, nar in (("A", False), ("B", True)):
-        th = fit(r, w, nar); mu = model(r, th, w, nar); L, nb = whittle(r, mu)
+        th = fit(r, w, nar, emax=4.5 if free else 0.3, e0=e0); mu = model(r, th, w, nar); L, nb = whittle(r, mu)
         o[nm] = dict(th=th.tolist(), a=math.exp(th[0]), b=math.exp(th[1]), e=th[2], misfit=L / nb, regions=regions(r, mu),
-                     **(dict(cp=math.exp(th[4]), cm=math.exp(th[5]), hw=math.exp(th[6])) if nar else {}))
+                     **(dict(cp=math.exp(th[4]), cm=math.exp(th[5]), hw=math.exp(th[6])) if nar else {}), **(dict(sig=DF.inp(r, mu)[XW].tolist()) if ALLS else {}))
     o["plain"] = dict(misfit=RP[r["drives"][0]]["misfit"], regions=regions(r, plain(r)))
     res["rows"].append(o)
     nf = o["B"]["cp"] / (o["B"]["cp"] + o["B"]["a"] * AL); o["B"]["narrow_frac"] = nf; o["B"]["q"] = o["B"]["cp"] / AL; o["B"]["h"] = o["B"]["a"] + o["B"]["cp"] / AL
     print("%-10s%s w %5.2f | misfit plain %5.1f  template %5.1f  +narrow %5.1f | a %.2f b %.3f | +narrow: a %.2f b %.3f narrow %.1f/%.1f (q %.2f) hw %.2f | tail data %s stoch %s" % (
         r["label"], "*" if o["fitted"] else " ", w, o["plain"]["misfit"], o["A"]["misfit"], o["B"]["misfit"], o["A"]["a"], o["A"]["b"], o["B"]["a"], o["B"]["b"],
         o["B"]["cp"], o["B"]["cm"], o["B"]["q"], o["B"]["hw"], " ".join("%.2f" % v for v in o["tail_data"]), " ".join("%.2f" % v for v in o["tail_plain"])), flush=True)
+    if loo:
+        XP, U, PED, UL, AL = TFULL
+if ALLS:                                           # every slice: json with the model curves on XW, no figures
+    json.dump(dict(res, xwin=[-15.5, 30.5]), open(os.path.join(OD, "template_%s_all%s.json" % (UT, "_clip" if CLIP else "")), "w"), default=float); sys.exit()
 if REPLOT:                                         # figures from the saved fits; the tail shapes are recomputed
     res = json.load(open(os.path.join(OD, "template_%s.json" % UT))); res["tail_U"] = tail(UL, XP)
     for o in res["rows"]:

@@ -1,0 +1,186 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,placeins,pdflscape,array}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\graphicspath{{../../finite_exc/out_v1/attempts/}}
+\makeatletter\let\inputtab\@@input\makeatother   % primitive input: no stray token before \bottomrule
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{3em}
+\newcommand{\uV}{\,\textmu V}
+\begin{document}
+\begin{center}{\Large \#1: the attempts to explain the misfit, side by side on every slice}\\[3pt]
+{\small 30 December 2026. Baseline analysis (no readout-filter correction). Index: \texttt{README.md} of this folder. Attempt memos:
+\texttt{noise\_level\_flat\_fit\_v2}, \texttt{step\_fit}, \texttt{tone\_copies}, \texttt{thermal\_shape}; reference:
+\texttt{finite\_exc/delta\_free\_fit\_v2}.}\end{center}
+
+\section*{What is compared}
+The attempt memos show different slices, different reference fits and different layouts. Here every attempt is drawn on all 37 slices of
+the ladder (10\uV--8.5\,mV, 3.42\,mV excluded; fridge 34\,mK) in one layout: one row per slice, one panel per attempt, the same y-limits in
+every panel of a row (Figs.~\ref{fig:f1}--\ref{fig:f10}; zoom on the side peaks in Figs.~\ref{fig:z1}--\ref{fig:z7}). Every panel shows the data
+(black), the reference (grey) and the attempt (blue). The reference is the stochastic Duffing fit with the detuning $\delta$ free per slice
+(\texttt{finite\_exc/delta\_free\_fit\_v2}): $k_1$, $\gamma$, $c$ and the gain $A_T$ shared and fitted on the seven slices 0.55--5.9\,mV;
+$\delta$ and a flat level fitted on every slice.
+
+The misfit is the number used in all these memos: the Whittle deviance per pair of 70.4-Hz bins in $-15\ldots30$\,kHz, with the tone
+($|x|<0.7$\,kHz) and the fixed lines masked (0.5 = noise only); the same bins for every attempt, without the tone constraint of the stochastic
+fits. The stochastic curves are the saved evaluations with 2000 trajectories (\texttt{all\_*.json}); the plotting script recomputes their
+stored misfits and gets the same values.
+
+\textbf{Drawn} (Table~\ref{tab:att}):
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{noise level}: the noise level $\tau=(V/2.37\,\text{mV})^{p}$ of each slice, i.e.\ the thermal occupation of the force noise
+that drives the mode ($\tau=1$ at 2.37\,mV), with a flat background (\texttt{noise\_level\_flat\_fit\_v2}). \emph{New:} $\delta$ per slice, at
+the shared parameters of the common-$\delta$ fit (below).
+\item \textbf{core + step} (\texttt{step\_fit}, start A, i.e.\ started from the reference's shared parameters): $\delta$ per slice; the incoherent part split into the stochastic core and a step at
+the strong side peak, the split $q$ per slice.
+\item \textbf{tone copies} (\texttt{tone\_copies}, start A, from the reference's shared parameters): $\delta$ per slice; copies of the whole
+model spectrum, the one at $+15$\,kHz free. Start B ties (10.32 per bin) with $k_1$ 4.80\,kHz and a smaller $\delta$.
+\item \textbf{undriven template + narrow pair} (\texttt{thermal\_shape}): no Duffing model and no $\delta$. Per slice: the undriven line
+(mean of the rows 10--30\uV) put on the strong side peak, its mirror image on the weak side, the undriven line's pedestal kept in place (not
+flat: 1.1\,fW/Hz at $-5\ldots-10$\,kHz, 3.5 at the drive) with an offset $c_0$ on top, and a narrow Lorentzian pair at $\pm$ the side peak.
+\emph{New:} the 19 slices up to 0.27\,mV, where no side peak is tracked (below).
+\end{itemize}
+\textbf{Not drawn:} the smooth-background fits (\texttt{noise\_level\_fit}, \texttt{extra\_drive\_50Hz}), because the smooth background
+absorbs part of the misfit, so their numbers do not compare (the extra drive changed nothing anyway); the readout filter
+(\texttt{readout\_filter/}: other, input-referred spectra; parked); the $f_0$ wander (\texttt{f0\_wander}: no fit of its own; smearing the
+reference's spectra of the rows up to 0.46\,mV never lowered their misfit by more than 0.005 per bin and raised it where a row wanders, up
+to $+0.6$ at 36\uV); the 50\,Hz comb kernel (in \texttt{tone\_copies}:
+12.35 $\to$ 12.33 per bin).
+
+\section*{The two new fits}
+\textbf{Noise level with $\delta$ per slice} (\texttt{dfree\_fit.py TDnflatd rounds=0 start=fit\_TDnflat7.json noise}; new option
+\texttt{noise}). The shared parameters are those of the common-$\delta$ fit ($k_1$ 6.32\,kHz, $\gamma$ 0.081\,kHz, $c$ 1.20, $p$ 0.133,
+$A_T$ 97.5), as for the reference, whose shared parameters did not move when $\delta$ was freed; $\delta$ is scanned on every slice as there.
+The noise level, relative to its value at 2.37\,mV, is 0.48 at 10\uV, 0.82 at 0.55\,mV and 1.13 at 5.9\,mV. At the common $\delta$ the new code
+reproduces the saved common-$\delta$ evaluation exactly (checked separately: 108.39, 13.57 and 12.09 per bin at 10\uV, 0.55 and 5.9\,mV; in
+the run itself the slices 0.46 and 0.80\,mV ended at the common $\delta$ and give the saved 14.74 and 12.98). Result: 11.36 per bin on the
+seven fitted slices and 16.78 on the 18 tracked slices, against 11.51 and 17.23 with the common $\delta$. The gain on the fitted slices is
+within the spread between two evaluations of the same fit (the fit's own evaluation gave 11.37, quoted as 11.4 in the attempt memo; the
+re-evaluation on all slices used here gives 11.51). The low slices stay
+far worse than with the reference (17--53 per bin against 4--12, Fig.~\ref{fig:sum}): their noise level is 0.48--0.75, so the model's line
+carries only 0.5--0.8 of the reference's weight (gain included; the same peak height, but it falls off too fast), and $\delta$ moves to wherever the weak line costs least ($-1.4\ldots+0.6$\,kHz at
+10--30\uV, Fig.~\ref{fig:delta}).
+
+\textbf{Template on every slice} (\texttt{thermal\_shape.py U=low all}; new option \texttt{all}). The 18 slices with a tracked side peak are
+the fits of \texttt{thermal\_shape}, reproduced exactly. On the 19 slices up to 0.27\,mV the template's position is free ($\pm4.5$\,kHz about
+its own peak, $+1.98$\,kHz, or 1.84--1.98\,kHz for the leave-one-out templates; started from a least-squares scan), and the narrow pair sits at the template's peak. Each of the seven rows
+10--30\uV{} gets a leave-one-out template (the mean of the other six). At 36--62\uV{} the line is found 2.2--3.2\,kHz lower (peak at
+$-1.2\ldots-0.2$\,kHz): the $f_0$ shift between rows that the reference takes up in its $\delta$ (3.7--4.2\,kHz there, 0.8--1.3\,kHz at
+10--25\uV). Up to 0.27\,mV the template is nearly the data itself (the undriven line, measured minutes earlier), so its small misfit there says
+little. The narrow pair takes 3--14\,\% of the line area at 74--266\uV, partly because one row's line is sharper than the mean of seven rows
+at slightly different $f_0$.
+
+\textbf{An artefact of the template} (inherited from \texttt{thermal\_shape}): the line is negative 1.9--3.0\,kHz below its peak (down to
+$-0.65$\,fW/Hz, 9\,\% of the peak), because the pedestal, a 41-bin running mean, contains the line's own rising edge. The model therefore
+has a notch there: just below the strong side peak on the tracked slices (e.g.\ at 5.7--6.8\,kHz for 4.1\,mV) and at the line's lower edge
+at 36--62\uV, where the free shift moves it onto unmasked bins (Figs.~\ref{fig:f2}, \ref{fig:z2}). With the line clipped at zero
+(\texttt{thermal\_shape.py U=low all clip}) the template + narrow pair gives 5.40 per bin on the fitted slices (5.87 as delivered),
+3.78 over all 37 (4.09) and 1.5--3.1 at 36--62\uV{} (2.2--3.8); the template alone gives 14.55 on the fitted slices (15.45). The
+ranking does not change (Table~\ref{tab:att}, last row). Figures and the other numbers use the template as delivered.
+
+\begin{table}[h]\centering\small
+\caption{The attempts: detuning, parameters and misfit per bin, averaged over groups of slices (fitted: the seven slices 0.55--5.9\,mV that
+set the shared parameters; tracked: the 18 slices 0.319--8.5\,mV with a tracked side peak; low: the 19 slices 10\uV--0.27\,mV). Shared
+parameters are fitted on the seven slices; flat bg: the flat background of a slice. Template: $a$, $b$ the line and its mirror image, $e$ its
+shift, $c_0$ an offset on the undriven pedestal, $c_\pm$, $\Gamma_n$ the narrow pair; last row: the line clipped at zero (see the artefact
+above).}\label{tab:att}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}l>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.5cm}rrrr@{}}\toprule
+& $\delta$ & shared & per slice & fitted & tracked & low & all 37\\\midrule
+\inputtab ../../finite_exc/out_v1/attempts/attempts_table1.tex
+\bottomrule\end{tabular}\end{table}
+
+\section*{Result}
+\begin{itemize}\setlength\itemsep{2pt}
+\item \textbf{$\delta$ per slice} matters mainly where $f_0$ moves between rows, up to 0.27\,mV (Fig.~\ref{fig:delta}): the reference gains
+12.73 $\to$ 7.45 per bin on the low slices but only 12.52 $\to$ 12.35 on the fitted ones. On the tracked slices (19.85 $\to$ 18.72) the gain
+comes mostly from 8.5\,mV (111.7 $\to$ 98.6), with $-17$\,\% at 0.319 and 2.85\,mV. The noise level: 11.51 $\to$ 11.36 on the fitted
+slices, within the spread between two evaluations of the same fit.
+\item \textbf{Ranking} (Table~\ref{tab:att}). Seven fitted slices: template + narrow pair 5.87, core + step 9.10, tone copies 10.32, noise
+level 11.36, reference 12.35. The 18 tracked slices: template + narrow pair 6.86, core + step 13.37, noise level 16.78, tone copies 17.28, reference 18.72. Slices where the attempt
+beats the reference: template + narrow pair all 37, tone copies 35, core + step 30, noise level 11 (none of the low slices).
+\item \textbf{Free parameters.} The template + narrow pair has seven per slice and no shared parameter. Without the narrow pair (four per
+slice) it is worse than the reference on the fitted slices (15.45 per bin) and its strong side peak is only 0.14--0.45 of the data on the 18 tracked
+slices (0.14--0.33 on the fitted ones): the gain is the narrow pair's. The stochastic attempts have 4--6 shared parameters and 1--3 per slice.
+\item \textbf{Where the misfit stays} (Table~\ref{tab:reg}). For every stochastic attempt most of it is in the side-peak windows (fitted
+slices: 32.8 per bin with the step to 50.7 in the reference, against 6.5--8.2 elsewhere) and in the shoulder 0.7--10\,kHz (18.8--27.4).
+The template + narrow pair brings both down to 17.0 and 15.1.
+\item \textbf{Side peaks} (Fig.~\ref{fig:sum}; the fitted slices alone in Table~\ref{tab:area}). At 0.32--1.15\,mV the strong side peak reaches 0.33--0.41 of the data
+in the reference, 0.35--0.43 with the noise level, 0.38--0.47 with the tone copies, 0.42--0.53 with the step and 0.71--1.16 with the
+template + narrow pair; at 1.37--5.9\,mV 0.45--0.80, 0.44--0.70, 0.54--0.88, 0.63--1.00 and 0.76--1.03.
+\item \textbf{Highest drives.} 7.1 and 8.5\,mV are badly fitted by every attempt (reference 44 and 99 per bin, noise level 30 and 81, step
+28 and 71, tone copies 46 and 104, template + narrow pair 14 and 29).
+\end{itemize}
+In short: only the template with its narrow pair reproduces the side peaks, with seven free parameters per slice and no model of where they
+come from. Of the stochastic attempts, the step does best on the fitted and tracked slices and over all 37 (the tone copies on the low
+ones); the noise level is last except on the tracked slices, where the tone copies are.
+
+\begin{table}[h]\centering\small
+\caption{Misfit per bin by region of the spectrum, for the seven fitted slices and for the 18 slices with a tracked side peak. Side-peak
+windows: pairs of bins within 1\,kHz of $\pm w_j$ (the tracked strong side peak); rest: all other pairs. These two columns are pooled over
+the pairs of the group (as in \texttt{step\_fit}); the others are means over the slices.}\label{tab:reg}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}rrrrrrr@{}}\toprule
+& all & weak side & 0.7--10 & 10--20 & 20--30 & side-peak windows & rest\\
+\inputtab ../../finite_exc/out_v1/attempts/attempts_table2.tex
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Model/data on the seven fitted slices (range over the slices): signal area by region (kHz from the drive) and height of the strong
+and weak side peaks (maximum within 1\,kHz of $\pm w_j$; data: 3-bin mean).}\label{tab:area}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}cccccc@{}}\toprule
+& \multicolumn{4}{c}{area, model/data} & \multicolumn{2}{c}{side peak, model/data}\\
+& weak side & 0.7--10 & 10--20 & 20--30 & strong & weak\\\midrule
+\inputtab ../../finite_exc/out_v1/attempts/attempts_table3.tex
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{attempts_summary.png}
+\caption{Per attempt (columns, blue) against the reference (grey): misfit per slice (top, all 37 slices) and side-peak height, model/data
+(middle: strong, bottom: weak; the 18 slices with a tracked side peak). Dashed: the common-$\delta$ versions (noise level; reference = v5,
+\texttt{finite\_exc/curved\_2wj\_lines\_v5}) and the template without the narrow pair. Shaded: drive range of the seven fitted slices.}
+\label{fig:sum}\end{figure}
+
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{attempts_delta.png}
+\caption{Detuning per slice of the three stochastic attempts (blue) and of the reference (grey). Dashed: the common $\delta$ of the noise-level
+fit and of v5. Shaded: drive range of the seven fitted slices.}\label{fig:delta}\end{figure}
+\FloatBarrier
+
+\begin{landscape}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p1.png}
+\caption{Every slice (rows) and attempt (columns), $-15\ldots30$\,kHz, log scale, the same y-limits in a row: data (black), reference (grey), attempt (blue); grey bands: masked bins (tone, fixed lines). Row label: drive of the slice (bold: the seven fitted slices). Text (bottom right): misfit per bin of the attempt (of the reference in brackets) and, for the stochastic attempts, $\delta$ (of the reference). Page 1 of 10.}\label{fig:f1}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p2.png}
+\caption{As Fig.~\ref{fig:f1}, page 2 of 10.}\label{fig:f2}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p3.png}
+\caption{As Fig.~\ref{fig:f1}, page 3 of 10.}\label{fig:f3}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p4.png}
+\caption{As Fig.~\ref{fig:f1}, page 4 of 10.}\label{fig:f4}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p5.png}
+\caption{As Fig.~\ref{fig:f1}, page 5 of 10.}\label{fig:f5}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p6.png}
+\caption{As Fig.~\ref{fig:f1}, page 6 of 10.}\label{fig:f6}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p7.png}
+\caption{As Fig.~\ref{fig:f1}, page 7 of 10.}\label{fig:f7}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p8.png}
+\caption{As Fig.~\ref{fig:f1}, page 8 of 10.}\label{fig:f8}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p9.png}
+\caption{As Fig.~\ref{fig:f1}, page 9 of 10.}\label{fig:f9}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_full_p10.png}
+\caption{As Fig.~\ref{fig:f1}, page 10 of 10.}\label{fig:f10}\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p1.png}
+\caption{Zoom on the side peaks: the same slices and attempts, $-w_j-2\ldots2w_j+2$\,kHz around the tracked side peak $w_j$ (at most $-15\ldots30$\,kHz; $-6\ldots8$\,kHz up to 0.27\,mV), y-limits from the data in that range, the same in a row. Text: misfit of the whole slice only (no $\delta$). Page 1 of 7.}\label{fig:z1}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p2.png}
+\caption{As Fig.~\ref{fig:f1}, zoom on the side peaks, page 2 of 7.}\label{fig:z2}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p3.png}
+\caption{As Fig.~\ref{fig:f1}, zoom on the side peaks, page 3 of 7.}\label{fig:z3}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p4.png}
+\caption{As Fig.~\ref{fig:f1}, zoom on the side peaks, page 4 of 7.}\label{fig:z4}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p5.png}
+\caption{As Fig.~\ref{fig:f1}, zoom on the side peaks, page 5 of 7.}\label{fig:z5}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p6.png}
+\caption{As Fig.~\ref{fig:f1}, zoom on the side peaks, page 6 of 7.}\label{fig:z6}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{attempts_zoom_p7.png}
+\caption{As Fig.~\ref{fig:f1}, zoom on the side peaks, page 7 of 7.}\label{fig:z7}\end{figure}
+\end{landscape}
+\end{document}
